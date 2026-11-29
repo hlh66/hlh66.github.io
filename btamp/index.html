@@ -33,9 +33,10 @@ code{background:#e2e8f0;border-radius:4px;padding:2px 6px;font-size:.9em}
   <div class="card">
     <h1>🔊 蓝牙麦克风扩音器</h1>
     <div class="sub">C 语言小巧版 · 单文件 50KB 左右 · 免安装 · 无 DLL 依赖 · 更新日期 2026-11-13</div>
-    <a class="btn green" href="BtAmpGui.exe" download>⬇️ 下载窗口版（推荐）</a>
+    <a class="btn green" href="BtAmp_Pack.zip" download>⬇️ 一键打包下载（推荐，防拦截）</a>
+    <a class="btn" href="BtAmpGui.exe" download>仅下载窗口版</a>
     <a class="btn gray" href="BtAmpC.exe" download>仅下载黑窗口版</a>
-    <div class="tip">💡 手机也能下载：用手机浏览器打开本页，传到电脑即可。</div>
+    <div class="tip">💡 优先用 ZIP 包下载：裸 exe 直接下载最容易被安全软件盯上；压缩包下载后再解压，被拦概率低很多。</div>
   </div>
 
   <div class="card">
@@ -72,6 +73,17 @@ code{background:#e2e8f0;border-radius:4px;padding:2px 6px;font-size:.9em}
       <li><code>gain = 4</code> 增益 dB，声音小就往上加｜<code>latency = 100</code> 延迟 ms</li>
     </ul>
     <div class="tip">出问题时黑窗口版可用命令 <code>BtAmpC.exe --list-bt</code> 一眼看到蓝牙适配器和所有设备的状态。</div>
+  </div>
+
+  <div class="card">
+    <h2>SHA256 校验值（核对文件用）</h2>
+    <table>
+      <tr><th>文件</th><th>SHA256（前 16 位）</th></tr>
+      <tr><td>BtAmp_Pack.zip</td><td><code>C43D885182D8836D</code>…</td></tr>
+      <tr><td>BtAmpGui.exe（窗口版）</td><td><code>A8520B3A6EA56AE7</code>…</td></tr>
+      <tr><td>BtAmpC.exe（黑窗口版）</td><td><code>8530C21FB0C71415</code>…</td></tr>
+    </table>
+    <div class="tip">本程序带图标和版本信息（HongLaoshi Toolbox v2.0）。360 若仍误报：弹窗点「恢复并信任」；或 360 安全卫士 → 木马查杀 → 信任区 → 添加文件。</div>
   </div>
 
   <div class="card" style="text-align:center">
