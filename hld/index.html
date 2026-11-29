@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>好玩的华容道 · 放大版</title>
+<style>
+  :root { --cell: 110px; --gap: 4px; --pad: 9px; --cell2: 224px; --exit-left: 186px; --exit-top: 564px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: url('assets/bg.png') center/cover no-repeat fixed;
+    color: #1d3b2a;
+  }
+  .app { height: 100vh; display: flex; flex-direction: column; padding: 10px 18px 14px; }
+
+  /* 顶部：标题 + 规则 + 大按钮 */
+  .topbar { flex: 0 0 auto; text-align: center; }
+  .title {
+    font-size: clamp(28px, 3vw, 46px); font-weight: 900; letter-spacing: 2px;
+    background: linear-gradient(135deg, #24543a, #4a8a5f);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 2px 6px rgba(255,255,255,.5); line-height: 1.15;
+  }
+  .rule-strip {
+    display: inline-block; margin-top: 4px; padding: 5px 20px; border-radius: 999px;
+    background: rgba(255,255,255,.92); border: 2px solid rgba(45,89,62,.18);
+    font-size: clamp(14px, 1.35vw, 20px); font-weight: 700; color: #2d593e;
+    box-shadow: 0 4px 14px rgba(45,89,62,.15);
+  }
+  .toolbar { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 9px; }
+  .btn {
+    padding: 9px 20px; font-size: clamp(14px, 1.25vw, 19px); font-weight: 800;
+    border: none; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 5px 16px rgba(0,0,0,.16); transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 9px 22px rgba(0,0,0,.24); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: linear-gradient(135deg, #2d593e, #4a7c59); color: #fff; }
+  .btn-secondary { background: #fff; color: #2d593e; border: 3px solid #2d593e; }
+  .btn-mute { background: #ffedd5; color: #c2410c; border: 3px solid #ea580c; }
+  .btn-mute.muted { background: #f3f4f6; color: #9ca3af; border-color: #d1d5db; }
+  .btn-rules { background: #e0f2fe; color: #075985; border: 3px solid #0284c7; }
+  .move-counter {
+    padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,.95);
+    font-size: clamp(15px, 1.4vw, 21px); font-weight: 800; color: #2d593e;
+    box-shadow: 0 4px 14px rgba(45,89,62,.2); white-space: nowrap;
+  }
+  .move-counter b { font-size: 1.25em; color: #dc2626; }
+
+  /* 下方：棋盘尽量大，贴近屏幕底部，学生好操作 */
+  .playzone { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-end; justify-content: center; padding-top: 6px; }
+  .board-shell { position: relative; padding-bottom: 66px; }
+  .board {
+    position: relative; display: grid;
+    grid-template-columns: repeat(4, var(--cell)); grid-template-rows: repeat(5, var(--cell));
+    gap: var(--gap); padding: var(--pad);
+    background: rgba(45,89,62,.82); border: 3px solid rgba(74,124,89,.75); border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(25,60,40,.5);
+  }
+  .cell { width: var(--cell); height: var(--cell); background: rgba(255,255,255,.9); border-radius: 10px; }
+  .piece {
+    position: absolute; background-size: 100% 100%; background-repeat: no-repeat;
+    border-radius: 12px; cursor: grab; z-index: 5;
+    border: 3px solid rgba(45,89,62,.35); box-shadow: 0 8px 22px rgba(0,0,0,.3);
+    transition: box-shadow .2s, filter .2s; touch-action: none;
+  }
+  .piece:hover { box-shadow: 0 10px 30px rgba(45,89,62,.55); filter: brightness(1.06); }
+  .piece.dragging { cursor: grabbing; opacity: .9; z-index: 100; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .piece-caocao, .piece-zhaoyun { width: var(--cell); height: var(--cell2); }
+  .piece-guanyu { width: var(--cell2); height: var(--cell); }
+  .piece-soldier { width: var(--cell); height: var(--cell); }
+  .piece-caocao { background-image: url('assets/caocao.png'); }
+  .piece-zhaoyun { background-image: url('assets/zhaoyun.png'); }
+  .piece-guanyu { background-image: url('assets/guanyu.png'); }
+  .piece-soldier { background-image: url('assets/soldier.png'); }
+  .exit-marker {
+    position: absolute; left: var(--exit-left); top: var(--exit-top);
+    width: calc(var(--cell) + var(--cell) + var(--gap) + var(--gap)); height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: #dc2626; font-weight: 900;
+    font-size: clamp(16px, 1.8vw, 26px); letter-spacing: 3px;
+    border: 3px solid #dc2626; border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(220,38,38,.35);
+  }
+
+  /* 规则与复盘浮层 */
+  .side-panel {
+    position: fixed; right: 18px; top: 96px; width: min(330px, 42vw);
+    background: rgba(255,255,255,.97); border: 3px solid rgba(45,89,62,.2);
+    border-radius: 18px; padding: 16px; box-shadow: 0 12px 40px rgba(45,89,62,.3);
+    display: none; z-index: 500; max-height: calc(100vh - 120px); overflow: auto;
+  }
+  .side-panel.show { display: block; }
+  .side-title { font-size: clamp(18px,1.8vw,24px); font-weight: 900; color: #2d593e;
+    text-align: center; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid #4a7c59; }
+  .rule-item { margin-bottom: 9px; padding: 9px 10px; background: #f0f9f4; border-radius: 9px; border-left: 4px solid #4a7c59; }
+  .rule-label { font-size: clamp(14px,1.3vw,18px); font-weight: 800; color: #2d593e; margin-bottom: 3px; }
+  .rule-text { font-size: clamp(13px,1.15vw,16px); color: #4b5563; line-height: 1.5; }
+  .replay-item { margin-bottom: 8px; padding: 9px 10px; background: #f0f9f4; border-radius: 9px;
+    border-left: 4px solid #4a7c59; font-size: clamp(13px,1.2vw,17px); color: #4b5563; line-height: 1.45; }
+  .step-number { font-weight: 800; color: #2d593e; margin-right: 5px; }
+  .panel-close { float: right; cursor: pointer; font-size: 22px; line-height: 1; color: #6b7280; }
+
+  /* 通关弹窗 */
+  .success-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none;
+    align-items: center; justify-content: center; z-index: 1000; }
+  .success-overlay.show { display: flex; }
+  .success-message { background: #fff; padding: 42px 64px; border-radius: 30px; text-align: center;
+    box-shadow: 0 25px 80px rgba(0,0,0,.35); }
+  .success-emoji { font-size: 76px; margin-bottom: 10px; }
+  .success-title { font-size: clamp(38px,5vw,64px); font-weight: 900;
+    background: linear-gradient(135deg,#dc2626,#ffd700); -webkit-background-clip: text;
+    background-clip: text; color: transparent; margin-bottom: 16px; }
+  .success-text { font-size: clamp(18px,2vw,28px); color: #4b5563; margin-bottom: 10px; }
+  .btn-group { display: flex; gap: 14px; justify-content: center; margin-top: 22px; }
+
+  /* 竖屏提示 */
+  .orientation-overlay { position: fixed; inset: 0; background: rgba(45,89,62,.98); display: none;
+    align-items: center; justify-content: center; flex-direction: column; padding: 40px; z-index: 9999; text-align: center; }
+  .orientation-overlay.show { display: flex; }
+  .orientation-icon { font-size: 110px; margin-bottom: 22px; animation: sway 2s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); } }
+  .orientation-text { color: #fff; font-size: 28px; font-weight: 900; line-height: 1.6; }
+  .orientation-subtext { color: rgba(255,255,255,.8); font-size: 18px; line-height: 1.6; margin-top: 10px; }
+  @media (orientation: landscape) and (max-width: 1024px) { .orientation-overlay { display: none !important; } }
+  @media (max-width: 700px) { .app { padding: 6px 8px 10px; } .side-panel { right: 8px; top: 76px; } }
+</style>
+</head>
+<body>
+  <div class="orientation-overlay" id="orientationOverlay">
+    <div class="orientation-icon">📱</div>
+    <div class="orientation-text">请旋转设备至横屏</div>
+    <div class="orientation-subtext">横屏下棋子更大，更好移动</div>
+  </div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="title">好玩的华容道</div>
+      <div class="rule-strip">4 个人物只能横向或纵向移动 · 帮曹操走到下方出口</div>
+      <div class="toolbar">
+        <div class="move-counter">已移动 <b id="moveCount">0</b> 步</div>
+        <button class="btn btn-mute" id="muteBtn">🔇 关闭声音</button>
+        <button class="btn btn-rules" id="rulesBtn">📖 游戏规则</button>
+        <button class="btn btn-primary" id="hintBtn">💡 提示</button>
+        <button class="btn btn-secondary" id="replayBtn">📋 复盘</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 重新开始</button>
+      </div>
+    </header>
+
+    <section class="playzone">
+      <div class="board-shell">
+        <div class="board" id="gameBoard">
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="piece piece-caocao" id="caocao" data-row="0" data-col="3" data-width="1" data-height="2"></div>
+          <div class="piece piece-zhaoyun" id="zhaoyun" data-row="3" data-col="1" data-width="1" data-height="2"></div>
+          <div class="piece piece-guanyu" id="guanyu" data-row="4" data-col="2" data-width="2" data-height="1"></div>
+          <div class="piece piece-soldier" id="soldier" data-row="3" data-col="2" data-width="1" data-height="1"></div>
+          <div class="exit-marker">🚪 出口</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side-panel" id="rulesPanel">
+    <span class="panel-close" id="rulesClose">✕</span>
+    <div class="side-title">游戏规则</div>
+    <div class="rule-item"><div class="rule-label">🎯 游戏目标</div><div class="rule-text">帮助曹操从底部红色出口逃走</div></div>
+    <div class="rule-item"><div class="rule-label">📏 移动规则</div><div class="rule-text">4 个人物只能横向或纵向移动，不能斜着走、不能跳过去</div></div>
+    <div class="rule-item"><div class="rule-label">👆 操作方法</div><div class="rule-text">用鼠标或手指拖动棋子。先想好：谁，往哪个方向，走几格</div></div>
+  </aside>
+
+  <aside class="side-panel" id="replayPanel">
+    <span class="panel-close" id="replayClose">✕</span>
+    <div class="side-title">操作复盘</div>
+    <div id="replayList"></div>
+  </aside>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-message" id="successMessage">
+      <div class="success-emoji">🎉</div>
+      <div class="success-title">恭喜通关！</div>
+      <div class="success-text">你成功帮助曹操逃出华容道！</div>
+      <div class="success-text">共移动了 <span id="finalMoves">0</span> 步</div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="replayInWin">📋 复盘</button>
+        <button class="btn btn-primary" id="playAgainBtn">🎮 再来一次</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop><source src="assets/bg.wav" type="audio/wav"></audio>
+  <script src="assets/anime.min.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const moveCountEl = $('moveCount'), finalMovesEl = $('finalMoves');
+    const successOverlay = $('successOverlay'), muteBtn = $('muteBtn');
+    const bgAudio = $('bgAudio');
+    const pieceNames = { caocao: '曹操', zhaoyun: '赵云', guanyu: '关羽', soldier: '士兵' };
+    let moveCount = 0, moveHistory = [], isMuted = false;
+    let cell = 110, gap = 4, pad = 9;
+
+    /* ---------- 声音 ---------- */
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted) { bgAudio.pause(); if (window.speechSynthesis) speechSynthesis.cancel();
+        muteBtn.textContent = '🔊 开启声音'; muteBtn.classList.add('muted'); }
+      else { bgAudio.play().catch(() => {}); muteBtn.textContent = '🔇 关闭声音'; muteBtn.classList.remove('muted'); }
+    });
+    bgAudio.volume = 0.22;
+    bgAudio.play().catch(() => document.addEventListener('click', () => { if (!isMuted) bgAudio.play(); }, { once: true }));
+
+    /* ---------- 横屏检测 ---------- */
+    const orientationOverlay = $('orientationOverlay');
+    function checkOrientation() {
+      const mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      orientationOverlay.classList.toggle('show', mobile && window.innerWidth < 1024 && window.innerHeight > window.innerWidth);
+    }
+    window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 120));
+    window.addEventListener('resize', () => { checkOrientation(); layout(); });
+    checkOrientation();
+
+    /* ---------- 自适应尺寸：尽量大，棋盘贴下 ---------- */
+    function layout() {
+      const headerH = document.querySelector('.topbar').offsetHeight;
+      const availH = window.innerHeight - headerH - 34;
+      let c = Math.floor((availH - 70) / 5.36);
+      c = Math.min(c, 150, Math.floor((window.innerWidth - 60) / 4.25));
+      cell = Math.max(40, c);
+      gap = Math.max(3, Math.round(cell * 0.04));
+      pad = Math.max(6, Math.round(cell * 0.08));
+      const root = document.documentElement.style;
+      root.setProperty('--cell', cell + 'px');
+      root.setProperty('--gap', gap + 'px');
+      root.setProperty('--pad', pad + 'px');
+      root.setProperty('--cell2', (2 * cell + gap) + 'px');
+      root.setProperty('--exit-left', (pad + 1.5 * (cell + gap)) + 'px');
+      root.setProperty('--exit-top', (pad + 5 * (cell + gap) + 9) + 'px');
+      document.querySelectorAll('.piece').forEach(p => place(p, false));
+    }
+    function place(piece, animate) {
+      const left = pad + parseInt(piece.dataset.col) * (cell + gap);
+      const top = pad + parseInt(piece.dataset.row) * (cell + gap);
+      if (animate && window.anime) {
+        anime({ targets: piece, left: left + 'px', top: top + 'px', duration: 280, easing: 'easeOutQuad' });
+      } else { piece.style.left = left + 'px'; piece.style.top = top + 'px'; }
+    }
+
+    /* ---------- 拖拽移动 ---------- */
+    let dragged = null, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+    function startDrag(e) {
+      e.preventDefault();
+      dragged = this;
+      dragged.classList.add('dragging');
+      const t = e.touches ? e.touches[0] : e;
+      startX = t.clientX; startY = t.clientY;
+      startLeft = parseFloat(dragged.style.left); startTop = parseFloat(dragged.style.top);
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('touchmove', drag, { passive: false });
+      document.addEventListener('mouseup', endDrag);
+      document.addEventListener('touchend', endDrag);
+    }
+    function drag(e) {
+      if (!dragged) return;
+      if (e.cancelable) e.preventDefault();
+      const t = e.touches ? e.touches[0] : e;
+      dragged.style.left = (startLeft + t.clientX - startX) + 'px';
+      dragged.style.top = (startTop + t.clientY - startY) + 'px';
+    }
+    function endDrag(e) {
+      if (!dragged) return;
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      const oldRow = +dragged.dataset.row, oldCol = +dragged.dataset.col;
+      let newRow = oldRow, newCol = oldCol;
+      if (Math.abs(dx) > Math.abs(dy)) newCol = oldCol + Math.round(dx / (cell + gap));
+      else newRow = oldRow + Math.round(dy / (cell + gap));
+
+      if (isValidMove(dragged, newRow, newCol)) {
+        dragged.dataset.row = newRow; dragged.dataset.col = newCol;
+        if (newRow !== oldRow || newCol !== oldCol) {
+          moveCount++; moveCountEl.textContent = moveCount;
+          moveHistory.push({ piece: dragged.id, direction: directionOf(oldRow, oldCol, newRow, newCol),
+            distance: Math.abs(newRow - oldRow) + Math.abs(newCol - oldCol) });
+        }
+        place(dragged, true);
+        if (dragged.id === 'caocao' && newRow >= 5 && newCol === 2) {
+          setTimeout(() => { finalMovesEl.textContent = moveCount; successOverlay.classList.add('show');
+            if (window.anime) anime({ targets: '#successMessage', scale: [0.8, 1], duration: 600, easing: 'easeOutElastic(1, .6)' });
+          }, 320);
+        }
+      } else place(dragged, true);
+
+      dragged.classList.remove('dragging'); dragged = null;
+      document.removeEventListener('mousemove', drag);
+      document.removeEventListener('touchmove', drag);
+      document.removeEventListener('mouseup', endDrag);
+      document.removeEventListener('touchend', endDrag);
+    }
+    function isValidMove(piece, newRow, newCol) {
+      const w = +piece.dataset.width, h = +piece.dataset.height;
+      if (piece.id === 'caocao' && newRow >= 5 && newCol === 2) return true;
+      if (newRow < 0 || newCol < 0 || newRow + h > 5 || newCol + w > 4) return false;
+      for (const other of document.querySelectorAll('.piece')) {
+        if (other === piece) continue;
+        const or = +other.dataset.row, oc = +other.dataset.col;
+        const ow = +other.dataset.width, oh = +other.dataset.height;
+        if (!(newCol + w <= oc || newCol >= oc + ow || newRow + h <= or || newRow >= or + oh)) return false;
+      }
+      return true;
+    }
+    function directionOf(fr, fc, tr, tc) {
+      if (tr < fr) return '向上'; if (tr > fr) return '向下';
+      if (tc < fc) return '向左'; if (tc > fc) return '向右'; return '';
+    }
+
+    /* ---------- 按钮 ---------- */
+    function reset() {
+      moveHistory = []; moveCount = 0; moveCountEl.textContent = '0';
+      successOverlay.classList.remove('show'); $('replayPanel').classList.remove('show');
+      $('caocao').dataset.row = '0'; $('caocao').dataset.col = '3';
+      $('zhaoyun').dataset.row = '3'; $('zhaoyun').dataset.col = '1';
+      $('guanyu').dataset.row = '4'; $('guanyu').dataset.col = '2';
+      $('soldier').dataset.row = '3'; $('soldier').dataset.col = '2';
+      document.querySelectorAll('.piece').forEach(p => place(p, true));
+    }
+    $('resetBtn').addEventListener('click', reset);
+    $('playAgainBtn').addEventListener('click', reset);
+    function showReplay() {
+      successOverlay.classList.remove('show');
+      $('replayPanel').classList.add('show');
+      const list = $('replayList'); list.innerHTML = '';
+      moveHistory.forEach((m, i) => {
+        const item = document.createElement('div'); item.className = 'replay-item';
+        item.innerHTML = `<span class="step-number">第${i + 1}步</span>${pieceNames[m.piece]}${m.direction}移动${m.distance}格`;
+        list.appendChild(item);
+      });
+      if (window.anime) anime({ targets: '.replay-item', translateX: [-40, 0], opacity: [0, 1], duration: 420,
+        delay: anime.stagger(70), easing: 'easeOutExpo' });
+    }
+    $('replayBtn').addEventListener('click', showReplay);
+    $('replayInWin').addEventListener('click', showReplay);
+    $('replayClose').addEventListener('click', () => $('replayPanel').classList.remove('show'));
+    $('rulesBtn').addEventListener('click', () => $('rulesPanel').classList.toggle('show'));
+    $('rulesClose').addEventListener('click', () => $('rulesPanel').classList.remove('show'));
+
+    $('hintBtn').addEventListener('click', () => {
+      $('hintBtn').disabled = true; setTimeout(() => $('hintBtn').disabled = false, 900);
+      if (window.anime) {
+        anime({ targets: '#caocao', scale: [1, 1.14, 1], duration: 760, easing: 'easeInOutQuad' });
+        anime({ targets: '.exit-marker', backgroundColor: ['#ffffff', '#fde68a', '#ffffff'], duration: 900, easing: 'easeInOutQuad' });
+      }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+    });
+
+    /* ---------- 初始化 ---------- */
+    layout();
+    document.querySelectorAll('.piece').forEach(p => p.addEventListener('mousedown', startDrag));
+    document.querySelectorAll('.piece').forEach(p => p.addEventListener('touchstart', startDrag, { passive: false }));
+    if (window.anime) {
+      anime({ targets: '.topbar', translateY: [-40, 0], opacity: [0, 1], duration: 700, easing: 'easeOutExpo' });
+      anime({ targets: '.board-shell', opacity: [0, 1], duration: 700, delay: 200, easing: 'easeOutExpo' });
+      anime({ targets: '.piece', scale: [0, 1], rotate: [0, 360], duration: 700,
+        delay: anime.stagger(120, { start: 450 }), easing: 'easeOutElastic(1, .6)' });
+    }
+  </script>
+</body>
+</html>
