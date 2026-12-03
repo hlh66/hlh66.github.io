@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>平移还是旋转？小挑战</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+
+      :root{
+        --bg:#fff6d9;
+        --bg-dot:#ffe9a8;
+        --card:#ffffff;
+        --ink:#25304d;
+        --ink-soft:#5b657d;
+        --teal:#0aa79e;
+        --teal-dark:#077a74;
+        --teal-soft:#d9f6f3;
+        --orange:#ff7a29;
+        --orange-dark:#d95d0d;
+        --orange-soft:#ffeedd;
+        --yellow:#ffc531;
+        --green:#22b573;
+        --green-dark:#148552;
+        --green-soft:#dcf7e9;
+        --red:#f0564a;
+        --red-soft:#ffe9e6;
+        --bar-track:#f1e3b3;
+        --shadow:0 10px 0 rgba(37,48,77,.10), 0 22px 44px rgba(37,48,77,.14);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1d2742;
+          --bg-dot:#2a3760;
+          --card:#2a3454;
+          --ink:#f4f6ff;
+          --ink-soft:#c3cbdf;
+          --teal-soft:#123f3d;
+          --orange-soft:#4a2c14;
+          --green-soft:#123f2a;
+          --red-soft:#4a2320;
+          --bar-track:#3a4670;
+          --shadow:0 10px 0 rgba(0,0,0,.25), 0 22px 44px rgba(0,0,0,.35);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+        background:var(--bg);
+        background-image:radial-gradient(var(--bg-dot) 3px, transparent 3.5px);
+        background-size:34px 34px;
+        color:var(--ink);
+        min-height:100dvh;
+        display:flex; flex-direction:column; align-items:center;
+        padding:18px 16px 28px;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .wrap{ width:100%; max-width:880px; margin:0 auto; display:flex; flex-direction:column; gap:16px; flex:1; }
+
+      /* ---------- top bar ---------- */
+      .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .qcount{
+        font-size:clamp(20px,3.4vw,28px); letter-spacing:.02em;
+        background:var(--card); border:3px solid var(--ink); border-radius:999px;
+        padding:8px 20px; box-shadow:0 4px 0 rgba(37,48,77,.18);
+      }
+      .qcount b{ color:var(--orange-dark); font-size:1.25em; }
+      @media (prefers-color-scheme: dark){ .qcount b{ color:var(--yellow); } }
+      .score{
+        font-size:clamp(20px,3.4vw,28px);
+        background:var(--yellow); border:3px solid var(--ink); border-radius:999px;
+        padding:8px 20px; box-shadow:0 4px 0 rgba(37,48,77,.18); color:#25304d;
+        display:flex; align-items:center; gap:8px;
+      }
+      .score .num{ font-family:"Nunito",sans-serif; font-weight:900; font-size:1.2em; min-width:1ch; text-align:center; }
+      .score.bump{ animation:bump .45s ease; }
+      @keyframes bump{ 0%{transform:scale(1)} 40%{transform:scale(1.18) rotate(-2deg)} 100%{transform:scale(1)} }
+
+      .bar{ height:20px; background:var(--bar-track); border:3px solid var(--ink); border-radius:999px; overflow:hidden; }
+      .bar > div{ height:100%; width:0%; background:repeating-linear-gradient(-45deg,var(--teal) 0 16px,#0bc2b8 16px 32px); transition:width .5s ease; border-radius:999px; }
+      .dots{ display:flex; gap:7px; justify-content:center; flex-wrap:wrap; }
+      .dots span{ width:20px; height:20px; border-radius:50%; border:3px solid var(--ink); background:var(--card); transition:background .3s, transform .3s; }
+      .dots span.now{ background:var(--yellow); transform:scale(1.25); }
+      .dots span.ok{ background:var(--green); }
+      .dots span.no{ background:var(--red); }
+
+      /* ---------- question card ---------- */
+      .card{
+        background:var(--card); border:4px solid var(--ink); border-radius:28px;
+        box-shadow:var(--shadow); padding:clamp(20px,4vw,40px);
+        text-align:center; position:relative; overflow:hidden;
+      }
+      .scene{ font-size:clamp(19px,3vw,26px); color:var(--ink-soft); margin:0 0 4px; letter-spacing:.03em; }
+      .emoji-stage{ height:clamp(150px,26vw,210px); display:flex; align-items:center; justify-content:center; }
+      .emoji{
+        font-size:clamp(110px,20vw,168px); line-height:1; display:inline-block;
+        animation:bob 2.2s ease-in-out infinite; user-select:none;
+        filter:drop-shadow(0 10px 8px rgba(37,48,77,.18));
+      }
+      @keyframes bob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+      .emoji.do-ping{ animation:slideMove 1.15s ease-in-out 2; }
+      @keyframes slideMove{ 0%{ transform:translateX(-52px) } 50%{ transform:translateX(52px) } 100%{ transform:translateX(-52px) } }
+      .emoji.do-xuan{ animation:spinMove 1.1s linear 2; }
+      @keyframes spinMove{ from{ transform:rotate(0deg) } to{ transform:rotate(360deg) } }
+      .qname{ font-size:clamp(44px,8.5vw,76px); margin:2px 0 6px; line-height:1.15; letter-spacing:.04em; }
+      .qask{ font-size:clamp(24px,4.4vw,36px); margin:0; color:var(--ink); }
+      .qask .a1{ color:var(--teal-dark); }
+      .qask .a2{ color:var(--orange-dark); }
+      @media (prefers-color-scheme: dark){ .qask .a1{ color:#3fe0d4; } .qask .a2{ color:#ffb066; } }
+
+      /* ---------- answer buttons ---------- */
+      .answers{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px; }
+      .ans{
+        font-family:inherit; cursor:pointer; border:4px solid var(--ink); border-radius:24px;
+        padding:18px 10px 16px; color:#fff; min-height:132px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+        transition:transform .12s ease, filter .12s ease, opacity .2s;
+        touch-action:manipulation;
+      }
+      .ans:active{ transform:translateY(5px) scale(.98); }
+      .ans .ic{ font-size:clamp(40px,7vw,58px); line-height:1.1; }
+      .ans .tx{ font-size:clamp(38px,7vw,56px); line-height:1.1; letter-spacing:.08em; }
+      .ans .sub{ font-size:clamp(15px,2.6vw,20px); opacity:.92; letter-spacing:.04em; }
+      .ans-ping{ background:var(--teal); box-shadow:0 8px 0 var(--teal-dark); }
+      .ans-xuan{ background:var(--orange); box-shadow:0 8px 0 var(--orange-dark); }
+      .ans:hover{ filter:brightness(1.07); }
+      .ans:disabled{ cursor:default; }
+      .ans.dim{ opacity:.38; filter:grayscale(.35); }
+      .ans.right{ background:var(--green) !important; box-shadow:0 8px 0 var(--green-dark) !important; animation:rightPop .5s ease; }
+      @keyframes rightPop{ 0%{transform:scale(1)} 45%{transform:scale(1.07)} 100%{transform:scale(1)} }
+      .ans.wrongpick{ background:var(--red) !important; box-shadow:0 8px 0 #b23329 !important; animation:shake .45s ease; }
+      @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+
+      /* ---------- feedback ---------- */
+      .feedback{ display:none; margin-top:22px; border-radius:22px; border:4px dashed var(--ink); padding:18px 20px; text-align:center; }
+      .feedback.show{ display:block; animation:fadeUp .35s ease; }
+      @keyframes fadeUp{ from{ opacity:0; transform:translateY(12px) } to{ opacity:1; transform:translateY(0) } }
+      .feedback.good{ background:var(--green-soft); }
+      .feedback.bad{ background:var(--red-soft); }
+      .fb-title{ font-size:clamp(30px,5.5vw,44px); margin:0 0 6px; line-height:1.25; }
+      .feedback.good .fb-title{ color:var(--green-dark); }
+      @media (prefers-color-scheme: dark){ .feedback.good .fb-title{ color:#5fe3a1; } }
+      .feedback.bad .fb-title{ color:#c23a30; }
+      @media (prefers-color-scheme: dark){ .feedback.bad .fb-title{ color:#ff9a8f; } }
+      .fb-why{ font-size:clamp(20px,3.6vw,28px); margin:0; line-height:1.55; color:var(--ink); }
+      .fb-why b{ white-space:nowrap; }
+      .nextbtn{
+        font-family:inherit; margin-top:16px; cursor:pointer;
+        font-size:clamp(26px,4.6vw,36px); letter-spacing:.05em;
+        background:var(--yellow); color:#25304d; border:4px solid var(--ink); border-radius:999px;
+        padding:12px 42px; box-shadow:0 6px 0 rgba(37,48,77,.35); min-height:64px;
+        transition:transform .12s ease; touch-action:manipulation;
+      }
+      .nextbtn:active{ transform:translateY(4px); }
+
+      .hint{ text-align:center; color:var(--ink-soft); font-size:clamp(14px,2.4vw,18px); margin:2px 0 0; letter-spacing:.03em; }
+
+      /* ---------- result ---------- */
+      .result{ display:none; text-align:center; }
+      .result.show{ display:block; animation:fadeUp .4s ease; }
+      .result .big-emoji{ font-size:clamp(84px,15vw,130px); line-height:1.2; }
+      .stars{ font-size:clamp(52px,10vw,84px); letter-spacing:.08em; line-height:1.25; margin:6px 0 2px; }
+      .stars .off{ filter:grayscale(1); opacity:.32; }
+      .stars .star-pop{ display:inline-block; animation:starPop .6s ease both; }
+      .stars .star-pop:nth-child(2){ animation-delay:.18s; }
+      .stars .star-pop:nth-child(3){ animation-delay:.36s; }
+      @keyframes starPop{ 0%{ transform:scale(0) rotate(-30deg) } 70%{ transform:scale(1.3) rotate(8deg) } 100%{ transform:scale(1) rotate(0) } }
+      .final-score{ font-size:clamp(34px,6.5vw,54px); margin:4px 0; }
+      .final-score .num{ font-family:"Nunito",sans-serif; font-weight:900; color:var(--orange-dark); font-size:1.3em; }
+      @media (prefers-color-scheme: dark){ .final-score .num{ color:var(--yellow); } }
+      .final-msg{ font-size:clamp(22px,4vw,32px); color:var(--ink-soft); margin:0 0 8px; line-height:1.5; }
+      .againbtn{
+        font-family:inherit; cursor:pointer; margin-top:14px;
+        font-size:clamp(28px,5vw,40px); letter-spacing:.06em;
+        background:var(--teal); color:#fff; border:4px solid var(--ink); border-radius:999px;
+        padding:14px 52px; box-shadow:0 7px 0 var(--teal-dark); min-height:72px;
+        transition:transform .12s ease; touch-action:manipulation;
+      }
+      .againbtn:active{ transform:translateY(5px); }
+      .review{ margin-top:26px; text-align:left; }
+      .review h3{ font-size:clamp(20px,3.4vw,26px); margin:0 0 10px; text-align:center; letter-spacing:.04em; }
+      .review ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .review li{
+        display:flex; align-items:center; gap:10px; background:var(--bg); border:3px solid var(--ink);
+        border-radius:16px; padding:10px 14px; font-size:clamp(17px,3vw,22px);
+      }
+      .review li .e{ font-size:1.7em; line-height:1; }
+      .review li .tag{ margin-left:auto; font-size:.82em; border-radius:999px; padding:3px 12px; border:3px solid var(--ink); white-space:nowrap; }
+      .tag-ping{ background:var(--teal-soft); }
+      .tag-xuan{ background:var(--orange-soft); }
+      .review li .mark{ font-size:1.05em; }
+
+      .confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+      .confetti i{ position:absolute; top:-4vh; display:block; border-radius:3px; animation:fall linear forwards; }
+      @keyframes fall{ to{ transform:translateY(112vh) rotate(720deg); } }
+
+      @media (max-width:560px){
+        .answers{ grid-template-columns:1fr 1fr; gap:12px; }
+        .ans{ min-height:118px; padding:14px 6px 12px; }
+        .review ul{ grid-template-columns:1fr; }
+        .emoji-stage{ height:150px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .emoji{ animation:none; }
+        .emoji.do-ping,.emoji.do-xuan{ animation-duration:.01s; animation-iteration-count:1; }
+        *{ animation-duration:.01s !important; transition-duration:.01s !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="qcount" id="qcount">第 <b id="qnum">1</b> 题 / 共 10 题</div>
+        <div class="score" id="scorePill">⭐ 得分 <span class="num" id="scoreNum">0</span></div>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+
+      <!-- 游戏区 -->
+      <section class="card" id="gameView" aria-live="polite">
+        <p class="scene" id="sceneText"></p>
+        <div class="emoji-stage"><span class="emoji" id="emojiEl">🚪</span></div>
+        <h1 class="qname" id="qname">推拉门</h1>
+        <p class="qask">它是 <span class="a1">平移</span> 还是 <span class="a2">旋转</span>？</p>
+
+        <div class="answers">
+          <button type="button" class="ans ans-ping" id="btnPing">
+            <span class="ic">⬅️ ➡️</span>
+            <span class="tx">平 移</span>
+            <span class="sub">沿着直线滑过去</span>
+          </button>
+          <button type="button" class="ans ans-xuan" id="btnXuan">
+            <span class="ic">🔄</span>
+            <span class="tx">旋 转</span>
+            <span class="sub">绕着一个点转圈</span>
+          </button>
+        </div>
+
+        <div class="feedback" id="feedback">
+          <p class="fb-title" id="fbTitle"></p>
+          <p class="fb-why" id="fbWhy"></p>
+          <button type="button" class="nextbtn" id="btnNext">下一题 ➜</button>
+        </div>
+      </section>
+
+      <!-- 结果区 -->
+      <section class="card result" id="resultView">
+        <div class="big-emoji" id="resultEmoji">🏆</div>
+        <div class="stars" id="stars"></div>
+        <p class="final-score">你得了 <span class="num" id="finalNum">0</span> 分！</p>
+        <p class="final-msg" id="finalMsg"></p>
+        <button type="button" class="againbtn" id="btnAgain">🔁 再玩一次</button>
+        <div class="review">
+          <h3>📋 刚才的 10 道题，你都记住了吗？</h3>
+          <ul id="reviewList"></ul>
+        </div>
+      </section>
+
+      <p class="hint">💡 老师小提示：也可以按键盘 ← 选平移、→ 选旋转，按回车到下一题</p>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+      var QUESTIONS = [
+        { emoji:"🚪", name:"推拉门", scene:"开门、关门的时候……", answer:"ping",
+          why:"推拉门是沿着轨道<b>直直地滑过去</b>的，门的样子和方向都没变，只是位置变了。" },
+        { emoji:"🛗", name:"电梯", scene:"我们坐电梯上楼的时候……", answer:"ping",
+          why:"电梯是<b>直直地往上、往下</b>走的，样子和方向不变，只是位置变了。" },
+        { emoji:"🛝", name:"滑滑梯", scene:"小朋友在公园里玩……", answer:"ping",
+          why:"小朋友沿着滑梯<b>顺着一条线滑下来</b>，身体的方向不变，只是位置变了。" },
+        { emoji:"🗄️", name:"拉抽屉", scene:"打开抽屉拿铅笔的时候……", answer:"ping",
+          why:"抽屉是<b>直直地拉出来、推回去</b>的，样子和方向不变，只是位置变了。" },
+        { emoji:"🪟", name:"拉窗帘", scene:"早上起来拉开窗帘的时候……", answer:"ping",
+          why:"窗帘沿着上面的杆子<b>滑到一边去</b>，样子和方向不变，只是位置变了。" },
+        { emoji:"🎡", name:"风车", scene:"风一吹，风车就……", answer:"xuan",
+          why:"风车的叶子<b>绕着中间的点转圈圈</b>，一直在原地转，这就是旋转。" },
+        { emoji:"🪀", name:"陀螺", scene:"陀螺在地上玩的时候……", answer:"xuan",
+          why:"陀螺<b>绕着自己的尖尖转圈圈</b>，位置没跑远，就是在原地转。" },
+        { emoji:"🛞", name:"方向盘", scene:"司机叔叔开车转弯的时候……", answer:"xuan",
+          why:"方向盘<b>绕着中间的点转来转去</b>，位置不动，只是在转圈。" },
+        { emoji:"🕐", name:"钟表指针", scene:"看一看教室里的钟……", answer:"xuan",
+          why:"指针<b>绕着钟面中间的点转圈</b>，一圈又一圈，这就是旋转。" },
+        { emoji:"🌀", name:"电风扇", scene:"夏天打开电风扇的时候……", answer:"xuan",
+          why:"风扇的叶子<b>绕着中间的点飞快地转圈</b>，位置不动，只是在转。" }
+      ];
+
+      var RULE = {
+        ping:"记住啦：<b>平移</b>是沿着直线滑过去，位置变了，样子和方向不变。",
+        xuan:"记住啦：<b>旋转</b>是绕着一个点转圈圈。"
+      };
+      var PRAISE = ["太棒了！🎉","答对啦，你真聪明！🌟","好极了！👏","你发现啦，真厉害！💪","完全正确，送你一颗星！⭐"];
+      var CHEER_WRONG = ["没关系，再想一想就记住啦！","差一点点，你已经很努力啦！","不着急，听老师讲一讲。","错了也没关系，学到新本领啦！"];
+
+      var order = [], idx = 0, score = 0, answered = false, results = [];
+      var audioCtx = null;
+
+      var el = function(id){ return document.getElementById(id); };
+      var emojiEl = el("emojiEl"), qnameEl = el("qname"), sceneEl = el("sceneText"),
+          qnumEl = el("qnum"), scoreNum = el("scoreNum"), scorePill = el("scorePill"),
+          barFill = el("barFill"), dotsEl = el("dots"),
+          btnPing = el("btnPing"), btnXuan = el("btnXuan"),
+          feedback = el("feedback"), fbTitle = el("fbTitle"), fbWhy = el("fbWhy"), btnNext = el("btnNext"),
+          gameView = el("gameView"), resultView = el("resultView");
+
+      function shuffle(a){
+        for (var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+      function beep(freqs, dur){
+        try{
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime;
+          freqs.forEach(function(f, i){
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "sine"; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t + i * dur);
+            g.gain.exponentialRampToValueAtTime(0.22, t + i * dur + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + i * dur + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t + i * dur); o.stop(t + i * dur + dur + 0.05);
+          });
+        }catch(e){ /* 没有声音也没关系 */ }
+      }
+
+      function confettiBurst(n){
+        var box = el("confetti");
+        var colors = ["#ff7a29","#0aa79e","#ffc531","#22b573","#f0564a","#2b7fff"];
+        for (var i = 0; i < n; i++){
+          var p = document.createElement("i");
+          var s = 8 + Math.random() * 10;
+          p.style.left = (Math.random() * 100) + "vw";
+          p.style.width = s + "px"; p.style.height = (s * 0.6) + "px";
+          p.style.background = colors[i % colors.length];
+          p.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+          p.style.animationDelay = (Math.random() * 0.5) + "s";
+          box.appendChild(p);
+          (function(node){ setTimeout(function(){ node.remove(); }, 4200); })(p);
+        }
+      }
+
+      function buildDots(){
+        dotsEl.innerHTML = "";
+        for (var i = 0; i < order.length; i++){
+          var d = document.createElement("span");
+          if (results[i] === true) d.className = "ok";
+          else if (results[i] === false) d.className = "no";
+          else if (i === idx) d.className = "now";
+          dotsEl.appendChild(d);
+        }
+      }
+
+      function showQuestion(){
+        answered = false;
+        var q = QUESTIONS[order[idx]];
+        qnumEl.textContent = idx + 1;
+        barFill.style.width = (idx / order.length * 100) + "%";
+        sceneEl.textContent = q.scene;
+        emojiEl.textContent = q.emoji;
+        emojiEl.className = "emoji";
+        qnameEl.textContent = q.name;
+        btnPing.disabled = false; btnXuan.disabled = false;
+        btnPing.className = "ans ans-ping"; btnXuan.className = "ans ans-xuan";
+        feedback.className = "feedback";
+        buildDots();
+      }
+
+      function answer(choice){
+        if (answered) return;
+        answered = true;
+        var q = QUESTIONS[order[idx]];
+        var correct = (choice === q.answer);
+        results[idx] = correct;
+
+        btnPing.disabled = true; btnXuan.disabled = true;
+        var rightBtn = q.answer === "ping" ? btnPing : btnXuan;
+        var otherBtn = q.answer === "ping" ? btnXuan : btnPing;
+        rightBtn.classList.add("right");
+        if (!correct){
+          (choice === "ping" ? btnPing : btnXuan).classList.add("wrongpick");
+        } else {
+          otherBtn.classList.add("dim");
+        }
+
+        /* 让图画动起来：平移就滑一滑，旋转就转一转 */
+        void emojiEl.offsetWidth;
+        emojiEl.classList.add(q.answer === "ping" ? "do-ping" : "do-xuan");
+
+        var ansName = q.answer === "ping" ? "平移" : "旋转";
+        if (correct){
+          score++;
+          scoreNum.textContent = score;
+          scorePill.classList.remove("bump"); void scorePill.offsetWidth; scorePill.classList.add("bump");
+          fbTitle.textContent = pick(PRAISE) + " +1 分";
+          fbWhy.innerHTML = q.why;
+          feedback.className = "feedback show good";
+          beep([523, 659, 784], 0.13);
+          confettiBurst(18);
+        } else {
+          fbTitle.textContent = pick(CHEER_WRONG);
+          fbWhy.innerHTML = "正确答案是 <b>「" + ansName + "」</b>。" + q.why + "<br>" + RULE[q.answer];
+          feedback.className = "feedback show bad";
+          beep([330, 262], 0.18);
+        }
+        btnNext.textContent = (idx === order.length - 1) ? "看看成绩 🏆" : "下一题 ➜";
+        barFill.style.width = ((idx + 1) / order.length * 100) + "%";
+        buildDots();
+        btnNext.focus({ preventScroll:true });
+      }
+
+      function showResult(){
+        gameView.style.display = "none";
+        el("qcount").style.visibility = "hidden";
+        resultView.classList.add("show");
+        el("finalNum").textContent = score;
+
+        var starCount = score >= 9 ? 3 : (score >= 7 ? 2 : (score >= 4 ? 1 : 0));
+        var starsHtml = "";
+        for (var i = 0; i < 3; i++){
+          starsHtml += i < starCount
+            ? '<span class="star-pop">⭐</span>'
+            : '<span class="star-pop off">⭐</span>';
+        }
+        el("stars").innerHTML = starsHtml;
+
+        var emoji, msg;
+        if (score === 10){ emoji = "🏆"; msg = "满分！你把平移和旋转分得清清楚楚，是运动小达人！"; }
+        else if (score >= 9){ emoji = "🎉"; msg = "就差一点点啦，你太厉害了！"; }
+        else if (score >= 7){ emoji = "🌟"; msg = "很不错！记住：平移是直直滑过去，旋转是绕着点转圈。"; }
+        else if (score >= 4){ emoji = "💪"; msg = "你已经学会了一大半，再玩一次，把星星都拿满！"; }
+        else { emoji = "🌱"; msg = "没关系！平移是沿着直线滑过去，旋转是绕着一个点转圈，再玩一次试试！"; }
+        el("resultEmoji").textContent = emoji;
+        el("finalMsg").textContent = msg;
+
+        var list = el("reviewList");
+        list.innerHTML = "";
+        order.forEach(function(qi, i){
+          var q = QUESTIONS[qi];
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="e">' + q.emoji + '</span><span>' + q.name + '</span>' +
+            '<span class="mark">' + (results[i] ? "✅" : "💡") + '</span>' +
+            '<span class="tag ' + (q.answer === "ping" ? "tag-ping" : "tag-xuan") + '">' +
+            (q.answer === "ping" ? "平移" : "旋转") + '</span>';
+          list.appendChild(li);
+        });
+
+        if (score >= 7){ confettiBurst(60); beep([523, 659, 784, 1047], 0.15); }
+        el("btnAgain").focus({ preventScroll:true });
+      }
+
+      function startGame(){
+        order = shuffle(QUESTIONS.map(function(_, i){ return i; }));
+        idx = 0; score = 0; results = [];
+        scoreNum.textContent = "0";
+        el("qcount").style.visibility = "visible";
+        resultView.classList.remove("show");
+        gameView.style.display = "";
+        showQuestion();
+      }
+
+      btnPing.addEventListener("click", function(){ answer("ping"); });
+      btnXuan.addEventListener("click", function(){ answer("xuan"); });
+      btnNext.addEventListener("click", function(){
+        if (idx === order.length - 1) showResult();
+        else { idx++; showQuestion(); }
+      });
+      el("btnAgain").addEventListener("click", startGame);
+
+      document.addEventListener("keydown", function(e){
+        if (resultView.classList.contains("show")){
+          if (e.key === "Enter" || e.key === " "){ e.preventDefault(); startGame(); }
+          return;
+        }
+        if (!answered){
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ e.preventDefault(); answer("ping"); }
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ e.preventDefault(); answer("xuan"); }
+        } else {
+          if (e.key === "Enter" || e.key === " "){ e.preventDefault(); btnNext.click(); }
+        }
+      });
+
+      startGame();
+    </script>
+  </body>
+</html>
