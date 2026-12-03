@@ -76,6 +76,11 @@ body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;min-height:100vh;col
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:600px){.two-col{grid-template-columns:1fr}.header h1{font-size:1.6em}.res-grid{grid-template-columns:repeat(2,1fr);gap:10px}.res-card{padding:14px 10px;min-height:118px}.res-card .r-icon{font-size:1.7em;margin-bottom:6px}.res-card .r-name{font-size:.95em}.res-card .r-desc{font-size:.72em}.container{padding:18px 12px}.section{padding:14px 14px}}
 
+
+.search-bar{max-width:560px;margin:4px auto 14px}
+.search-bar input{width:100%;padding:12px 18px;font-size:1em;border:2px solid #bae6fd;border-radius:24px;outline:none;background:rgba(255,255,255,.9);color:#334155;box-shadow:0 2px 8px rgba(2,132,199,.08)}
+.search-bar input:focus{border-color:#0ea5e9}
+.search-none{text-align:center;color:#0284c7;background:rgba(255,255,255,.7);border:2px dashed #bae6fd;border-radius:12px;padding:14px;margin-bottom:14px;font-size:.95em}
 .footer{text-align:center;padding:20px;color:#94a3b8;font-size:.78em}
 </style>
 </head>
@@ -90,124 +95,78 @@ body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;min-height:100vh;col
 
 <div class="datetime-bar" id="dtBar"></div>
 
-<!-- 学习入口：仅学生向，教师/个人入口不展示 -->
+<div class="search-bar"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
+<div class="search-none" id="searchNone" style="display:none">没找到这个页面，换个词试试～</div>
+
 <div class="section">
-  <div class="section-title">学习入口</div>
+  <div class="section-title">⭐ 最新添加</div>
   <div class="res-grid">
     <a class="res-card" href="/pyxz/" target="_blank" style="border-color:#2563eb;background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);">
-      <span class="r-icon">&#x1F504;</span>
-      <div class="r-name">平移还是旋转？小挑战 &#x2728;新</div>
-      <div class="r-desc">华容道公开课配套 · 10道生活题<br>点按钮判断平移或旋转<br>答对图会动 · 星星评价</div>
-    </a>
+          <span class="r-icon">&#x1F504;</span>
+          <div class="r-name">平移还是旋转？小挑战 &#x2728;新</div>
+          <div class="r-desc">华容道公开课配套 · 10道生活题<br>点按钮判断平移或旋转<br>答对图会动 · 星星评价</div>
+        </a>
     <a class="res-card" href="/2s/" target="_blank">
-      <span class="r-icon">🎓</span>
-      <div class="r-name">二年级数学乐园</div>
-      <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏<br>动画演示 · 练习试卷</div>
-    </a>
+          <span class="r-icon">🎓</span>
+          <div class="r-name">二年级数学乐园</div>
+          <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏<br>动画演示 · 练习试卷</div>
+        </a>
     <a class="res-card" href="/zd/" target="_blank">
-      <span class="r-icon">📐</span>
-      <div class="r-name">早读视频导航</div>
-      <div class="r-desc">北师大版二上 · 全册8单元<br>46个早读视频 · 口诀背诵/换算速记</div>
-    </a>
-    <a class="res-card" href="/xiaozhi/" target="_blank">
-      <span class="r-icon">🎙️</span>
-      <div class="r-name">小智AI语音助手</div>
-      <div class="r-desc">STT语音识别 · TTS语音合成<br>智能对话聊天 · 表情反馈 · 实时音量</div>
-    </a>
-    <a class="res-card" href="/cf/" target="_blank" style="border-color:#9c27b0;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);">
-      <span class="r-icon">🎮</span>
-      <div class="r-name">乘法口诀桌游 🎮</div>
-      <div class="r-desc">12个网页游戏 · 完整玩法说明<br>闪卡/填空/抽奖/赛跑/UNO/剧本杀等<br>大字体·触屏友好·投影适用</div>
-    </a>
-    <a class="res-card" href="/zyzuo/" target="_blank" style="border-color:#e74c3c;background:linear-gradient(135deg,#ff9a56 0%,#ff6b95 100%);">
-      <span class="r-icon">🏆</span>
-      <div class="r-name">卓越作业展示 🏆 新！</div>
-      <div class="r-desc">7种线下游戏 + 12种在线游戏<br>三层递进：基础→提升→挑战<br>可打印卡牌 · 一站式导航</div>
-    </a>
-    <a class="res-card" href="/qipan/" target="_blank" style="border-color:#7b4ddb;background:linear-gradient(135deg,#a8edea 0%,#b07bff 100%);">
-      <span class="r-icon">🎲</span>
-      <div class="r-name">棋盘飞行游戏 ✨新</div>
-      <div class="r-desc">乘法口诀魔法大冒险 · 2-4人对战<br>找朋友/吃卡片/找几口诀 真人对决<br>技能卡 · 悬停说明 · 投影大屏适用</div>
-    </a>
-    <a class="res-card" href="/jineng/" target="_blank" style="border-color:#7048e8;background:linear-gradient(135deg,#e5dbff 0%,#d0bfff 100%);">
-      <span class="r-icon">🎴</span>
-      <div class="r-name">技能卡打印 ✨新</div>
-      <div class="r-desc">棋盘游戏配套卡牌 · A4彩印<br>4种技能卡+3种即时卡 共14张<br>尺寸与口诀卡一致 · 剪下即用</div>
-    </a>
-    <a class="res-card" href="/mrti/" target="_blank" style="border-color:#10b981;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
-      <span class="r-icon">📅</span>
-      <div class="r-name">每日一题 ✨新</div>
-      <div class="r-desc">每天 3 道 · 基础→提升→挑战<br>同一天全班同一套题 · 自动判对错<br>附提示和解析 · 连续打卡记录</div>
-    </a>
-    <a class="res-card" href="/hrd1119/" target="_blank" style="border-color:#0f9d75;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
-      <span class="r-icon">🧩</span>
-      <div class="r-name">华容道关卡卡 ✨新</div>
-      <div class="r-desc">数学文化节 · 华容道专场<br>15块全员版 + 24块进阶版<br>四关摆法 · A4直接打印</div>
-    </a>
+          <span class="r-icon">📐</span>
+          <div class="r-name">早读视频导航</div>
+          <div class="r-desc">北师大版二上 · 全册8单元<br>46个早读视频 · 口诀背诵/换算速记</div>
+        </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">📚 课堂教学</div>
+  <div class="res-grid">
     <a class="res-card" href="/bb/" target="_blank" style="border-color:#0f9d75;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
-      <span class="r-icon">&#x1F4E3;</span>
-      <div class="r-name">华容道诸葛亮播报 &#x2728;新</div>
-      <div class="r-desc">公开课练讲 · 27页连续播报<br>录音+高亮 · 能拖进度<br>点哪页从哪页播</div>
-    </a>
-    <a class="res-card" href="/jzyd/" target="_blank" style="border-color:#ea8c1c;background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%);">
-      <span class="r-icon">🏡</span>
-      <div class="r-name">家长园地 ✨新</div>
-      <div class="r-desc">写给家长的说明 · 本周学什么<br>6个在家小工具 · 可打印资料清单<br>每天十分钟 · 常见问题解答</div>
-    </a>
-    <a class="res-card" href="/zuoye/" target="_blank" style="border-color:#3b82f6;background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);">
-      <span class="r-icon">📋</span>
-      <div class="r-name">作业布置导航 ✨新</div>
-      <div class="r-desc">8 个单元 · 每单元 4 项任务<br>基础必做/提升选做/动手实践<br>打勾记进度 · 下次打开还在</div>
-    </a>
-    <a class="res-card" href="/mrzy/" target="_blank" style="border-color:#6366f1;background:linear-gradient(135deg,#e0e7ff 0%,#c7d2fe 100%);">
-      <span class="r-icon">📚</span>
-      <div class="r-name">每日作业 ✨新</div>
-      <div class="r-desc">每天作业记录 · 今天的置顶高亮<br>简易版/详细版 一键切换<br>以前的自动折叠 · 点开可查看</div>
-    </a>
+          <span class="r-icon">&#x1F4E3;</span>
+          <div class="r-name">华容道诸葛亮播报 &#x2728;新</div>
+          <div class="r-desc">公开课练讲 · 27页连续播报<br>录音+高亮 · 能拖进度<br>点哪页从哪页播</div>
+        </a>
+    <a class="res-card" href="/hrd1119/" target="_blank" style="border-color:#0f9d75;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
+          <span class="r-icon">🧩</span>
+          <div class="r-name">华容道关卡卡 ✨新</div>
+          <div class="r-desc">数学文化节 · 华容道专场<br>15块全员版 + 24块进阶版<br>四关摆法 · A4直接打印</div>
+        </a>
+    <a class="res-card" href="/jineng/" target="_blank" style="border-color:#7048e8;background:linear-gradient(135deg,#e5dbff 0%,#d0bfff 100%);">
+          <span class="r-icon">🎴</span>
+          <div class="r-name">技能卡打印 ✨新</div>
+          <div class="r-desc">棋盘游戏配套卡牌 · A4彩印<br>4种技能卡+3种即时卡 共14张<br>尺寸与口诀卡一致 · 剪下即用</div>
+        </a>
     <a class="res-card" href="/jxsz/" target="_blank" style="border-color:#3f5bd6;background:linear-gradient(135deg,#eef2ff 0%,#dbe4ff 100%);">
-      <span class="r-icon">📝</span>
-      <div class="r-name">教学设计·带批注版说明 ✨新</div>
-      <div class="r-desc">二上数学二次备课教学设计使用说明<br>资料结构·批注样式·改署名方法<br>可复制提示词·给Agent的操作指南</div>
+          <span class="r-icon">📝</span>
+          <div class="r-name">教学设计·带批注版说明 ✨新</div>
+          <div class="r-desc">二上数学二次备课教学设计使用说明<br>资料结构·批注样式·改署名方法<br>可复制提示词·给Agent的操作指南</div>
+        </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🕐 时间与安排</div>
+  <div class="res-grid">
+    <a class="res-card" href="/week/" target="_blank">
+      <span class="r-icon">🗓️</span>
+      <div class="r-name">每周工作安排</div>
+      <div class="r-desc">每周工作安排表<br>教师自用</div>
     </a>
-    <a class="res-card" href="/kousuan/" target="_blank" style="border-color:#f59e0b;background:linear-gradient(135deg,#fef3c7 0%,#fed7aa 100%);">
-      <span class="r-icon">⚡</span>
-      <div class="r-name">口诀 60 秒挑战 ✨新</div>
-      <div class="r-desc">限时 60 秒 · 2~5/6~9/全部<br>答对越多越好 · 连对加分<br>自动记错题本 · 九九口诀表</div>
+    <a class="res-card" href="/todo/" target="_blank">
+      <span class="r-icon">📋</span>
+      <div class="r-name">待办清单</div>
+      <div class="r-desc">要做的事记在这里<br>教师自用</div>
     </a>
-    <a class="res-card" href="/download/" target="_blank" style="border-color:#0891b2;background:linear-gradient(135deg,#cffafe 0%,#a5f3fc 100%);">
-      <span class="r-icon">🖥️</span>
-      <div class="r-name">多端控制台下载 ✨新</div>
-      <div class="r-desc">被控端 v12 部署包<br>装完自动上线 · 开箱即用<br>给同事电脑安装用</div>
-    </a>
-    <a class="res-card" href="/btamp/" target="_blank" style="border-color:#10b981;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
-      <span class="r-icon">🔊</span>
-      <div class="r-name">蓝牙扩音器下载 ✨新</div>
-      <div class="r-desc">C 语言小巧版 · 50KB 单文件<br>自动连蓝牙麦克风 → 音箱扩音<br>没有内置蓝牙的电脑也能用</div>
-    </a>
-    <a class="res-card" href="/mic1115/" target="_blank" style="border-color:#0ea5e9;background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%);">
-      <span class="r-icon">🎙️</span>
-      <div class="r-name">ESP32 收音软件下载 ✨新</div>
-      <div class="r-desc">窗口版 55KB · 免安装双击即用<br>USB / WiFi 两种连法 · 自选放音设备<br>降噪 · 防啸叫 · 实时电平</div>
-    </a>
-    <a class="res-card" href="/kongzhi/" target="_blank" style="border-color:#2563eb;background:linear-gradient(135deg,#dbeafe 0%,#c7d2fe 100%);">
-      <span class="r-icon">🎮</span>
-      <div class="r-name">多端控制台使用指南 ✨新</div>
-      <div class="r-desc">怎么连接 · 怎么用<br>在线控制台手机直开<br>命令速查 · 常见问题</div>
-    </a>
-    <a class="res-card" href="/apps/" target="_blank" style="border-color:#7c3aed;background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%);">
-      <span class="r-icon">🤖</span>
-      <div class="r-name">AI 操控软件下载 ✨新</div>
-      <div class="r-desc">MIKA APK · DSH 一键安装脚本<br>平板 / 手机重装不迷路<br>一条 curl 搞定</div>
-    </a>
-    <a class="res-card" href="/tools/phone-server-guide.html" target="_blank" style="border-color:#0284c7;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
-      <span class="r-icon">📱</span>
-      <div class="r-name">手机服务器连接指南 ✨新</div>
-      <div class="r-desc">一加6 Kali 服务器<br>MQTT / SSH / 文件终端<br>启动命令 · 故障排查 · 随处可查</div>
+    <a class="res-card" href="/l/" target="_blank">
+      <span class="r-icon">🧭</span>
+      <div class="r-name">个人导航</div>
+      <div class="r-desc">教师自用入口<br>学生学习区不展示</div>
     </a>
   </div>
 </div>
 
-<div class="two-col">
+<div class="two-col aux-block">
   <!-- 原课程表 → 学生版学校作息表（无班级/教师信息、无左右导航） -->
   <div class="section">
     <div class="section-title">📅 今日学校作息</div>
@@ -250,7 +209,48 @@ body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;min-height:100vh;col
   </div>
 </div>
 
-<div class="daily-q">
+<div class="section">
+  <div class="section-title">✏️ 学习练习</div>
+  <div class="res-grid">
+    <a class="res-card" href="/mrti/" target="_blank" style="border-color:#10b981;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
+          <span class="r-icon">📅</span>
+          <div class="r-name">每日一题 ✨新</div>
+          <div class="r-desc">每天 3 道 · 基础→提升→挑战<br>同一天全班同一套题 · 自动判对错<br>附提示和解析 · 连续打卡记录</div>
+        </a>
+    <a class="res-card" href="/kousuan/" target="_blank" style="border-color:#f59e0b;background:linear-gradient(135deg,#fef3c7 0%,#fed7aa 100%);">
+          <span class="r-icon">⚡</span>
+          <div class="r-name">口诀 60 秒挑战 ✨新</div>
+          <div class="r-desc">限时 60 秒 · 2~5/6~9/全部<br>答对越多越好 · 连对加分<br>自动记错题本 · 九九口诀表</div>
+        </a>
+    <a class="res-card" href="/cf/" target="_blank" style="border-color:#9c27b0;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);">
+          <span class="r-icon">🎮</span>
+          <div class="r-name">乘法口诀桌游 🎮</div>
+          <div class="r-desc">12个网页游戏 · 完整玩法说明<br>闪卡/填空/抽奖/赛跑/UNO/剧本杀等<br>大字体·触屏友好·投影适用</div>
+        </a>
+    <a class="res-card" href="/qipan/" target="_blank" style="border-color:#7b4ddb;background:linear-gradient(135deg,#a8edea 0%,#b07bff 100%);">
+          <span class="r-icon">🎲</span>
+          <div class="r-name">棋盘飞行游戏 ✨新</div>
+          <div class="r-desc">乘法口诀魔法大冒险 · 2-4人对战<br>找朋友/吃卡片/找几口诀 真人对决<br>技能卡 · 悬停说明 · 投影大屏适用</div>
+        </a>
+    <a class="res-card" href="/zyzuo/" target="_blank" style="border-color:#e74c3c;background:linear-gradient(135deg,#ff9a56 0%,#ff6b95 100%);">
+          <span class="r-icon">🏆</span>
+          <div class="r-name">卓越作业展示 🏆 新！</div>
+          <div class="r-desc">7种线下游戏 + 12种在线游戏<br>三层递进：基础→提升→挑战<br>可打印卡牌 · 一站式导航</div>
+        </a>
+    <a class="res-card" href="/zuoye/" target="_blank" style="border-color:#3b82f6;background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);">
+          <span class="r-icon">📋</span>
+          <div class="r-name">作业布置导航 ✨新</div>
+          <div class="r-desc">8 个单元 · 每单元 4 项任务<br>基础必做/提升选做/动手实践<br>打勾记进度 · 下次打开还在</div>
+        </a>
+    <a class="res-card" href="/mrzy/" target="_blank" style="border-color:#6366f1;background:linear-gradient(135deg,#e0e7ff 0%,#c7d2fe 100%);">
+          <span class="r-icon">📚</span>
+          <div class="r-name">每日作业 ✨新</div>
+          <div class="r-desc">每天作业记录 · 今天的置顶高亮<br>简易版/详细版 一键切换<br>以前的自动折叠 · 点开可查看</div>
+        </a>
+  </div>
+</div>
+
+<div class="daily-q aux-block">
   <div class="dq-label">数学练习 · 第 <span id="dqNum">1</span> 题</div>
   <div class="dq-title" id="dqTitle">加载中...</div>
   <div class="dq-btns">
@@ -259,29 +259,73 @@ body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;min-height:100vh;col
   </div>
 </div>
 
-<div class="tip-card">
+<div class="section">
+  <div class="section-title">🛠️ 工具程序</div>
+  <div class="res-grid">
+    <a class="res-card" href="/xiaozhi/" target="_blank">
+          <span class="r-icon">🎙️</span>
+          <div class="r-name">小智AI语音助手</div>
+          <div class="r-desc">STT语音识别 · TTS语音合成<br>智能对话聊天 · 表情反馈 · 实时音量</div>
+        </a>
+    <a class="res-card" href="/kongzhi/" target="_blank" style="border-color:#2563eb;background:linear-gradient(135deg,#dbeafe 0%,#c7d2fe 100%);">
+          <span class="r-icon">🎮</span>
+          <div class="r-name">多端控制台使用指南 ✨新</div>
+          <div class="r-desc">怎么连接 · 怎么用<br>在线控制台手机直开<br>命令速查 · 常见问题</div>
+        </a>
+    <a class="res-card" href="/download/" target="_blank" style="border-color:#0891b2;background:linear-gradient(135deg,#cffafe 0%,#a5f3fc 100%);">
+          <span class="r-icon">🖥️</span>
+          <div class="r-name">多端控制台下载 ✨新</div>
+          <div class="r-desc">被控端 v12 部署包<br>装完自动上线 · 开箱即用<br>给同事电脑安装用</div>
+        </a>
+    <a class="res-card" href="/apps/" target="_blank" style="border-color:#7c3aed;background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%);">
+          <span class="r-icon">🤖</span>
+          <div class="r-name">AI 操控软件下载 ✨新</div>
+          <div class="r-desc">MIKA APK · DSH 一键安装脚本<br>平板 / 手机重装不迷路<br>一条 curl 搞定</div>
+        </a>
+    <a class="res-card" href="/btamp/" target="_blank" style="border-color:#10b981;background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);">
+          <span class="r-icon">🔊</span>
+          <div class="r-name">蓝牙扩音器下载 ✨新</div>
+          <div class="r-desc">C 语言小巧版 · 50KB 单文件<br>自动连蓝牙麦克风 → 音箱扩音<br>没有内置蓝牙的电脑也能用</div>
+        </a>
+    <a class="res-card" href="/mic1115/" target="_blank" style="border-color:#0ea5e9;background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%);">
+          <span class="r-icon">🎙️</span>
+          <div class="r-name">ESP32 收音软件下载 ✨新</div>
+          <div class="r-desc">窗口版 55KB · 免安装双击即用<br>USB / WiFi 两种连法 · 自选放音设备<br>降噪 · 防啸叫 · 实时电平</div>
+        </a>
+    <a class="res-card" href="/tools/phone-server-guide.html" target="_blank" style="border-color:#0284c7;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);">
+          <span class="r-icon">📱</span>
+          <div class="r-name">手机服务器连接指南 ✨新</div>
+          <div class="r-desc">一加6 Kali 服务器<br>MQTT / SSH / 文件终端<br>启动命令 · 故障排查 · 随处可查</div>
+        </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">📦 其他</div>
+  <div class="res-grid">
+    <a class="res-card" href="/jzyd/" target="_blank" style="border-color:#ea8c1c;background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%);">
+          <span class="r-icon">🏡</span>
+          <div class="r-name">家长园地 ✨新</div>
+          <div class="r-desc">写给家长的说明 · 本周学什么<br>6个在家小工具 · 可打印资料清单<br>每天十分钟 · 常见问题解答</div>
+        </a>
+  </div>
+</div>
+
+<div class="tip-card aux-block">
   <div class="tip-icon">💡</div>
   <div class="tip-text"><strong>乘法口诀小窍门：</strong>2的口诀就是"成对"数数，5的口诀末尾总是0或5，9的口诀可以用"手指法"——把双手摊开，弯下第几个手指，左边就是十位、右边就是个位！</div>
 </div>
-<div class="tip-card">
+<div class="tip-card aux-block">
   <div class="tip-icon">📏</div>
   <div class="tip-text"><strong>1米到底有多长？</strong>张开手臂，从左手尖到右手尖大约就是1米！1厘米呢？指甲盖的宽度差不多就是1厘米。记住：1米=100厘米，大变小加两个0。</div>
 </div>
-<div class="tip-card">
+<div class="tip-card aux-block">
   <div class="tip-icon">💰</div>
   <div class="tip-text"><strong>人民币换算口诀：</strong>大变小加个0（1元=10角），小变大去个0（10角=1元）。最大变最小加两个0（1元=100分），最小变最大去两个0（100分=1元）。</div>
 </div>
 
 <div class="footer">
   <p>洪老师数学乐园 · 2026年 · 北师大版二年级上册</p>
-  <p style="margin-top:8px;line-height:1.9">
-    <a href="/week/" style="color:#94a3b8;text-decoration:none;border-bottom:1px dashed #64748b;padding-bottom:1px">🗓️ 每周工作安排</a>
-    &nbsp;·&nbsp;
-    <a href="/todo/" style="color:#94a3b8;text-decoration:none;border-bottom:1px dashed #64748b;padding-bottom:1px">📋 待办清单</a>
-    &nbsp;·&nbsp;
-    <a href="/l/" style="color:#94a3b8;text-decoration:none;border-bottom:1px dashed #64748b;padding-bottom:1px">个人导航</a>
-    &nbsp;<span style="opacity:.6">（教师自用入口，学生学习区不展示）</span>
-  </p>
 </div>
 
 </div>
@@ -399,6 +443,27 @@ function revealAnswer(){
   }
 }
 loadDailyQ();
+</script>
+<script>
+// ========== 导航搜索（本地过滤）==========
+function filterCards(){
+  var q=document.getElementById('navSearch').value.trim().toLowerCase();
+  var cards=document.querySelectorAll('.res-card');
+  var any=false;
+  cards.forEach(function(c){
+    var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;
+    c.style.display=hit?'':'none';
+    if(hit)any=true;
+  });
+  document.querySelectorAll('.section').forEach(function(s){
+    if(!s.querySelector('.res-card'))return;
+    var vis=false;
+    s.querySelectorAll('.res-card').forEach(function(c){if(c.style.display!=='none')vis=true;});
+    s.style.display=vis?'':'none';
+  });
+  document.querySelectorAll('.aux-block').forEach(function(b){b.style.display=q?'none':'';});
+  document.getElementById('searchNone').style.display=(q&&!any)?'':'none';
+}
 </script>
 </body>
 </html>
