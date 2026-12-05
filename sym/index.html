@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>收玉米 · 退位减法大丰收</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fff8e1;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:42px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:30px;line-height:1.5}.q{font-size:56px;font-weight:800;letter-spacing:2px;margin:16px 0;color:#f9a825}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:40px;font-weight:700;padding:22px 0;border:4px solid #f9a825;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:26px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#f9a825;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:44px}h1{font-size:32px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🌽</div><h1>收玉米 · 退位减法大丰收</h1><div class="sub">北师大版二年级上册 · 第1单元 第4课时 收玉米 · 退位减法</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">记住口诀：个位不够减，从十位退1当10！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function make(){
+ qs=[];
+ for(let n=0;n<10;n++){
+  let a,b,ans,story;
+  // generate borrowing subtraction: ones of a < ones of b
+  while(true){
+    a=rnd(32,93); let twoDigit=Math.random()<0.6; b=twoDigit?rnd(14,Math.min(58,a-12)):rnd(4,9);
+    if((a%10)<(b%10) && a-b>=8) break;
+  }
+  ans=a-b;
+  let ao=a%10, at=Math.floor(a/10), bo=b%10, bt=Math.floor(b/10);
+  let ones=(10+ao)-bo; let tens=bt===0?(at-1):(at-1-bt);
+  let steps=`相同数位对齐，从个位减起。个位 ${ao} 减 ${bo} 不够减，从十位退1当10：${10+ao}-${bo}=${ones}，个位写 ${ones}；十位 ${at} 退走1剩 ${at-1}${bt===0?"":`，再减 ${bt} 得 ${tens}`}，十位写 ${tens}。所以 ${a}-${b}=${ans}。`;
+  if(n%3===2){story=`淘气收了 ${a} 根玉米，笑笑收了 ${b} 根。淘气比笑笑多收了多少根玉米？求多多少，用减法。`;}
+  else if(n%3===1){story=`玉米地里有 ${a} 根玉米，已经收了 ${b} 根。还剩多少根没收？`;}
+  else{story=`收玉米啦！算一算这道退位减法。`;}
+  let opts=new Set([ans]);while(opts.size<3){let v=ans+rnd(-10,10);if(v>0)opts.add(v)}
+  qs.push({a,b,ans,story,steps,opts:shuffle([...opts])});
+ }
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;
+ document.getElementById("q").textContent=`${q.a} - ${q.b} = ?`;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="记住口诀：个位不够减，从十位退1当10！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ans){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，丰收啦！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，玉米一根都不会丢。<br>${q.steps}<br>正确答案是 ${q.ans}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，退位减法你已经会啦：退1当10别忘记！":"多练几遍，记住退1当10，你会越来越熟练！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div></body></html>
