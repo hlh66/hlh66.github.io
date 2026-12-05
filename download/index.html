@@ -30,19 +30,19 @@ a{color:#2563eb}
   <div class="card">
     <h1>🖥️ 多端协同 MultiDesk</h1>
     <div class="sub">版本 v13 <span class="new">最新版</span> · 更新日期 2026-12-05 · 装完即用，自动在线</div>
-    <a class="btn" href="multidesk.exe" download>⬇️ 下载主程序（推荐）</a>
-    <a class="btn gray" href="multidesk_guard.exe" download>守护进程（可选）</a>
-    <div class="tip">💡 主程序自带看护与自升级；守护进程用于开机自动拉起，一般装上更省心。</div>
+    <a class="btn" href="multidesk_v13.zip" download>⬇️ 一键下载部署包（推荐）</a>
+    <a class="btn gray" href="multidesk.exe" download>仅下载主程序</a>
+    <div class="tip">💡 部署包已含主程序 + 守护进程 + 配置 + 安装说明，解压双击即用，不用东拼西凑。</div>
   </div>
 
   <div class="card">
-    <h2 style="font-size:1.1em;margin-bottom:10px;color:#0284c7">安装只需 3 步</h2>
+    <h2 style="font-size:1.1em;margin-bottom:10px;color:#0284c7">安装只需 2 步</h2>
     <ol>
-      <li>下载 <b>multidesk.exe</b>（想更稳就连守护进程一起下）</li>
-      <li>放到同一文件夹，双击运行</li>
-      <li>完成！右下角出现托盘图标，自动上线，无需任何配置</li>
+      <li>下载 <b>multidesk_v13.zip</b>，把里面全部文件解压到同一文件夹</li>
+      <li>双击 <b>multidesk.exe</b> 运行</li>
+      <li>完成！右下角出现托盘图标，自动上线、自动开机自启</li>
     </ol>
-    <div class="tip">杀毒软件若报毒，加入信任区即可（代码开源透明，无加壳无混淆）。</div>
+    <div class="tip">运行时会自动生成 multidesk_queue 文件夹（文件队列），属正常现象，别删。杀毒软件若报毒，加入信任区即可。</div>
   </div>
 
   <div class="card">
@@ -57,8 +57,10 @@ a{color:#2563eb}
     <h2 style="font-size:1.1em;margin-bottom:10px;color:#0284c7">文件清单</h2>
     <table>
       <tr><th>文件</th><th>说明</th><th>单独下载</th></tr>
+      <tr><td>multidesk_v13.zip</td><td><b>一键部署包</b>（4 个文件打包，推荐）</td><td><a href="multidesk_v13.zip">下载</a></td></tr>
       <tr><td>multidesk.exe</td><td>主程序（v13，MQTT 命令 + 截图 + 自升级）</td><td><a href="multidesk.exe">下载</a></td></tr>
       <tr><td>multidesk_guard.exe</td><td>看护进程（主程序掉了自动拉起）</td><td><a href="multidesk_guard.exe">下载</a></td></tr>
+      <tr><td>multidesk.ini</td><td>配置（公网线路已配好）</td><td><a href="multidesk.ini">下载</a></td></tr>
       <tr><td>旧版 v12</td><td>历史版本部署包（保留备查）</td><td><a href="agent_v12.zip">下载</a></td></tr>
     </table>
   </div>
