@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报 · 第一批</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报 · 第一批</h1>
+  <p>教育学 12 条 + 教育心理学 12 条 · 点哪条读哪条，读到哪高亮哪</p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+ {sec:"一、教育学", items:[
+  ["教育的本质属性","教育的本质属性是：有目的地培养人的社会活动。这是教育区别于其他事物现象的根本特征。动物界只有训练，没有教育，因为动物的活动没有社会目的性。"],
+  ["教育起源：生物起源说","生物起源说的代表人物是法国的利托尔诺和英国的沛西能。它认为教育起源于动物的生存本能，比如幼兽模仿成年动物求生。它否认了教育的社会性和目的性，是教育史上第一个正式提出的起源学说。"],
+  ["教育起源：心理起源说与劳动起源说","心理起源说以美国教育家孟禄为代表，认为教育起源于儿童对成人无意识的模仿。劳动起源说以米丁斯基、凯洛夫为代表，认为教育起源于劳动过程中社会生产的需要，是我国教育界普遍认可的观点。"],
+  ["教育目的的两种基本理论","个人本位论以卢梭、裴斯泰洛齐、福禄贝尔为代表，主张教育目的应根据个人自身完善和发展的需要来确定。社会本位论以赫尔巴特、涂尔干、孔德为代表，主张教育目的应根据社会的要求来确定，个人只是教育的原料。"],
+  ["全面发展的教育构成","全面发展的教育由五部分组成：德育、智育、体育、美育和劳动技术教育，简称德智体美劳。德育在全面发展教育中起着灵魂和统帅作用，智育是前提和支持，各育相互促进、不可偏废。"],
+  ["课程的类型","按内容属性分，课程有学科课程和经验课程；按呈现方式分，有显性课程和隐性课程，隐性课程指学生在学校情境中无意识获得的经验。我国实行国家、地方、学校三级课程管理。"],
+  ["教学原则：启发性原则","启发性原则指教师在教学中采用各种方式调动学生的积极性、主动性，引导学生独立思考、积极探索。第斯多惠说过：一个坏的教师奉送真理，一个好的教师则教人发现真理。它要求教师充分发挥主导作用，同时确立学生的主体地位。"],
+  ["教学原则：循序渐进与因材施教","循序渐进原则要求教学按照学科的逻辑系统和学生认识发展的顺序进行，使学生系统地掌握基础知识和基本技能。因材施教原则源于孔子的教育实践，要求教师从学生的实际出发，根据学生的个别差异有的放矢地进行教学。"],
+  ["常用教学方法","讲授法是教师运用口头语言系统连贯地向学生传授知识的方法，是教学中最常用的基本方法。谈话法又称问答法，源于苏格拉底的产婆术。讨论法是学生在教师指导下为解决某个问题而进行探讨、辨明是非真伪的方法。此外还有演示法、练习法、实验法等。"],
+  ["上好一堂课的基本要求","上好一堂课的基本要求是：目的明确、内容正确、方法得当、结构合理、语言艺术、板书有序、态度从容，并充分发挥学生的主体性。其中内容正确是基础，充分发挥学生主体性是核心要求。"],
+  ["德育原则：疏导原则与知行统一","疏导原则又称循循善诱原则，要求教师以正面教育为主，讲明道理、以理服人，引导学生自觉提高认识。知行统一原则要求德育既要重视思想道德的理论教育，又要重视组织学生参加实践锻炼，把认识和行为结合起来。"],
+  ["德育原则：尊重与严格要求相结合","尊重学生与严格要求学生相结合的原则，是苏联教育家马卡连柯提出并实践的。它要求教师既要尊重信任学生，又要对学生提出合理而严格的要求，把严和爱、尊重和要求结合起来。"]
+ ]},
+ {sec:"二、教育心理学", items:[
+  ["皮亚杰认知发展四阶段","瑞士心理学家皮亚杰把儿童认知发展分为四个阶段：感知运动阶段，零到两岁，靠感觉和动作探索世界，形成客体永久性。前运算阶段，两到七岁，思维具有自我中心性、不可逆性和泛灵论。具体运算阶段，七到十一岁，获得守恒概念，思维具有可逆性，但仍离不开具体事物。形式运算阶段，十一到十五岁，能进行抽象逻辑思维和假设演绎推理。"],
+  ["维果茨基的最近发展区","维果茨基认为，儿童有两种发展水平：一种是现有水平，即独立解决问题的水平；另一种是潜在水平，即在成人指导下能达到的水平。两者之间的差距就是最近发展区。教学应当走在发展的前面，着眼于最近发展区，为学生提供有难度但可实现的学习任务。"],
+  ["埃里克森：小学生的人格发展阶段","埃里克森把人格发展分为八个阶段。小学阶段的儿童，大约六到十二岁，面临的主要冲突是勤奋感对自卑感。如果能成功完成学习任务，就会获得勤奋感和胜任感；如果屡屡失败，则容易产生自卑感。"],
+  ["桑代克的尝试错误说与学习律","美国心理学家桑代克通过饿猫开笼实验提出尝试错误说：学习的过程就是刺激与反应之间形成联结的过程。他还总结了三条学习律：准备律，学习者有准备而被引导学习时会更满意；练习律，联结练习得越多越牢固；效果律，行为受到满意效果的强化，联结就会增强。"],
+  ["斯金纳的操作性条件作用","斯金纳通过白鼠按压杠杆实验提出操作性条件作用理论。他强调强化是学习的关键：正强化是呈现愉快刺激来增加行为频率，负强化是取消厌恶刺激来增加行为频率。注意，负强化不是惩罚，惩罚是用来减少行为发生的。"],
+  ["班杜拉的观察学习","班杜拉提出社会学习理论，认为人可以通过观察榜样的行为来学习，这叫观察学习或替代性学习。观察学习包括注意、保持、再现和动机四个过程。学习者看到榜样受奖，就会产生替代强化，从而增加模仿该行为的倾向。"],
+  ["苛勒的顿悟学习","格式塔心理学家苛勒通过黑猩猩叠箱取香蕉实验提出顿悟说。他认为学习不是盲目的尝试错误，而是对问题情境整体关系的突然领悟，也就是顿悟。顿悟一旦发生，学习者就能举一反三，把经验迁移到新情境中。"],
+  ["布鲁纳的发现学习","布鲁纳是认知结构学习理论的代表，他提倡发现学习：让学生利用教师提供的材料，像科学家那样独立思考、自行发现知识。他还强调，任何学科都可以用某种适当的方式，教给任何年龄阶段的儿童，关键是掌握学科的基本结构。"],
+  ["奥苏贝尔的有意义接受学习","奥苏贝尔认为，学生的学习主要是有意义的接受学习：把新知识与认知结构中已有的适当观念建立实质性的、非人为的联系。为了帮助这种联系，他提出了先行组织者策略：先呈现一个引导性材料，架起新旧知识之间的桥梁。"],
+  ["维纳的成败归因理论","维纳把人们对成败的归因归纳为六个因素、三个维度。六个因素是：能力、努力、任务难度、运气、身心状态和外界环境。三个维度是：因素来源，即内部还是外部；稳定性，即稳定还是不稳定；可控制性，即可控还是不可控。其中努力是内部的、不稳定的、可控制的因素，把失败归因于努力不够最有利于激发学习动机。"],
+  ["马斯洛的需要层次理论","马斯洛把人的需要由低到高分为七层：生理需要、安全需要、归属与爱的需要、尊重需要、认知需要、审美需要和自我实现需要。前四层是缺失需要，必须得到满足；后三层是成长需要。在学校里，如果学生缺乏归属感和尊重，就很难集中精力学习。"],
+  ["学习迁移的分类与理论","学习迁移指一种学习对另一种学习的影响。按效果分，有正迁移和负迁移；按顺序分，有顺向迁移和逆向迁移；按内容概括水平分，有水平迁移和垂直迁移。经典理论有：桑代克的共同要素说，认为两种情境要素越相同迁移越容易；贾德的概括化理论，通过水下打靶实验证明，掌握原理和概括化经验是迁移的关键。"]
+ ]}
+];
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
