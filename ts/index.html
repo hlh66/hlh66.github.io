@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跳绳 · 比多少大挑战</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fce4ec;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:42px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:30px;line-height:1.5}.q{font-size:56px;font-weight:800;letter-spacing:2px;margin:16px 0;color:#d81b60}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:40px;font-weight:700;padding:22px 0;border:4px solid #e91e63;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:26px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#e91e63;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:44px}h1{font-size:32px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🪢</div><h1>跳绳 · 比多少大挑战</h1><div class="sub">北师大版二年级上册 · 第1单元 第5课时 跳绳 · 两位数减两位数退位减法</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">求“多多少、少多少”，用减法：大数减小数！个位不够减，从十位退1当10！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const NAMES=["笑笑","淘气","小明","小红","小亮","小东","奇思","妙想"];
+// 两位数减两位数（个位不够减，要退位）的讲题步骤
+function stepsBorrow(a,b,ans){
+  let ao=a%10, at=Math.floor(a/10), bo=b%10, bt=Math.floor(b/10);
+  let ones=(10+ao)-bo; let tens=(at-1)-bt;
+  return `求“多多少、少多少”，用减法：大数减小数。相同数位对齐，从个位减起。个位 ${ao} 减 ${bo} 不够减，从十位退1当10：${10+ao}-${bo}=${ones}，个位写 ${ones}；十位 ${at} 退走1剩 ${at-1}，再减 ${bt} 得 ${tens}，十位写 ${tens}。所以 ${a}-${b}=${ans}。`;
+}
+// 整十数/100减两位数（个位0不够减）的讲题步骤
+function stepsRound(r,b,ans){
+  let bo=b%10, bt=Math.floor(b/10);
+  if(r===100){
+    let ones=10-bo, tens=9-bt;
+    return `个位 0 减 ${bo} 不够减，十位也是 0，先从百位退1当10到十位，再从十位退1当10到个位：个位 10-${bo}=${ones}；十位 10 退走1剩 9，9-${bt}=${tens}；百位退走后剩 0。所以 100-${b}=${ans}。`;
+  }
+  let at=r/10, ones=10-bo, tens=(at-1)-bt;
+  return `相同数位对齐，从个位减起。个位 0 减 ${bo} 不够减，从十位退1当10：10-${bo}=${ones}，个位写 ${ones}；十位 ${at} 退走1剩 ${at-1}，再减 ${bt} 得 ${tens}，十位写 ${tens}。所以 ${r}-${b}=${ans}。`;
+}
+// “忘记退位”的常见错答案（个位直接大减小、十位直接相减），当干扰项用
+function forgetBorrow(a,b){
+  let ao=a%10, at=Math.floor(a/10), bo=b%10, bt=Math.floor(b/10);
+  if(a<100) return (at-bt)*10+(bo-ao);
+  return null;
+}
+function makeOpts(ans,a,b){
+  let opts=new Set([ans]);
+  let fb=forgetBorrow(a,b);
+  if(fb!==null && fb>0 && fb!==ans) opts.add(fb);
+  while(opts.size<3){let v=ans+rnd(-12,12);if(v>0)opts.add(v)}
+  return shuffle([...opts]);
+}
+function make(){
+ qs=[];
+ // 前3题固定为课本原题（跳绳比赛统计表 + 课后练习），每轮都出现
+ qs.push({a:40,b:28,ans:12,story:"跳绳比赛：小红跳了 40 下，小亮跳了 28 下。小红比小亮多跳了多少下？求多多少，用减法。",steps:stepsBorrow(40,28,12),opts:makeOpts(12,40,28)});
+ qs.push({a:32,b:28,ans:4,story:"跳绳比赛：小东跳了 32 下，小亮跳了 28 下。小亮比小东少跳多少下？求少多少，用减法。",steps:stepsBorrow(32,28,4),opts:makeOpts(4,32,28)});
+ qs.push({a:50,b:29,ans:21,story:"淘气用 50 元买了一个羽毛球拍，阿姨找回 29 元。买一个羽毛球拍需要多少钱？",steps:stepsBorrow(50,29,21),opts:makeOpts(21,50,29)});
+ // 后7题随机：偶数号“比多少”，奇数号“整十/100减两位数”
+ for(let n=3;n<10;n++){
+  let a,b,ans,story,steps;
+  if(n%2===0){
+    // 比多少：随机两人跳绳成绩，个位不够减，必须退位
+    while(true){
+      a=rnd(35,96); b=rnd(14,a-6);
+      if((a%10)<(b%10) && a-b>=5) break;
+    }
+    ans=a-b;
+    let p1=NAMES[rnd(0,NAMES.length-1)], p2=NAMES[rnd(0,NAMES.length-1)];
+    if(p2===p1) p2=NAMES[(NAMES.indexOf(p1)+3)%NAMES.length];
+    if(Math.random()<0.5){story=`跳绳比赛：${p1}跳了 ${a} 下，${p2}跳了 ${b} 下。${p1}比${p2}多跳了多少下？求多多少，用减法。`;}
+    else{story=`跳绳比赛：${p2}跳了 ${b} 下，${p1}跳了 ${a} 下。${p2}比${p1}少跳了多少下？求少多少，用减法。`;}
+    steps=stepsBorrow(a,b,ans);
+    qs.push({a,b,ans,story,steps,opts:makeOpts(ans,a,b)});
+  }else{
+    // 整十/100减两位数：课本“试一试”100-48那类，还差多少下
+    let r=[60,70,80,90,100][rnd(0,4)];
+    while(true){ b=rnd(15,r-12); if(b%10!==0) break; }
+    ans=r-b;
+    let name=NAMES[rnd(0,NAMES.length-1)];
+    story=`${name}要跳 ${r} 下，已经跳了 ${b} 下。还差多少下才能跳完？`;
+    steps=stepsRound(r,b,ans);
+    qs.push({a:r,b,ans,story,steps,opts:makeOpts(ans,r,b)});
+  }
+ }
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;
+ document.getElementById("q").textContent=`${q.a} - ${q.b} = ?`;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="求“多多少、少多少”，用减法：大数减小数！个位不够减，从十位退1当10！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ans){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，跳得真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，再跳一次就会了。<br>${q.steps}<br>正确答案是 ${q.ans}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，退位减法你已经会啦：退1当10别忘记！":"多练几遍，记住退1当10，你会越来越熟练！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div></body></html>
