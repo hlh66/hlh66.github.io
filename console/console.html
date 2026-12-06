@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>总控制台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+  header { background: #34495e; color: #fff; padding: 16px 20px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; font-size: 13px; opacity: .9; line-height: 1.6; }
+  header a { color: #bcd7ff; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  section > h2 { margin: 0 0 4px; font-size: 20px; }
+  section .sub { font-size: 13px; color: #666; margin: 0 0 12px; line-height: 1.6; }
+  details { border: 1px solid #eef1f6; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  summary { list-style: none; cursor: pointer; padding: 12px; background: #fbfcfe; display: flex; align-items: center; gap: 10px; min-height: 52px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:active { background: #f0f5ff; }
+  .rname { font-size: 17px; font-weight: 600; }
+  .rrole { font-size: 13px; color: #777; flex: 1 1 auto; min-width: 0; }
+  .badge { flex: 0 0 auto; font-size: 13px; border-radius: 999px; padding: 4px 10px; color: #fff; }
+  .badge.doing { background: #f0a020; } .badge.stuck { background: #d64545; }
+  .badge.idle { background: #35a853; } .badge.wait { background: #9aa5b1; }
+  .dbody { padding: 10px 14px 12px; border-top: 1px solid #eef1f6; font-size: 14px; line-height: 1.65; }
+  .dbody h4 { margin: 8px 0 4px; font-size: 14px; color: #34495e; }
+  .ritem { padding: 3px 0 3px 10px; border-left: 3px solid #e3e9f4; margin: 4px 0; }
+  .ritem.done { color: #999; text-decoration: line-through; }
+  .trow { display: flex; align-items: flex-start; gap: 10px; padding: 9px 6px; border-bottom: 1px solid #eef1f6; }
+  .trow:last-child { border-bottom: 0; }
+  .trow input[type="checkbox"] { width: 26px; height: 26px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #35a853; }
+  .trow .ttitle { font-size: 16px; line-height: 1.45; }
+  .trow .tnote { font-size: 13px; color: #777; line-height: 1.5; margin-top: 2px; }
+  .trow.done .ttitle { text-decoration: line-through; color: #999; }
+  .op { padding: 4px 0 4px 10px; font-size: 14px; line-height: 1.55; color: #333; border-left: 3px solid #eef1f6; margin: 3px 0; }
+  .op .ot { color: #999; font-size: 12px; margin-right: 8px; white-space: nowrap; }
+  .empty { color: #999; font-size: 14px; }
+  .foot { font-size: 12px; color: #999; line-height: 1.7; padding: 0 4px 20px; }
+  .cmdform select, .cmdform textarea { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #d5dce6; border-radius: 8px; margin-bottom: 10px; font-family: inherit; }
+  .cmdform textarea { min-height: 64px; resize: vertical; }
+  .cmdform button { width: 100%; font-size: 17px; font-weight: 600; padding: 12px; border: 0; border-radius: 8px; background: #34495e; color: #fff; cursor: pointer; }
+  .cmdform button:active { background: #22303d; }
+  .cmd { border: 1px solid #eef1f6; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fbfcfe; }
+  .cmd .chead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .cmd .ctext { font-size: 15px; line-height: 1.55; }
+  .cmd .cresult { font-size: 14px; line-height: 1.55; color: #2c7a3f; background: #f0f8f2; border-radius: 6px; padding: 6px 8px; margin-top: 6px; }
+  .cmd .cresult.fail { color: #b03a3a; background: #fdf1f1; }
+  .cmd .ctime { font-size: 12px; color: #999; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎛️ 总控制台</h1>
+  <p id="summary">正在汇总…</p>
+  <p>这里看全部机器人和全部任务的实时情况，点任意一条能展开看详情。进度反馈页还是原来那页，没动：<a href="jindu.html">打开进度反馈页</a></p>
+</header>
+<main>
+  <section>
+    <h2>🕹️ 派活</h2>
+    <p class="sub">选一个机器人，写一句话让它去做，点发送。指令会排进队列，Muse 那边一接手就派给对应的机器人去做，做完的结果会回到下面这条指令里。<span id="cmdMsg" style="color:#35a853"></span></p>
+    <div class="cmdform">
+      <select id="cmdRobot"><option value="">先等机器人名单加载…</option></select>
+      <textarea id="cmdText" placeholder="写一句话，比如：帮我看一下今天平板体检正不正常"></textarea>
+      <button onclick="sendCmd()">发送给机器人</button>
+    </div>
+    <div id="cmdList" style="margin-top:12px"><div class="empty">正在读取…</div></div>
+  </section>
+
+  <section>
+    <h2>🤖 机器人</h2>
+    <p class="sub" id="robotSub">点机器人展开：它管什么、关联哪些任务、最近进度和动态。</p>
+    <div id="robotList"><div class="empty">正在读取…</div></div>
+  </section>
+
+  <section>
+    <h2>📋 全部任务</h2>
+    <p class="sub">和进度页、Muse 那边是同一份任务清单。点方框＝做完了，会存回去。<span id="taskMsg" style="color:#35a853"></span></p>
+    <div id="taskList"><div class="empty">正在读取…</div></div>
+  </section>
+
+  <section>
+    <h2>📈 进度</h2>
+    <p class="sub">点一条展开看每一步反馈。</p>
+    <div id="progList"><div class="empty">正在读取…</div></div>
+  </section>
+
+  <section>
+    <h2>👀 最近操作</h2>
+    <p class="sub">Muse 的操作过程自动同步到这里，最新在最上面。</p>
+    <div id="opsList"><div class="empty">正在读取…</div></div>
+  </section>
+
+  <p class="foot" id="footNote"></p>
+</main>
+<script>
+const ROBOTS_FILE = 'robots_data.json';
+const TASKS_FILE = 'tasks_data.json';
+const TASKS_WRITE_PATH = '/data/data/com.termux/files/home/Desktop/www/tools/tasks_data.json';
+const DATA_FILE = 'jindu_data.json';
+const OPS_FILE = 'ops_data.json';
+const CMDS_FILE = 'console_cmds.json';
+const CMDS_WRITE_PATH = '/data/data/com.termux/files/home/Desktop/www/tools/console_cmds.json';
+const BADGE = { '正在做':'doing', '卡住了':'stuck', '空闲':'idle', '待命':'wait' };
+const CMD_BADGE = { '待派发':'wait', '已派发':'doing', '已完成':'idle', '派发失败':'stuck' };
+const CMD_LABEL = { '待派发':'已发送 · 等执行', '已派发':'已派发 · 执行中', '已完成':'已完成', '派发失败':'没派出去' };
+let robotsData = null, taskData = [], entries = [], opsData = [], cmdsData = [];
+let cache = {};
+const openKeys = new Set();
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function trackOpen(root){
+  root.querySelectorAll('details[data-k]').forEach(d=>{
+    d.addEventListener('toggle', ()=>{ if (d.open) openKeys.add(d.dataset.k); else openKeys.delete(d.dataset.k); });
+  });
+}
+function openAttr(k){ return openKeys.has(k) ? ' open' : ''; }
+
+function renderSummary(){
+  let parts = [];
+  if (robotsData && robotsData.robots) {
+    const rs = robotsData.robots;
+    parts.push('机器人 ' + rs.length + ' 个');
+    parts.push('正在忙 ' + rs.filter(r=>r.status==='正在做').length + ' 个');
+    const stuck = rs.filter(r=>r.status==='卡住了').length;
+    if (stuck) parts.push('卡住 ' + stuck + ' 个');
+  }
+  if (taskData.length) {
+    let all = []; taskData.forEach(g => all = all.concat(g.tasks || []));
+    parts.push('任务未完成 ' + all.filter(t=>!t.done).length + ' 条 / 已完成 ' + all.filter(t=>t.done).length + ' 条');
+  }
+  if (entries.length) {
+    parts.push('进度：正在做 ' + entries.filter(e=>e.status==='正在做').length +
+      ' · 卡住了 ' + entries.filter(e=>e.status==='卡住了').length +
+      ' · 已完成 ' + entries.filter(e=>e.status==='已完成').length);
+  }
+  document.getElementById('summary').textContent = parts.join('　·　');
+  const pad = n => String(n).padStart(2,'0');
+  const now = new Date();
+  document.getElementById('footNote').textContent =
+    '数据来源：机器人状态由 robots_sync.py 读任务清单、进度反馈、操作过程三份数据自动推导' +
+    (robotsData ? '，机器人数据生成于 ' + (robotsData.generated_at || '') : '') +
+    '。本页每分钟自动刷新，上次刷新 ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + '。';
+}
+
+function fillRobotSelect(){
+  const sel = document.getElementById('cmdRobot');
+  if (!sel || !robotsData || !robotsData.robots) return;
+  const cur = sel.value;
+  sel.innerHTML = robotsData.robots.map(r => '<option value="' + esc(r.name) + '">' + esc(r.name) + '</option>').join('');
+  if (cur && robotsData.robots.some(r => r.name === cur)) sel.value = cur;
+}
+function renderCmds(){
+  const box = document.getElementById('cmdList');
+  if (!cmdsData || !cmdsData.length) { box.innerHTML = '<div class="empty">还没有派过活，在上面发第一条试试。</div>'; return; }
+  box.innerHTML = cmdsData.map(c =>
+    '<div class="cmd"><div class="chead">' +
+      '<span class="rname" style="font-size:15px">' + esc(c.robot) + '</span>' +
+      '<span class="badge ' + (CMD_BADGE[c.status] || 'wait') + '">' + esc(CMD_LABEL[c.status] || c.status) + '</span>' +
+      '<span class="ctime">' + esc(c.created || '') + '</span>' +
+    '</div><div class="ctext">' + esc(c.text) + '</div>' +
+    (c.result ? '<div class="cresult' + (c.status === '派发失败' ? ' fail' : '') + '">' + esc(c.result) + '</div>' : '') +
+    '</div>').join('');
+}
+function sendCmd(){
+  const sel = document.getElementById('cmdRobot');
+  const ta = document.getElementById('cmdText');
+  const msg = document.getElementById('cmdMsg');
+  const robot = sel.value;
+  const text = ta.value.trim();
+  if (!robot) { msg.textContent = ' 先选一个机器人。'; return; }
+  if (!text) { msg.textContent = ' 先写一句要它做的事。'; return; }
+  msg.textContent = ' 正在发送…';
+  fetch(CMDS_FILE + '?t=' + Date.now()).then(r=>r.json()).catch(()=>[]).then(list=>{
+    if (!Array.isArray(list)) list = [];
+    const pad = n => String(n).padStart(2,'0');
+    const d = new Date();
+    const created = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    list.unshift({ id: 'c' + Date.now().toString(36), robot: robot, text: text,
+      status: '待派发', created: created, dispatched_at: '', done_at: '', result: '' });
+    list = list.slice(0, 30);
+    return fetch('/api/fs/write', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ path: CMDS_WRITE_PATH, content: JSON.stringify(list, null, 2) }) })
+      .then(r=>{ if(!r.ok) throw new Error('bad');
+        cmdsData = list; cache[CMDS_FILE] = JSON.stringify(list); renderCmds();
+        ta.value = ''; msg.textContent = ' 已发送 ✓ ' + robot + ' 一接手就会去做，结果会回到这里。'; });
+  }).catch(()=>{ msg.textContent = ' 这次没发出去，过一会儿再点一次发送。'; });
+}
+
+function renderRobots(){
+  const box = document.getElementById('robotList');
+  if (!robotsData || !robotsData.robots) { box.innerHTML = '<div class="empty">机器人数据没读到</div>'; return; }
+  fillRobotSelect();
+  document.getElementById('robotSub').textContent =
+    '共 ' + robotsData.robots.length + ' 个机器人，生成于 ' + (robotsData.generated_at || '') + '。点机器人展开看详情。';
+  box.innerHTML = robotsData.robots.map((r, i)=>{
+    const tasks = (r.tasks || []).map(t =>
+      '<div class="ritem' + (t.done ? ' done' : '') + '">[' + esc(t.group) + '] ' + esc(t.title) +
+      (t.note ? '<br><span style="color:#888;font-size:13px">' + esc(t.note) + '</span>' : '') + '</div>').join('');
+    const prog = (r.progress || []).map(p =>
+      '<div class="ritem">' + esc(p.title) + '（' + esc(p.status) + (p.updated ? ' · ' + esc(p.updated) : '') + '）</div>').join('');
+    const ops = (r.ops || []).map(o =>
+      '<div class="ritem">' + esc(o.time) + ' ' + esc(o.text) + '</div>').join('');
+    const k = 'robot-' + i;
+    return '<details data-k="' + k + '"' + openAttr(k) + '><summary>' +
+      '<span class="rname">' + esc(r.name) + '</span>' +
+      '<span class="badge ' + (BADGE[r.status] || 'wait') + '">' + esc(r.status) + '</span>' +
+      '<span class="rrole">' + esc(r.role) + '</span>' +
+      '</summary><div class="dbody">' +
+      (r.latest ? '<h4>最近</h4><div class="ritem">' + esc(r.latest) + '</div>' : '') +
+      '<h4>关联任务（' + (r.tasks || []).length + '）</h4>' + (tasks || '<div class="ritem">暂无关联任务</div>') +
+      '<h4>相关进度（' + (r.progress || []).length + '）</h4>' + (prog || '<div class="ritem">暂无</div>') +
+      '<h4>最近动态</h4>' + (ops || '<div class="ritem">暂无</div>') +
+      '</div></details>';
+  }).join('');
+  trackOpen(box);
+  renderSummary();
+}
+
+function renderTasks(){
+  const box = document.getElementById('taskList');
+  box.innerHTML = taskData.map((g, gi)=>{
+    const rows = (g.tasks || []).map((t, ti)=>
+      '<div class="trow' + (t.done ? ' done' : '') + '">' +
+        '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' onchange="toggleTask(' + gi + ',' + ti + ',this.checked)">' +
+        '<div><div class="ttitle">' + esc(t.title) + '</div>' +
+        (t.note ? '<div class="tnote">' + esc(t.note) + '</div>' : '') + '</div>' +
+      '</div>').join('');
+    const k = 'taskgroup-' + gi;
+    const openDefault = (g.group === '当下正在做') ? ' open' : '';
+    return '<details data-k="' + k + '"' + (openKeys.has(k) ? ' open' : openDefault) + '><summary>' +
+      '<span class="rname">' + esc(g.group) + '</span>' +
+      '<span class="rrole">共 ' + (g.tasks || []).length + ' 条，未完成 ' + (g.tasks || []).filter(t=>!t.done).length + ' 条</span>' +
+      '</summary><div class="dbody">' + (rows || '<div class="empty">暂无</div>') + '</div></details>';
+  }).join('') || '<div class="empty">任务数据没读到</div>';
+  trackOpen(box);
+  renderSummary();
+}
+function toggleTask(gi, ti, checked){
+  taskData[gi].tasks[ti].done = checked;
+  fetch('/api/fs/write', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ path: TASKS_WRITE_PATH, content: JSON.stringify(taskData, null, 2) }) })
+    .then(r=>{ if(!r.ok) throw new Error('bad'); cache[TASKS_FILE] = JSON.stringify(taskData); renderTasks();
+      document.getElementById('taskMsg').textContent = ' 已保存 ✓'; })
+    .catch(()=>{ document.getElementById('taskMsg').textContent = ' 这次没存进去，过一会儿再点一次。'; });
+}
+
+function points(fb){
+  let t = String(fb || '').trim();
+  if (!t) return [];
+  let parts = t.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if (parts.length === 1 && (parts[0].match(/；/g) || []).length >= 2) parts = parts[0].split(/；/).map(s=>s.trim()).filter(Boolean);
+  return parts;
+}
+function renderProg(){
+  const box = document.getElementById('progList');
+  box.innerHTML = entries.map((e, i)=>{
+    const kids = points(e.feedback).map(p=>'<div class="ritem">' + esc(p) + '</div>').join('');
+    const badgeCls = e.status === '正在做' ? 'doing' : (e.status === '卡住了' ? 'stuck' : 'idle');
+    const k = 'prog-' + i;
+    return '<details data-k="' + k + '"' + openAttr(k) + '><summary>' +
+      '<span class="rname">' + esc(e.title) + '</span>' +
+      '<span class="badge ' + badgeCls + '">' + esc(e.status) + '</span>' +
+      '<span class="rrole">' + esc(e.date) + ' · 更新于 ' + esc(e.updated) + '</span>' +
+      '</summary><div class="dbody">' + (kids || '<div class="ritem">暂无反馈</div>') + '</div></details>';
+  }).join('') || '<div class="empty">进度数据没读到</div>';
+  trackOpen(box);
+  renderSummary();
+}
+
+function renderOps(){
+  const box = document.getElementById('opsList');
+  box.innerHTML = (opsData || []).slice(0, 30).map(o =>
+    '<div class="op"><span class="ot">' + esc(o.time) + '</span>' + esc(o.text) + '</div>').join('')
+    || '<div class="empty">暂时还没有记录</div>';
+}
+
+function load(file, apply, first){
+  fetch(file + '?t=' + Date.now()).then(r=>r.json()).then(j=>{
+    const s = JSON.stringify(j);
+    if (s !== cache[file]) { cache[file] = s; apply(j); }
+  }).catch(()=>{ if (first) {} });
+}
+function loadAll(first){
+  load(ROBOTS_FILE, j => { robotsData = j; renderRobots(); }, first);
+  load(TASKS_FILE, j => { taskData = j; renderTasks(); }, first);
+  load(DATA_FILE, j => { entries = j; renderProg(); }, first);
+  load(OPS_FILE, j => { opsData = j; renderOps(); }, first);
+  load(CMDS_FILE, j => { cmdsData = j; renderCmds(); }, first);
+}
+loadAll(true);
+setInterval(()=>{
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT')) return;
+  loadAll(false);
+}, 60000);
+</script>
+</body>
+</html>
