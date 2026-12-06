@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小清点员 · 数一数大挑战</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#f3e5f5;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:40px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:29px;line-height:1.5}.q{font-size:46px;font-weight:800;margin:16px 0;color:#7b1fa2;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:38px;font-weight:700;padding:22px 0;border:4px solid #7b1fa2;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:25px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#7b1fa2;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:36px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🍬</div><h1>小小清点员 · 数一数大挑战</h1><div class="sub">北师大版二年级上册 · 第3单元 数一数与乘法 · 第1课时 小小清点员</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">横着数、竖着数，数一数有几个几，再用相同数连加！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function repeatAdd(v,k){return Array(k).fill(v).join("+")}
+function make(){
+ qs=[];
+ for(let n=0;n<10;n++){
+  let story,q,ans,steps,t=n%4;
+  if(t===0){let per=rnd(3,7),rows=rnd(2,5);ans=per*rows;q=`${per} + ${per} + …（一共 ${rows} 个 ${per}）= ?`;story=`糖果整整齐齐摆成 ${rows} 行，每行 ${per} 块。一共有多少块？`;steps=`横着数：每行 ${per} 块，有 ${rows} 行，就是 ${rows} 个 ${per} 相加：${repeatAdd(per,rows)}=${ans}（块）。`;}
+  else if(t===1){let per=rnd(3,6),cols=rnd(2,5);ans=per*cols;q=`${per} + ${per} + …（一共 ${cols} 个 ${per}）= ?`;story=`饼干竖着摆成 ${cols} 列，每列 ${per} 块。一共有多少块？`;steps=`竖着数：每列 ${per} 块，有 ${cols} 列，就是 ${cols} 个 ${per} 相加：${repeatAdd(per,cols)}=${ans}（块）。`;}
+  else if(t===2){let step=pick([2,3,4,5]);let times=rnd(3,6);ans=step*times;q=`${step}，${step*2}，${step*3}，… 这样数 ${times} 次，一共数到多少？`;story=`小青蛙每次跳 ${step} 格，跳了 ${times} 次。一共跳了多少格？`;steps=`每次跳 ${step} 格，跳 ${times} 次，就是 ${times} 个 ${step} 相加：${repeatAdd(step,times)}=${ans}（格）。也可以 ${step}、${step*2}、${step*3}……这样数。`;}
+  else{let v=rnd(3,7),k=rnd(3,5);ans=v*k;q=`${repeatAdd(v,k)} = ?`;story=`用相同数连加的算式，记录数的结果。`;steps=`${k} 个 ${v} 相加：${repeatAdd(v,k)}=${ans}。相同数连加，数一数有几个几就加几次。`;}
+  let opts=new Set([ans]);while(opts.size<3){let v=ans+rnd(-6,7);if(v>0&&v!==ans)opts.add(v)}
+  qs.push({story,q,ans,steps,opts:shuffle([...opts].map(x=>""+x)),ansText:""+ans});
+ }
+ window.__qs=qs;
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;document.getElementById("q").textContent=q.q;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="横着数、竖着数，数一数有几个几，再用相同数连加！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ansText){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，你真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，慢慢数。<br>${q.steps}<br>正确答案是 ${q.ansText}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，几个几和相同数连加你都学会啦！":"多练几遍，横着竖着数一数，你会越来越熟练！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div></body></html>
