@@ -648,8 +648,9 @@ function filterCards(){
     blocks.forEach(function(b){ b.style.display = (c === '全部' || b.getAttribute('data-cat') === c) ? '' : 'none'; });
     menu.querySelectorAll('.cat').forEach(function(x){ x.classList.toggle('active', x.textContent === c); });
     document.querySelector('.main').scrollTop = 0;
-    // 点分类时把该分类的区展开，免得还要再点一次标题。
+    // 点分类时把该分类的区展开，免得还要再点一次标题；点回“全部”恢复默认折叠（只展开最新添加）。
     if (c !== '全部') blocks.forEach(function(b){ if (b.getAttribute('data-cat') === c && b.classList.contains('section')) b.classList.remove('folded'); });
+    else if (typeof applyDefaultFolds === 'function') applyDefaultFolds();
   }
   window.__showCat = showCat;
   // ---------- 分类折叠：点标题折叠/展开；默认只展开「最新添加」 ----------
