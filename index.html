@@ -100,11 +100,22 @@ body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;backgr
 .search-none{text-align:center;color:var(--acc);background:var(--bg2);border:1px dashed var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;font-size:.95em}
 .footer{text-align:center;padding:20px;color:var(--fg3);font-size:.78em}
 
+/* ---------- 分类折叠 ---------- */
+.section-title{cursor:pointer;user-select:none}
+.section-title::after{content:'▾';margin-left:auto;color:var(--fg3);font-size:.9em}
+.section.folded .section-title{margin-bottom:0}
+.section.folded .section-title::after{content:'▸'}
+.section.folded > *:not(.section-title){display:none!important}
+#sideToggle{display:none}
+
 @media(max-width:720px){
   .app{flex-direction:column;height:auto;min-height:100vh}
   .side{width:100%;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)}
-  .cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px 8px;gap:4px}
-  .cats .cat{width:auto;white-space:nowrap;margin-bottom:0;padding:8px 12px}
+  #sideToggle{display:block;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;line-height:1.2}
+  #sideToggle:hover{border-color:var(--acc);color:var(--acc)}
+  .cats{display:none}
+  body.side-open .cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px 8px;gap:4px}
+  body.side-open .cats .cat{width:auto;white-space:nowrap;margin-bottom:0;padding:8px 12px}
   .side-foot{display:none}
   .main{overflow-y:visible}
   .two-col{grid-template-columns:1fr}
@@ -122,7 +133,7 @@ body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;backgr
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><div class="logo">洪老师的数学乐园</div><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
+  <div class="brand"><div class="logo">洪老师的数学乐园</div><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
   <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
   <div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
   <nav class="cats" id="catMenu"></nav>
@@ -637,10 +648,35 @@ function filterCards(){
     blocks.forEach(function(b){ b.style.display = (c === '全部' || b.getAttribute('data-cat') === c) ? '' : 'none'; });
     menu.querySelectorAll('.cat').forEach(function(x){ x.classList.toggle('active', x.textContent === c); });
     document.querySelector('.main').scrollTop = 0;
+    // 点分类时把该分类的区展开，免得还要再点一次标题。
+    if (c !== '全部') blocks.forEach(function(b){ if (b.getAttribute('data-cat') === c && b.classList.contains('section')) b.classList.remove('folded'); });
   }
   window.__showCat = showCat;
-  // 搜索时先回到“全部”，再交给原 filterCards 过滤，避免分类隐藏和搜索互相打架。
-  document.getElementById('navSearch').addEventListener('input', function(){ showCat('全部'); filterCards(); });
+  // ---------- 分类折叠：点标题折叠/展开；默认只展开「最新添加」 ----------
+  var allSections = content.querySelectorAll('.section');
+  function applyDefaultFolds(){
+    allSections.forEach(function(s){
+      var t = s.querySelector(':scope > .section-title');
+      var isNewest = t && t.textContent.indexOf('最新添加') > -1;
+      s.classList.toggle('folded', !isNewest);
+    });
+  }
+  allSections.forEach(function(s){
+    var t = s.querySelector(':scope > .section-title');
+    if (t) t.addEventListener('click', function(){ s.classList.toggle('folded'); });
+  });
+  applyDefaultFolds();
+  // 搜索时先回到“全部”并展开所有区（不然折起来的区里搜到也看不见），再交给原 filterCards 过滤；清空搜索恢复默认折叠。
+  document.getElementById('navSearch').addEventListener('input', function(){
+    var q = document.getElementById('navSearch').value.trim();
+    showCat('全部');
+    if (q) { allSections.forEach(function(s){ s.classList.remove('folded'); }); }
+    else { applyDefaultFolds(); }
+    filterCards();
+  });
+  // 手机上分类栏可收起：点「分类」按钮展开/收起菜单。
+  var sideToggle = document.getElementById('sideToggle');
+  if (sideToggle) sideToggle.addEventListener('click', function(){ document.body.classList.toggle('side-open'); });
   // 主题切换（浅色/深色，记住选择）
   var themeBtn = document.getElementById('themeBtn');
   function applyTheme(dark){ document.body.classList.toggle('dark', dark); themeBtn.textContent = dark ? '☀️' : '🌙'; }
