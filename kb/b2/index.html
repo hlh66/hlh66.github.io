@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-06 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"三、教育学 · 必背必考", items:[
+  ["夸美纽斯与《大教学论》","捷克教育家夸美纽斯在一六三二年出版《大教学论》，这是近代第一部系统论述教育问题的专著，标志着教育学成为一门独立学科的开端。他提出泛智教育思想，主张把一切知识教给一切人；他系统论述了班级授课制，并提出了直观性、循序渐进等教学原则，被称为现代教育之父。"],
+  ["赫尔巴特与传统教育派","德国教育家赫尔巴特在一八零六年出版《普通教育学》，标志着科学教育学的诞生，他被称为科学教育学之父、现代教育学之父。他提出教育性教学原则：教学永远具有教育性。传统教育派以赫尔巴特为代表，强调教师中心、教材中心、课堂中心这三个中心，并提出四段教学法：明了、联想、系统、方法。"],
+  ["杜威与现代教育派","美国教育家杜威在一九一六年出版《民主主义与教育》，是实用主义教育的代表。他提出三个著名命题：教育即生活、教育即生长、教育即经验的改造。他主张学校即社会、从做中学，并提出以学生为中心、活动为中心、经验为中心的新三中心，与传统三中心相对。"],
+  ["洛克、卢梭与福禄贝尔","洛克提出白板说，认为人的心灵最初像一张白纸，知识都来自经验；他在《教育漫话》中提出绅士教育。卢梭在《爱弥儿》中提倡自然主义教育，主张顺应儿童的天性。福禄贝尔创办了世界上第一所幼儿园，被称为幼儿园之父，他强调游戏在儿童教育中的价值。"],
+  ["教育与社会发展的关系","教育与生产力的关系：生产力的发展水平决定教育发展的规模和速度，决定教育结构和人才培养规格；教育对生产力有促进作用，是劳动力再生产的重要手段。教育与政治经济制度的关系：政治经济制度决定教育的性质、领导权和受教育权；教育又对政治有影响，是实现政治目的的重要手段。此外，教育还受文化影响，并对文化有传承、传播、选择和创造的功能。"],
+  ["教育目的与我国的教育目的","教育目的是教育工作的出发点和归宿，是各级各类学校培养人的总要求。我国的教育目的是：教育必须为社会主义现代化建设服务、为人民服务，必须与生产劳动和社会实践相结合，培养德智体美劳全面发展的社会主义建设者和接班人。"],
+  ["素质教育的内涵","素质教育是依据人的发展和社会发展的需要，以全面提高全体学生的基本素质为根本目的的教育。它的内涵包括：面向全体学生，促进学生全面发展，促进学生个性发展，以培养学生的创新精神和实践能力为重点。实施素质教育，要把德育、智育、体育、美育等有机地统一在教育活动的各个环节中。"],
+  ["教师劳动的特点","教师劳动的特点主要有：第一，复杂性和创造性，因为教育对象千差万别，教师不能用同一模式教育所有学生。第二，连续性和广延性，教师的工作没有严格的时间和空间界限。第三，长期性和间接性，人才培养周期长，劳动成果要经过多年才能显现。第四，主体性和示范性，教师要以身作则、为人师表。"],
+  ["中小学教师职业道德规范","二零零八年修订的中小学教师职业道德规范共六条：爱国守法、爱岗敬业、关爱学生、教书育人、为人师表、终身学习。其中，爱国守法是基本要求，爱岗敬业是本质要求，关爱学生是师德的灵魂，教书育人是教师的天职，为人师表是内在要求，终身学习是教师专业发展的不竭动力。"],
+  ["教学过程的基本规律","教学过程有四条基本规律：第一，间接经验与直接经验相结合，学生要以学习间接经验为主，但也要重视直接经验。第二，掌握知识与发展能力相统一。第三，教师的主导作用与学生的主体作用相统一。第四，传授知识与思想教育相统一，也就是教学的教育性规律。"],
+  ["教学过程的基本环节与备课","教学过程的基本环节包括：备课、上课、课外作业的布置与批改、课外辅导、学业成绩的检查与评定。其中上课是教学工作的中心环节。备课要做好三项工作：钻研教材、了解学生、制定教学计划；还要写好三种计划：学年或学期教学进度计划、课题计划、课时计划，也就是教案。"],
+  ["常用的德育方法","常用的德育方法有六种：说服教育法，是通过摆事实、讲道理提高学生认识的方法，是德育的基本方法。榜样示范法，用榜样人物的高尚思想和模范行为影响学生。实践锻炼法，让学生在活动中形成品德。情感陶冶法，利用环境和情感潜移默化地感化学生。此外还有道德修养法和品德评价法。"]
+ ]},
+{sec:"四、教育心理学 · 必背必考", items:[
+  ["艾宾浩斯遗忘曲线","德国心理学家艾宾浩斯研究发现，遗忘的进程是不均衡的：识记后最初一段时间遗忘得很快，以后逐渐缓慢，也就是先快后慢、先多后少，遗忘到一定程度就不再遗忘了。根据这条规律，复习必须及时，并要合理分配复习时间，防止遗忘最重要的方法就是及时复习。"],
+  ["注意的种类与品质","注意可以分为三种：无意注意，也叫不随意注意，是没有预定目的、不需要意志努力的注意。有意注意，也叫随意注意，是有预定目的、需要意志努力的注意。有意后注意，是有预定目的、但不需要意志努力的注意，它与自觉的目的和兴趣相联系。注意的品质包括注意的广度、稳定性、分配和转移。"],
+  ["记忆的种类与记忆过程","按保持时间的长短，记忆分为瞬时记忆、短时记忆和长时记忆。短时记忆的容量有限，一般是七加减二个组块。记忆的过程包括识记、保持、再认或回忆三个基本环节。提高记忆效果的方法有：明确记忆目的、加强理解、运用组块和精细加工、及时复习并合理分配复习时间。"],
+  ["思维的种类","按凭借物不同，思维分为动作思维、形象思维和抽象思维。按逻辑性不同，分为直觉思维和分析思维。按指向性不同，分为聚合思维和发散思维：聚合思维是把问题指向一个集中方向求得唯一答案；发散思维是沿着不同方向探索多种答案，它是创造性思维的核心。"],
+  ["创造性思维的特征与培养","创造性思维有三个基本特征：流畅性，指在短时间内产生大量想法的能力；灵活性，也叫变通性，指能从不同角度灵活思考；独创性，指想法新颖独特。培养创造性要创设有利于创造的环境，注重发散思维训练，并推迟对学生想法的评价，给他们充分思考的时间。"],
+  ["操作技能的练习与高原现象","练习是形成操作技能的基本途径。练习曲线表明，练习进程一般先快后慢。在练习的中期，常会出现进步暂时停顿甚至下降的现象，这叫高原现象。产生高原现象的原因有：旧的活动结构需要改组、练习方法不当、主观努力松懈等。突破高原期，要改进方法、树立信心、坚持练习。"],
+  ["加里培林的心智技能形成阶段","苏联心理学家加里培林把心智技能的形成分为五个阶段：活动的定向阶段，也就是原型定向；物质活动或物质化活动阶段，也就是原型操作；有声的外部言语活动阶段；无声的外部言语活动阶段；最后是内部言语活动阶段，也就是原型内化。心智技能形成的标志是活动方式向内部转化。"],
+  ["奥苏贝尔的知识学习分类","奥苏贝尔根据新知识与原有认知结构的关系，把学习分为三类：下位学习，新知识的概括程度低于原有知识，比如先学了水果，再学苹果。上位学习，新知识的概括程度高于原有知识。并列结合学习，新旧知识之间既不是上位也不是下位关系，而是并列组合关系。"],
+  ["学习策略的分类","学习策略分为三大类：认知策略，是加工信息的方法，包括复述策略、精加工策略和组织策略。元认知策略，是对认知的认知，包括计划策略、监控策略和调节策略。资源管理策略，包括时间管理、环境管理、努力管理和寻求支持。学习策略教学要遵循主体性、内化性、特定性和生成性等原则。"],
+  ["班杜拉的自我效能感","自我效能感是班杜拉提出的概念，指人对自己能否成功完成某一行为的主观判断。影响自我效能感的因素主要有四个：个人自身的成败经验，这是最主要的来源；替代性经验，也就是观察他人的经验；言语劝说；以及情绪唤醒。自我效能感越高，学生越愿意选择有挑战的任务，付出的努力也越多。"],
+  ["气质的四种类型","按巴甫洛夫高级神经活动类型的学说，气质分为四种典型类型：胆汁质，直率热情、精力旺盛，但脾气急躁、容易冲动。多血质，活泼好动、反应敏捷，善于交际，但注意力容易转移。黏液质，安静稳重、善于忍耐，但反应缓慢、显得迟钝。抑郁质，多愁善感、体验深刻、观察细致，但孤僻、行动迟缓。气质本身没有好坏之分，教师要根据学生的气质特点因材施教。"],
+  ["情绪的状态与情感的种类","情绪有三种状态：心境，是一种微弱、平静而持续时间较长的情绪状态，有弥漫性，比如人逢喜事精神爽。激情，是一种爆发强烈、持续时间短暂的情绪状态，比如狂喜、暴怒。应激，是出乎意料的紧张和危急情况引起的情绪状态。从社会价值看，情感分为道德感、理智感和美感。理智感是在智力活动中产生的情感，比如求知欲和好奇心。"]
+ ]}
+]
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
