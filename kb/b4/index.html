@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-08 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"七、教育学 · 第四批必背", items:[
+  ["教学原则：直观性与理论联系实际","直观性原则由夸美纽斯提出，要求教师利用实物、模型、图表和实验等，让学生获得直接感知。理论联系实际原则要求教学要学以致用，把书本知识与学生的生活经验、社会实践结合起来，防止死记硬背。"],
+  ["教学原则：巩固性与量力性","巩固性原则要求教学要经常复习、及时练习，温故而知新，防止遗忘。量力性原则又叫可接受性原则，要求教学内容的深度、难度和进度，要适合学生的年龄特征和已有的知识水平，既不能太难，也不能太容易。"],
+  ["教学方法：演示法、练习法与实验法","演示法是教师通过展示实物、模型或实验过程，引导学生观察以获得感性认识的方法。练习法是学生在教师指导下反复练习，形成技能技巧的方法。实验法是学生在教师指导下独立操作实验器材，验证知识、形成技能的方法。"],
+  ["教学方法：读书指导法与参观法","读书指导法是教师指导学生阅读教科书和参考书，培养学生自学能力的方法，它是中小学最常用的方法之一。参观法是教师组织学生到实地观察、调查和访问，使学生获得直接经验、开阔视野的方法，常与演示法、谈话法结合使用。"],
+  ["德育原则：导向性原则","导向性原则要求德育必须坚持正确的政治方向，把社会主义核心价值观贯穿于德育全过程。它是德育的根本性原则，要求教师以党和国家的大政方针作为德育的指导思想，引导学生树立正确的世界观、人生观和价值观。"],
+  ["德育原则：教育影响的一致性与连贯性","教育影响的一致性与连贯性原则，要求家庭、学校和社会各方面的教育影响相互配合、步调一致，前后连贯、长期坚持。它要求学校主动协调各方力量，争取家长和社会支持，防止各种教育影响相互抵消或前后脱节。"],
+  ["德育过程的规律","德育过程是知、情、意、行诸因素统一发展的过程，其中知是基础，行是关键。德育过程是促使学生思想内部矛盾运动的过程，是长期性和反复性的过程，是在活动和交往中形成思想品德的过程。德育过程中教育者起主导作用，受教育者既是对象也是主体。"],
+  ["良好的师生关系","良好的师生关系具有民主平等、尊师爱生、教学相长的特点。建立良好师生关系，要了解和研究学生，树立正确的学生观，不断提高教师自身的修养，发扬教育民主，正确处理教师与学生的关系。师生关系是教育教学活动顺利进行的重要保证。"],
+  ["教育法律体系要点","《中华人民共和国教育法》是我国教育的基本法。《教师法》明确规定了教师的权利和义务。《义务教育法》规定实行九年义务教育，免收学杂费，促进义务教育均衡发展。2020年修订的《未成年人保护法》明确了家庭、学校、社会、网络、政府和司法六大保护。"],
+  ["教师的权利与义务","《教师法》规定的教师权利有：进行教育教学活动，开展教育教学改革和实验；从事科学研究、学术交流；指导学生的学习和发展，评定学生的品行和学业成绩；获取工资报酬和福利待遇；对学校教育教学工作提出意见和建议；参加进修或者其他方式的培训。"],
+  ["综合实践活动与劳动教育","综合实践活动是国家必修课程，包括研究性学习、党团活动、军训、社会考察等，强调学生亲身参与实践、学会合作与探究。劳动教育是全面发展教育的重要内容，要与德育、智育、体育、美育相融合，组织学生参加生产劳动和社会实践，培养学生的劳动观念和劳动技能。"],
+  ["德育的途径","德育的途径主要有：思想政治课与其他学科教学，这是德育的主渠道；课外活动与校外活动；社会实践活动；共青团、少先队组织的活动；班主任工作。其中班主任工作是学校德育的重要途径，班会是班主任进行德育的重要阵地。"]
+ ]},
+{sec:"八、教育心理学 · 第四批必背", items:[
+  ["加涅的学习结果分类","加涅把学习的结果分为五类：言语信息，如记住事实和概念；智慧技能，如运用规则解决问题；认知策略，即学习者用以调控学习过程的策略；动作技能，如书写、打字；态度，即影响个人行为选择的内部状态。不同类型的学习结果，需要采用不同的教学方法。"],
+  ["建构主义学习观","建构主义认为，知识不是被动接受的，而是学习者主动建构的；学习是社会性的活动，离不开一定的情境、合作与对话。教学要以学生为中心，为学生提供真实的情境和支架，帮助学生在已有经验的基础上建构新知识的意义。"],
+  ["成就动机理论","阿特金森提出成就动机理论：人有两种基本动机，追求成功的动机和避免失败的动机。成功倾向等于动机强度、成功期望和诱因值的乘积。成就动机高的人倾向于选择难度中等的任务，因为这类任务最能给他们带来成功感。"],
+  ["内在动机与外在动机","按动机的来源，学习动机分为内在动机和外在动机。内在动机由学习活动本身的兴趣和挑战引起，如求知欲。外在动机由学习活动之外的奖惩引起，如分数、表扬和奖励。教师要注重培养学生的内在动机，慎用外部奖励，避免削弱学生的内在兴趣。"],
+  ["知识的理解与巩固","知识的学习过程包括感知、理解、巩固和应用四个环节，其中理解是中心环节。理解的标志是学生能用自己的语言解释概念，能举出正反例子。巩固知识的方法有：及时复习、合理分配复习时间、运用多种感官、通过练习和应用加深记忆。"],
+  ["操作技能与心智技能","操作技能是由外显的动作构成的技能，如写字、打球，主要依靠练习形成。心智技能是由内部的思维动作构成的技能，如心算、阅读理解。两者既有区别又相互联系：操作技能的形成离不开心智活动的参与，心智技能的培养也常借助外显的动作。"],
+  ["问题解决的策略","问题解决常用的策略有两种：算法式策略，即按照固定的规则和步骤逐步求解，一定能得到正确答案，但效率较低。启发式策略，即凭借经验和直觉，灵活运用手段目的分析、逆向搜索等方法求解，速度较快，但不一定成功。教学中要引导学生灵活选用策略。"],
+  ["品德的形成与培养","品德由道德认识、道德情感、道德意志和道德行为四个要素构成，其中道德行为是品德的外部表现。培养学生品德的常用方法有：有效说服、树立榜样、群体约定、价值辨析、奖励与惩罚、角色扮演等。教师要把说理教育与实践锻炼结合起来。"],
+  ["心理辅导的方法","学校心理辅导要坚持面向全体学生、尊重信任学生、平等对待学生的原则，注意保密。常用的辅导方法有：会谈法，通过谈话了解学生的问题；行为矫正法，用强化、消退改变不良行为；认知疗法，帮助学生改变不合理的观念。"],
+  ["学习困难与因材施教","造成学习困难的原因有：智力因素，如注意力、记忆力发展不足；非智力因素，如动机不强、缺乏自信；教学因素，如方法不当；以及家庭和社会因素。辅导学习困难的学生，要先诊断原因，再激发动机、改进方法，并加强家校配合，做到因材施教。"],
+  ["人格的特征","人格的特征主要有：独特性，每个人的人格都有自己的特点；稳定性，人格在较长时间内保持相对稳定；整合性，人格是认知、情感、意志等各成分的有机整体；功能性，人格影响人的行为，决定人对环境的适应能力。人格形成受遗传、环境、学校教育和社会文化的影响。"],
+  ["自我意识的发展","自我意识包括自我认识、自我体验和自我调控三个方面。中小学阶段是自我意识迅速发展的时期，学生开始关注自己的外貌、能力和别人对自己的评价。教师要引导学生正确认识自己、客观评价自己，既不自卑也不自负，逐步形成积极的自我概念。"]
+ ]}
+]
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
