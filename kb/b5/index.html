@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-09 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"九、教育学 · 第五批必背", items:[
+  ["教学的任务","教学的任务主要有四项：传授系统的科学基础知识和基本技能；发展学生的智力、体力和创造才能；培养学生的社会主义品德和审美情趣，奠定学生的科学世界观基础；关注学生的个性发展。其中，传授知识是教学最基本的任务，发展能力是教学的核心任务。"],
+  ["课的种类与结构","按教学任务分，课有新授课、巩固课、技能课和检查课等；按一节课的组成部分分，课的结构一般包括：组织教学、检查复习、讲授新教材、巩固新教材、布置课外作业五个环节。教师要根据不同的课型，灵活安排各环节的顺序和时间。"],
+  ["教学组织形式：个别、分组与复式教学","个别教学是教师对学生逐个进行教学，适合因材施教，但效率低。分组教学是按学生的能力或学习成绩分组教学，如能力分组、走班制。复式教学是教师在同一教室、同一时间内，对不同年级的学生进行教学，常见于农村小学，教师要妥善安排直接教学与学生自学。"],
+  ["教育研究方法","常用的教育研究方法有：观察法，在自然条件下有目的、有计划地观察教育现象。调查法，通过问卷、访谈等收集资料。实验法，在人为控制的条件下研究变量之间的因果关系。历史法，研究教育现象的历史发展。行动研究法，教师在实践中边行动边研究，以改进教学。"],
+  ["教师专业发展","教师专业发展是指教师在职业生涯中不断提高专业素质的过程，包括专业知识、专业技能和专业情意的发展。教师专业发展的途径有：师范教育、新教师入职培训、在职培训、自我教育、校本研修和教学研究。其中，自我教育和教学反思是教师专业发展的重要途径。"],
+  ["马卡连柯与平行教育","苏联教育家马卡连柯提出平行教育影响原则：教育者对学生的影响，应当通过集体、为集体和依靠集体来实现。他认为集体是教育的重要手段，主张通过集体教育个人。他的代表作是《教育诗》，他还提出尊重学生与严格要求相结合的原则，被称为集体主义教育之父。"],
+  ["苏霍姆林斯基的教育思想","苏联教育家苏霍姆林斯基是帕夫雷什中学的校长，主张全面和谐地发展学生，重视德育和劳动教育，强调阅读和课外活动的作用。他提出，教育首先是人学，教育的核心是培养人对人的爱。他的代表作有《给教师的建议》《帕夫雷什中学》，深受一线教师喜爱。"],
+  ["陈鹤琴的活教育","陈鹤琴是我国现代著名教育家，创办了我国第一所公立幼稚园南京鼓楼幼稚园，提出活教育理论：凡是儿童自己能够做的，应当让他自己做。活教育的目的论是做人、做中国人、做现代中国人；课程论是大自然、大社会都是活教材；教学论是做中教、做中学、做中求进步。"],
+  ["蔡元培的教育思想","蔡元培是中国近代著名的教育家，曾任北京大学校长，提出思想自由、兼容并包的办学方针。他主张五育并举，即军国民教育、实利主义教育、公民道德教育、世界观教育和美感教育，其中公民道德教育是中心。他还提出，教育应当独立于政党之外，注重美育和科学教育。"],
+  ["德育模式","德育模式主要有三种：认知模式，以科尔伯格为代表，主张通过道德两难讨论促进学生道德判断的发展。体谅模式，以英国教育家麦克菲尔为代表，主张让学生学会关心他人、体谅他人。社会学习模式，以班杜拉为代表，主张通过榜样示范和强化来学习道德行为。"],
+  ["说课与评课","说课是教师在备课的基础上，口头表述自己的教学设计及依据的教学研究活动，包括说教材、说学情、说教学目标、说教法学法、说教学过程和说教学反思。评课是依据一定的标准，对课堂教学进行评价和诊断，评课要坚持实事求是、重在提高的原则，帮助教师改进教学。"],
+  ["家庭教育与学校教育配合","配合的形式有：家访，教师到学生家中了解情况，是最直接的形式；家长会，学校定期召开，向家长通报情况、交流经验。家长委员会，家长参与学校管理和监督。此外还有家长学校、电话联系、家校联系手册等。配合时要相互尊重、目标一致、经常联系。"]
+ ]},
+{sec:"十、教育心理学 · 第五批必背", items:[
+  ["巴甫洛夫的经典条件反射","俄国生理学家巴甫洛夫通过狗的唾液分泌实验发现经典性条件反射：中性刺激与无条件刺激多次结合后，中性刺激就变成了条件刺激，能引起条件反应。条件反射有泛化、分化和消退等现象。泛化是对相似刺激作出相同反应，分化是对不同刺激作出不同反应。"],
+  ["托尔曼的认知地图与潜伏学习","托尔曼是认知学习理论的先驱，提出认知地图的概念：老鼠在迷宫中学习形成了对环境的整体表征。他还发现潜伏学习：学习可以发生，但结果并不马上表现出来，只有在需要时才表现出来。托尔曼强调学习的目的性和整体性，是目的性行为主义的代表。"],
+  ["概念的获得","概念是反映事物共同本质特征的思维形式，获得有两种方式：概念形成，指从大量的具体事例中归纳出概念，如儿童通过许多苹果认识苹果。概念同化，指利用已有概念来学习新概念，如先学过水果，再学香蕉。概念学习的关键是把握概念的本质特征，区分正例和反例。"],
+  ["陈述性知识与程序性知识","安德森把知识分为陈述性知识和程序性知识：陈述性知识是关于是什么的知识，如事实和概念，可以用语言表述；程序性知识是关于怎么做的知识，如技能和策略，学习分为陈述性、联结和自动化三个阶段。"],
+  ["智力理论：斯皮尔曼与斯腾伯格","斯皮尔曼提出智力的二因素论：智力由一般因素和特殊因素组成，一般因素是智力的核心。斯腾伯格提出智力三元论：智力包括成分智力，即分析能力；经验智力，即应对新情境的能力；情境智力，即适应环境的能力。三元论强调智力是动态的、与环境相适应的能力。"],
+  ["智力测验","智力测验是测量智力水平的工具。世界上第一个智力测验是比纳和西蒙于1905年编制的比纳-西蒙量表，后经推孟修订为斯坦福-比纳量表，智商等于智龄除以实龄乘以一百。韦克斯勒编制的韦克斯勒智力量表是目前使用最广泛的智力测验。"],
+  ["知觉的特性与想象","知觉的特性有：选择性，只注意其中一部分对象；整体性，把对象看成一个整体；理解性，用已有的知识经验理解对象；恒常性，条件变化时知觉保持相对稳定。想象是对已有表象进行加工改造形成新形象的过程，包括再造想象和创造想象，创造想象是创造性活动的基础。"],
+  ["意志的品质与培养","意志的品质主要有：自觉性，明确行动目的并主动执行；果断性，迅速合理地作出决定并执行；自制性，善于控制和支配自己的行动；坚韧性，长期坚持不懈地克服困难。培养意志，要树立远大的目标和坚定的信念，组织实践活动，加强自我锻炼，从小事做起、持之以恒。"],
+  ["心理健康标准与维护","心理健康的标准主要有：智力正常，情绪健康，人格完整，自我意识正确，人际关系和谐，社会适应良好。维护学生心理健康，要加强心理健康教育，开设心理辅导课程，开展心理咨询和心理辅导活动，创设良好的学校环境，争取家庭和社会的支持，做到早发现、早干预。"],
+  ["课堂管理与课堂气氛","课堂管理是指教师协调课堂中的各种关系，有效利用时间、空间和资源，预防和处理问题行为，保证教学顺利进行。课堂气氛是指课堂上形成的心理环境。勒温把课堂气氛分为积极的、消极的和对抗的三种。良好的课堂气氛有利于激发学生的学习兴趣，提高教学效果。"],
+  ["弗洛伊德的人格发展阶段","弗洛伊德把人格发展分为五个阶段：口唇期，零到一岁，婴儿通过口腔获得满足；肛门期，一到三岁，从排便中获得快感；性器期，三到六岁，出现恋父或恋母情结；潜伏期，六到十二岁，性本能暂时潜伏；生殖期，十二岁以后，开始建立成熟的人际关系。"],
+  ["学习风格的类型","学习风格是学习者在学习过程中表现出的稳定的偏好和方式。按感知通道分，学习风格有视觉型、听觉型和动觉型：视觉型学生喜欢看图表、图片；听觉型学生喜欢听讲解、讨论；动觉型学生喜欢动手操作、亲身实践。教师要了解学生的学习风格，采取多样化的教学方法。"]
+ ]}
+]
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
