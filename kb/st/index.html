@@ -1,130 +1,164 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<!-- 刷题页 v1.1x -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考编知识点播报</title>
+<title>考编刷题 · 第一批 30 题</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:40px}
   header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
   header h1{margin:0;font-size:20px}
   header p{margin:4px 0 0;font-size:13px;opacity:.9}
-  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  .bar{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
   button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
   button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
-  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:default}
   select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
-  #status{font-size:13px;color:#4338ca;font-weight:600}
+  #stat{font-size:14px;color:#4338ca;font-weight:600}
   main{max-width:820px;margin:0 auto;padding:10px 12px}
-  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
-  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
-  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
-  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
-  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
-  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
-  .item.done{opacity:.62}
+  .card{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:16px;margin:12px 0}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .tag{font-size:12px;padding:3px 10px;border-radius:20px;background:#eef2ff;color:#4338ca}
+  .qnum{font-size:13px;color:#6b7280;margin-left:auto}
+  .stem{font-size:18px;line-height:1.7;margin-bottom:14px}
+  .opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;background:#f9fafb;border:2px solid #e5e7f5;color:#1f2430;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;cursor:pointer;margin:8px 0;line-height:1.6}
+  .opt .k{font-weight:700;color:#4338ca;flex:none}
+  .opt.correct{border-color:#16a34a;background:#f0fdf4}
+  .opt.wrong{border-color:#dc2626;background:#fef2f2}
+  .opt:disabled{cursor:default}
+  .ana{display:none;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.75;margin-top:12px}
+  .ana.show{display:block}
+  .ana b{color:#92400e}
+  .nav{display:flex;gap:8px;justify-content:space-between;margin:14px 0}
   .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
-  <h1>🎓 考编知识点播报</h1>
-  <p>共 24 条 · 2026-12-10 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+  <h1>✏️ 考编刷题 · 第一批 30 题</h1>
+  <p>按考编播报 120 条知识点出题 · 朗读念题 · 答错讲为什么 · 错题自动进错题本</p>
 </header>
-<div class="controls">
-  <button id="btnPlay">▶ 从头连读</button>
-  <button id="btnPause" class="sec">⏸ 暂停</button>
-  <button id="btnStop" class="sec">⏹ 停止</button>
-  <label style="font-size:14px">语速
-    <select id="rate">
-      <option value="0.85">慢一点</option>
-      <option value="1" selected>正常</option>
-      <option value="1.15">快一点</option>
-      <option value="1.3">更快</option>
-    </select>
+<div class="bar">
+  <label style="font-size:14px">模块
+    <select id="fMod"><option value="">全部</option><option value="教育学">教育学</option><option value="教育心理学">教育心理学</option></select>
   </label>
-  <span id="status">准备就绪，点任意一条就能听</span>
+  <button id="btnWrong" class="sec"><span id="wrongLabel">📕 只看错题</span> (<span id="wrongN">0</span>)</button>
+  <button id="btnRead" class="sec">🔊 朗读本题</button>
+  <label style="font-size:14px">语速
+    <select id="rate"><option value="0.85">慢</option><option value="1" selected>正常</option><option value="1.15">快</option></select>
+  </label>
+  <span id="stat"></span>
 </div>
-<main id="main"></main>
-<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
-
+<main>
+  <div class="card" id="card"></div>
+  <div class="nav">
+    <button id="btnPrev" class="sec">← 上一题</button>
+    <button id="btnNext">下一题 →</button>
+  </div>
+  <p class="tip">键盘：A / B / C / D 选答案，← → 翻题，空格朗读本题。答过的题、错题和进度都存在本机浏览器里，下次打开回到上次做到那题，不用重做。</p>
+  <p class="tip"><a href="/kb/">← 回考编播报导航页</a></p>
+</main>
 <script>
-const DATA = [
-{sec:"十一、教育学 · 第六批必背", items:[
-  ["教育目的的层次结构","教育目的分三个层次：教育目的，是国家对各级各类学校培养人的总要求，最具概括性。培养目标，是各级各类学校对所培养人才提出的具体要求。教学目标，是课程教学中对学生应达到的要求，最具体、最微观。三者逐层具体化。"],
-  ["马克思关于人的全面发展学说","马克思关于人的全面发展学说是我国教育目的的理论基础。它认为人的全面发展指智力、体力、精神、道德等各方面都得到充分发展。实现人的全面发展的基本途径是教育与生产劳动相结合，我国教育目的正是这一学说的具体体现。"],
-  ["教育的功能","教育的功能按作用对象分：个体发展功能，包括促进个体社会化、个性化和发展能力；社会发展功能，包括生产、政治、文化、人口功能。按作用方向分正向与负向功能；按呈现方式分显性与隐性功能，隐性功能由美国社会学家默顿提出。"],
-  ["教育的相对独立性","教育的相对独立性指教育具有自身的规律，不完全随政治经济的变化而变化。具体表现有：教育与生产力发展不平衡，可超前或滞后于生产力发展；教育与政治经济制度不平衡；教育具有继承性，新的教育总要继承以往教育的有益经验。"],
-  ["义务教育的特点","义务教育有三个特点：强制性，国家以法律形式规定适龄儿童必须接受教育，家长、学校和社会都有责任保证其入学。免费性，义务教育免收学杂费，所需经费由国家承担。普及性，凡适龄儿童不分性别、民族、家庭条件，都要平等接受义务教育。"],
-  ["课程内容的选择","课程内容的选择要遵循以下原则：基础性，选择最基础、最核心的知识和技能。科学性，选择的知识必须是科学的、经过验证的。时代性，反映当代科学技术和社会发展的新成果。系统性，按学科逻辑系统和学生认知顺序安排。实践性，联系学生的生活经验和社会实践。"],
-  ["课外活动的组织形式","课外活动的组织形式有三种：群众性活动，如全校性的运动会、艺术节、报告会，参加人数多、影响面广。小组活动，如兴趣小组、学科小组，是课外活动的主要形式。个人活动，如个人阅读、实验、制作等，学生根据自己的兴趣和特长自主安排。"],
-  ["学校管理与校长负责制","我国中小学实行校长负责制：校长是学校的法人代表，对学校工作全面负责，在上级领导下组织学校的各项工作。学校管理的基本内容包括教学管理、德育管理、总务管理、教师管理和学生管理，其中教学管理是学校管理的中心工作。"],
-  ["教学设计的基本内容","教学设计是教师根据教学目标和学生特点，系统规划教学活动的过程。基本内容包括：确定教学目标，明确学生学完后应达到的要求；分析教学内容，确定教学的重点和难点；选择教学方法和教学媒体，设计教学过程和教学评价。"],
-  ["终身教育思想","终身教育思想由法国教育家保罗·朗格朗提出，主张教育应当贯穿人的一生，活到老、学到老。终身教育包括学校教育、家庭教育和社会教育等一切教育活动。这一思想对我国教育影响深远，《中华人民共和国教育法》明确规定实行终身教育制度。"],
-  ["教育公平","教育公平是指人人享有平等的受教育权利和机会。内涵包括：起点公平，即入学机会均等；过程公平，即在教育过程中得到平等的对待；结果公平，即学习成果的公平。实现教育公平，要大力发展义务教育，促进区域、城乡、校际均衡发展，保障弱势群体受教育的权利。"],
-  ["教师威信的建立","教师威信是教师在学生心目中的威望和信誉，是顺利开展教育教学工作的重要条件。建立教师威信要做到：具有高尚的道德品质，为人师表；具有渊博的学识和良好的教学能力；关爱学生、尊重学生；以身作则、言行一致。威信靠自身修养赢得，不是靠权力树立的。"]
- ]},
- {sec:"十二、教育心理学 · 第六批必背", items:[
-  ["感觉的特性","感觉的特性主要有：适应性，指感受性随刺激的持续作用而变化，如入芝兰之室，久而不闻其香。对比性，指同一感受器接受不同刺激而使感受性发生变化。相互作用，指不同感觉之间相互影响，如红色让人感到温暖。后效，指刺激停止后感觉仍保留一段时间。"],
-  ["思维的品质","思维的品质主要有五个方面：广阔性，思维范围广、思路开阔；深刻性，能透过现象看本质；灵活性，能从不同角度灵活思考；批判性，能独立分析、不盲从；敏捷性，思考迅速、反应快。教师要注重培养学生的广阔性、深刻性和批判性，鼓励学生独立思考。"],
-  ["情绪调节的方法","情绪调节的方法主要有：宣泄法，通过倾诉、哭泣等方式合理发泄不良情绪。转移法，把注意力从引起不良情绪的事物转移到其他事物上。升华法，把不良情绪转化为积极行动的动力。自我暗示法，用积极的语言暗示自己。理智控制法，用理智分析来控制情绪。"],
-  ["意志行动的过程","意志行动的过程分两个阶段：采取决定阶段，包括动机斗争、确定行动目标、选择行动方法，其中动机斗争是意志行动的核心。执行决定阶段，是按决定付诸行动、克服困难、实现目标的过程。在执行阶段，意志的坚韧性和自制性起着关键作用。"],
-  ["智力与创造力的关系","智力与创造力的关系是：智力是创造力的必要条件，高创造力者必有高智力，低创造力者智商不一定低。智商与创造力之间存在一定的正相关，但相关程度不高。智商超过一定水平后，智商与创造力的关系就不明显了。教师要重视二者的协调发展。"],
-  ["自我决定理论","自我决定理论由德西和瑞安提出，认为人的基本心理需要有三种：自主性需要，即自主选择行动的需要；胜任感需要，即感到自己有能力的需要；归属感需要，即与他人建立联系的需要。当这三种需要得到满足时，学生的内在动机就会增强。"],
-  ["促进学习迁移的教学","促进学习迁移的教学策略有：精选教材，选择具有广泛迁移价值的基础知识和基本技能；合理编排教学内容，注意新旧知识之间的联系；教授学习策略，教学生掌握一般性的学习方法；改进教学方法，创设与实际生活相似的情境，引导学生进行概括和总结。"],
-  ["技能学习的阶段","技能学习一般经过三个阶段：认知阶段，学习者了解技能的程序和要求，依靠陈述性知识指导行动。联结阶段，学习者通过练习把各个动作联结起来，出错减少、速度提高。自动化阶段，技能达到熟练程度，动作自动化、不需要意识控制。"],
-  ["心理辅导的类型","按辅导的目的和对象分，心理辅导有三种类型：发展性辅导，面向全体学生，促进其心理健康发展。适应性辅导，帮助学生适应学习和生活环境，解决适应中的问题。障碍性辅导，针对有心理障碍的学生进行专门的辅导和治疗。"],
-  ["从众与服从","从众是指个体在群体压力下改变自己的意见或行为，以与群体保持一致的现象。原因有：信息性社会影响，即认为群体是对的；规范性社会影响，即希望得到群体的接纳。服从是指个体按照他人的命令或要求行事的现象。教师要培养学生的独立思考能力。"],
-  ["学习的本质","学习的本质是：通过经验而引起的行为或行为潜能的相对持久的变化。理解时注意三点：学习是由经验引起的，靠本能或成熟引起的变化不是学习；学习引起的是行为或行为潜能的变化；学习引起的变化是相对持久的，短暂的变化不是学习。"],
-  ["社会认知与印象形成","印象形成中的常见效应有：首因效应，即第一印象对人的评价起重要作用。近因效应，即最近获得的信息对人的评价起重要作用。晕轮效应，即以点概面、以偏概全。刻板印象，即对某一群体成员的固定看法。投射效应，即把自己的特点归因于他人。"]
- ]}
-];
-DATA.forEach(group=>{
-  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
-  group.items.forEach(([t,b])=>{
-    const idx=flat.length;
-    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
-    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
-    d.onclick=()=>playFrom(idx);
-    main.appendChild(d);
-    flat.push({t,b,el:d});
-  });
-});
+const Q = [
+ {m:"教育学", s:"教育的本质属性是（　）", o:{A:"有目的地培养人的社会活动",B:"动物界的生存本能",C:"儿童对成人的无意识模仿",D:"社会生产劳动的副产品"}, a:"A", x:"教育的本质属性是有目的地培养人的社会活动，这是教育区别于其他事物现象的根本特征。"},
+ {m:"教育学", s:"生物起源说的代表人物是（　）", o:{A:"孟禄",B:"米丁斯基、凯洛夫",C:"卢梭",D:"利托尔诺、沛西能"}, a:"D", x:"生物起源说由利托尔诺和沛西能提出，认为教育起源于动物的生存本能，是教育史上第一个正式提出的起源学说。"},
+ {m:"教育学", s:"个人本位论的代表人物是（　）", o:{A:"赫尔巴特",B:"涂尔干",C:"孔德",D:"卢梭"}, a:"D", x:"个人本位论以卢梭、裴斯泰洛齐、福禄贝尔为代表，主张按个人自身完善和发展的需要确定教育目的；赫尔巴特、涂尔干、孔德是社会本位论代表。"},
+ {m:"教育学", s:"全面发展的教育中起灵魂和统帅作用的是（　）", o:{A:"智育",B:"体育",C:"美育",D:"德育"}, a:"D", x:"德育在全面发展教育中起灵魂和统帅作用，智育是前提和支持，各育相互促进、不可偏废。"},
+ {m:"教育学", s:"“一个坏的教师奉送真理，一个好的教师则教人发现真理。”这句话说明的教学原则是（　）", o:{A:"启发性原则",B:"直观性原则",C:"巩固性原则",D:"量力性原则"}, a:"A", x:"这是第斯多惠论启发性原则的名言：教师要调动学生积极性，引导学生独立思考、积极探索，发挥教师主导作用和学生主体作用。"},
+ {m:"教育学", s:"谈话法（问答法）源于（　）", o:{A:"孔子的启发式教学",B:"夸美纽斯的班级授课制",C:"苏格拉底的产婆术",D:"杜威的从做中学"}, a:"C", x:"谈话法又称问答法，源于苏格拉底的产婆术，是教师通过提问引导学生思考、得出结论的方法。"},
+ {m:"教育学", s:"尊重学生与严格要求学生相结合的原则，是由（　）提出并实践的", o:{A:"马卡连柯",B:"夸美纽斯",C:"杜威",D:"赫尔巴特"}, a:"A", x:"马卡连柯提出并实践了尊重学生与严格要求相结合的原则，要求把严和爱、尊重和要求结合起来。"},
+ {m:"教育心理学", s:"皮亚杰认知发展中，2—7 岁儿童处于（　）", o:{A:"感知运动阶段",B:"具体运算阶段",C:"前运算阶段",D:"形式运算阶段"}, a:"C", x:"前运算阶段是 2—7 岁，思维具有自我中心性、不可逆性和泛灵论；7—11 岁是具体运算阶段，获得守恒概念。"},
+ {m:"教育心理学", s:"“最近发展区”是（　）提出的概念", o:{A:"皮亚杰",B:"布鲁纳",C:"维果茨基",D:"埃里克森"}, a:"C", x:"维果茨基提出最近发展区：现有水平与潜在水平的差距。教学应当走在发展的前面，着眼于最近发展区。"},
+ {m:"教育心理学", s:"小学阶段儿童面临的主要冲突是（　）", o:{A:"信任感对不信任感",B:"自主感对羞耻感",C:"勤奋感对自卑感",D:"自我同一性对角色混乱"}, a:"C", x:"按埃里克森的人格发展理论，6—12 岁小学阶段的主要冲突是勤奋感对自卑感，能成功完成学习任务就会获得勤奋感。"},
+ {m:"教育心理学", s:"斯金纳提出，取消厌恶刺激来增加行为频率的是（　）", o:{A:"负强化",B:"正强化",C:"惩罚",D:"消退"}, a:"A", x:"负强化是取消厌恶刺激来增加行为频率，它不是惩罚；惩罚是用来减少行为发生的。"},
+ {m:"教育心理学", s:"班杜拉的观察学习包括的四个过程是（　）", o:{A:"注意、保持、再现、动机",B:"感知、理解、巩固、应用",C:"发现问题、理解问题、提出假设、检验假设",D:"依从、认同、内化"}, a:"A", x:"班杜拉的观察学习包括注意、保持、再现和动机四个过程；学习者看到榜样受奖会产生替代强化。"},
+ {m:"教育心理学", s:"苛勒通过黑猩猩叠箱取香蕉实验提出的是（　）", o:{A:"尝试错误说",B:"顿悟说",C:"操作性条件作用",D:"经典条件反射"}, a:"B", x:"格式塔心理学家苛勒提出顿悟说：学习不是盲目尝试错误，而是对问题情境整体关系的突然领悟。"},
+ {m:"教育心理学", s:"奥苏贝尔为帮助新旧知识建立联系而提出的策略是（　）", o:{A:"先行组织者",B:"发现学习",C:"强化程序",D:"认知地图"}, a:"A", x:"奥苏贝尔提出先行组织者策略：先呈现一个引导性材料，架起新旧知识之间的桥梁，促进有意义的接受学习。"},
+ {m:"教育心理学", s:"按维纳的归因理论，把失败归因于（　）最有利于激发学习动机", o:{A:"能力不足",B:"任务太难",C:"运气不好",D:"努力不够"}, a:"D", x:"努力是内部的、不稳定的、可控制的因素，把失败归因于努力不够最有利于激发学习动机。"},
+ {m:"教育心理学", s:"马斯洛需要层次理论中，属于缺失需要的是（　）", o:{A:"认知需要",B:"审美需要",C:"生理需要",D:"自我实现需要"}, a:"C", x:"马斯洛把需要分为七层，前四层（生理、安全、归属与爱、尊重）是缺失需要，后三层（认知、审美、自我实现）是成长需要。"},
+ {m:"教育学", s:"《大教学论》的作者、出版于 1632 年的教育家是（　）", o:{A:"赫尔巴特",B:"夸美纽斯",C:"杜威",D:"洛克"}, a:"B", x:"捷克教育家夸美纽斯 1632 年出版《大教学论》，这是近代第一部系统论述教育问题的专著，他被称为现代教育之父。"},
+ {m:"教育学", s:"1806 年出版《普通教育学》，被称为科学教育学之父的是（　）", o:{A:"夸美纽斯",B:"杜威",C:"赫尔巴特",D:"福禄贝尔"}, a:"C", x:"德国教育家赫尔巴特 1806 年出版《普通教育学》，标志着科学教育学的诞生，他提出教育性教学原则。"},
+ {m:"教育学", s:"杜威提出的三个著名命题不包括（　）", o:{A:"教育即生活",B:"教育即生长",C:"教育即经验的改造",D:"教育即社会"}, a:"D", x:"杜威提出教育即生活、教育即生长、教育即经验的改造，主张学校即社会、从做中学。"},
+ {m:"教育学", s:"提出“白板说”，认为人的心灵最初像一张白纸的是（　）", o:{A:"卢梭",B:"洛克",C:"福禄贝尔",D:"裴斯泰洛齐"}, a:"B", x:"洛克提出白板说，认为人的心灵最初像一张白纸，知识都来自经验；他在《教育漫话》中提出绅士教育。"},
+ {m:"教育学", s:"中小学教师职业道德规范中，被称为师德灵魂的是（　）", o:{A:"爱国守法",B:"爱岗敬业",C:"关爱学生",D:"终身学习"}, a:"C", x:"2008 年修订的中小学教师职业道德规范共六条：爱国守法、爱岗敬业、关爱学生、教书育人、为人师表、终身学习，其中关爱学生是师德的灵魂。"},
+ {m:"教育学", s:"教学工作的中心环节是（　）", o:{A:"备课",B:"上课",C:"布置作业",D:"成绩评定"}, a:"B", x:"教学过程的基本环节包括备课、上课、作业布置与批改、课外辅导、学业成绩检查与评定，其中上课是中心环节。"},
+ {m:"教育学", s:"德育的基本方法是（　）", o:{A:"榜样示范法",B:"实践锻炼法",C:"说服教育法",D:"情感陶冶法"}, a:"C", x:"说服教育法是通过摆事实、讲道理提高学生认识的方法，是德育的基本方法。"},
+ {m:"教育心理学", s:"艾宾浩斯遗忘曲线表明，遗忘的进程是（　）", o:{A:"先慢后快、先少后多",B:"先快后慢、先多后少",C:"匀速遗忘",D:"先不遗忘、后突然遗忘"}, a:"B", x:"艾宾浩斯发现遗忘先快后慢、先多后少，遗忘到一定程度就不再遗忘，所以复习必须及时。"},
+ {m:"教育心理学", s:"短时记忆的容量一般是（　）", o:{A:"3±2 个组块",B:"5±2 个组块",C:"7±2 个组块",D:"9±2 个组块"}, a:"C", x:"按保持时间，记忆分为瞬时记忆、短时记忆和长时记忆，短时记忆容量有限，一般是 7 加减 2 个组块。"},
+ {m:"教育心理学", s:"创造性思维的核心是（　）", o:{A:"聚合思维",B:"直觉思维",C:"发散思维",D:"动作思维"}, a:"C", x:"发散思维是沿着不同方向探索多种答案，是创造性思维的核心；创造性思维的特征是流畅性、灵活性和独创性。"},
+ {m:"教育心理学", s:"练习的中期出现进步暂时停顿甚至下降的现象叫（　）", o:{A:"高原现象",B:"遗忘曲线",C:"功能固着",D:"定势"}, a:"A", x:"高原现象出现在练习中期，原因是旧的活动结构需要改组、练习方法不当或主观努力松懈，突破要改进方法、树立信心、坚持练习。"},
+ {m:"教育心理学", s:"影响自我效能感的最主要因素是（　）", o:{A:"替代性经验",B:"言语劝说",C:"情绪唤醒",D:"个人自身的成败经验"}, a:"D", x:"班杜拉认为影响自我效能感的因素有个人成败经验、替代性经验、言语劝说和情绪唤醒，其中个人自身的成败经验是最主要的来源。"},
+ {m:"教育心理学", s:"活泼好动、反应敏捷、善于交际，但注意力容易转移的气质类型是（　）", o:{A:"胆汁质",B:"多血质",C:"黏液质",D:"抑郁质"}, a:"B", x:"多血质活泼好动、反应敏捷、善于交际，但注意力容易转移；胆汁质直率热情但脾气急躁，黏液质安静稳重但反应缓慢，抑郁质多愁善感但孤僻。"},
+ {m:"教育学", s:"“不愤不启，不悱不发”是（　）的启发式教学思想", o:{A:"孟子",B:"孔子",C:"荀子",D:"朱熹"}, a:"B", x:"孔子最早提出启发式教学：不愤不启，不悱不发；他还提出有教无类、因材施教、学思结合，思想集中记录在《论语》中。"}
 
-let cur=-1, playing=false, paused=false;
-function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
-function speakCurrent(){
-  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
-  const f=flat[cur];
-  clearMarks(); f.el.classList.add('active');
-  f.el.scrollIntoView({behavior:'smooth', block:'center'});
-  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
-  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
-  u.lang='zh-CN';
-  u.rate=parseFloat(document.getElementById('rate').value);
-  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
-  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
-  speechSynthesis.speak(u);
+];
+const LSKEY='kb_st_';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(LSKEY+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(LSKEY+k,JSON.stringify(v))}catch(e){}}};
+let done=store.get('done',{}), wrong=new Set(store.get('wrong',[]));
+let list=Q.map((q,i)=>i), idx=store.get('idx',0), onlyWrong=false;
+const $=id=>document.getElementById(id);
+function save(){store.set('done',done);store.set('wrong',[...wrong]);store.set('idx',idx);}
+function stats(){
+  const ids=Object.keys(done); const ok=ids.filter(i=>done[i].ok).length;
+  $('stat').textContent=`已做 ${ids.length}/${Q.length} · 答对 ${ok} · 正确率 ${ids.length?Math.round(ok/ids.length*100):0}%`;
+  $('wrongN').textContent=wrong.size;
 }
-function playFrom(i){
+function cur(){return Q[list[idx]];}
+function render(){
+  if(!list.length){$('card').innerHTML='<div class="stem">这里没有题，换个筛选试试。</div>';stats();return;}
+  if(idx>=list.length)idx=list.length-1; if(idx<0)idx=0;
+  const qi=list[idx], q=cur(), rec=done[qi];
+  let html=`<div class="tags"><span class="tag">${q.m}</span><span class="tag">第 ${qi+1} 题</span><span class="qnum">${idx+1} / ${list.length}</span></div>
+  <div class="stem">${q.s}</div><div>`;
+  for(const k of ['A','B','C','D']){
+    let cls='';
+    if(rec){ if(k===q.a)cls='correct'; else if(k===rec.pick)cls='wrong'; }
+    html+=`<button class="opt ${cls}" data-k="${k}" ${rec?'disabled':''}><span class="k">${k}</span><span>${q.o[k]}</span></button>`;
+  }
+  html+=`</div><div class="ana ${rec?'show':''}" id="ana"><b>${rec?(rec.ok?'答对了 ✔':'答错了，正确答案是 '+q.a+'。'):''}</b><br>${q.x}</div>`;
+  $('card').innerHTML=html;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+  $('btnPrev').disabled=idx<=0; $('btnNext').disabled=idx>=list.length-1;
+  stats();
+}
+function pick(k){
+  const qi=list[idx], q=cur();
+  if(done[qi])return;
+  const ok=k===q.a;
+  done[qi]={pick:k,ok}; if(ok)wrong.delete(qi); else wrong.add(qi);
+  save(); render();
+}
+function applyFilter(){
+  const mod=$('fMod').value;
+  list=Q.map((q,i)=>i).filter(i=>(!mod||Q[i].m===mod)&&(!onlyWrong||wrong.has(i)));
+  idx=0; render();
+}
+function readCurrent(){
+  if(!('speechSynthesis' in window))return;
+  const q=cur(); if(!q)return;
   speechSynthesis.cancel();
-  cur=i; playing=true; paused=false;
-  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
-  setTimeout(speakCurrent, 80);
+  let t='第'+(list[idx]+1)+'题。'+q.s;
+  for(const k of ['A','B','C','D'])t+=' 选项'+k+'，'+q.o[k]+'。';
+  const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN';
+  u.rate=parseFloat($('rate').value); speechSynthesis.speak(u);
 }
-function stopAll(){
-  playing=false; paused=false; cur=-1;
-  speechSynthesis.cancel(); clearMarks();
-  statusEl.textContent='已停止，点任意一条就能听';
-}
-document.getElementById('btnPlay').onclick=()=>playFrom(0);
-document.getElementById('btnStop').onclick=stopAll;
-document.getElementById('btnPause').onclick=function(){
-  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
-  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
-};
-document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+$('fMod').onchange=applyFilter;
+$('btnWrong').onclick=function(){onlyWrong=!onlyWrong;$('wrongLabel').textContent=onlyWrong?'📕 正在看错题，点我看全部':'📕 只看错题';applyFilter();};
+$('btnRead').onclick=readCurrent;
+$('btnPrev').onclick=()=>{if(idx>0){idx--;save();render();}};
+$('btnNext').onclick=()=>{if(idx<list.length-1){idx++;save();render();}};
+document.addEventListener('keydown',e=>{
+  const k=e.key.toUpperCase();
+  if(['A','B','C','D'].includes(k))pick(k);
+  else if(e.key==='ArrowLeft')$('btnPrev').click();
+  else if(e.key==='ArrowRight')$('btnNext').click();
+  else if(e.key===' '){e.preventDefault();readCurrent();}
+});
+// 断点续做：回到上次做到那题
+(function(){const last=Object.keys(done).map(Number); if(last.length){const m=Math.max(...last); const pos=list.indexOf(m); if(pos>=0)idx=Math.min(pos+1,list.length-1);}})();
+render();
 </script>
 </body>
 </html>
