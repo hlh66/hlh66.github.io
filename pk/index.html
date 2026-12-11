@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二年级数学 PK 对战 · 左右两队</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#eceff1;color:#263238;text-align:center}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 12px 40px}h1{font-size:34px;margin:8px 0 2px}.sub{font-size:18px;color:#546e7a}
+.qcard{background:#fff;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.q{font-size:36px;font-weight:800;line-height:1.4}.round{font-size:22px;color:#546e7a}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{border-radius:20px;padding:18px 14px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.red{background:#ffebee;border:4px solid #e53935}.blue{background:#e3f2fd;border:4px solid #1e88e5}
+.team h2{font-size:30px;margin:0 0 4px}.score{font-size:64px;font-weight:900;line-height:1}
+.opts{display:grid;gap:10px;margin-top:14px}.opt{font-size:26px;font-weight:700;padding:14px 6px;border:3px solid #90a4ae;border-radius:14px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}.opt:disabled{opacity:.55}
+.msg{font-size:24px;min-height:40px;margin-top:10px}
+button.next{font-size:26px;padding:12px 40px;border:0;border-radius:999px;background:#37474f;color:#fff;cursor:pointer;display:none;margin-top:10px}
+.end{font-size:40px;font-weight:900}
+@media(max-width:700px){.arena{grid-template-columns:1fr}.q{font-size:28px}}
+</style></head><body><div class="wrap">
+<h1>⚔️ 二年级数学 PK 对战</h1><div class="sub">左右两队 · 同一道题 · 谁先答对谁得分 · 共 10 轮</div>
+<div class="qcard"><div class="round" id="round">第 1 / 10 轮</div><div class="q" id="q"></div><div class="msg" id="msg">两队准备，点选项抢答！</div><button class="next" id="next">下一轮 ➜</button></div>
+<div class="arena">
+<div class="team red"><h2>🔴 红队</h2><div class="score" id="sr">0</div><div class="opts" id="optsR"></div></div>
+<div class="team blue"><h2>🔵 蓝队</h2><div class="score" id="sb">0</div><div class="opts" id="optsB"></div></div>
+</div>
+<div class="qcard" id="endcard" style="display:none"><div class="end" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再比一次 🔁</button></div>
+<script>
+const QS=[{"q": "52 - 7 = ?", "opts": ["45", "44", "46", "43"], "a": 0}, {"q": "3 个 5 相加，写成乘法算式是？", "opts": ["3×5", "5+3", "3+5", "5×5"], "a": 0}, {"q": "1 元买 8 角的橡皮，找回多少钱？", "opts": ["2角", "1角", "3角", "5角"], "a": 0}, {"q": "小火车 6 节，每节 4 人，一共多少人？", "opts": ["24人", "20人", "28人", "10人"], "a": 0}, {"q": "24 + 18 + 6 = ?", "opts": ["48", "46", "50", "44"], "a": 0}, {"q": "足球 72 元，篮球 68 元，足球比篮球贵多少？", "opts": ["4元", "6元", "2元", "8元"], "a": 0}, {"q": "点子图每行 5 个，共 4 行，一共多少个？", "opts": ["20个", "9个", "16个", "25个"], "a": 0}, {"q": "40 - 28 = ?", "opts": ["12", "14", "10", "16"], "a": 0}, {"q": "5 × 4 = ?", "opts": ["20", "9", "25", "16"], "a": 0}, {"q": "裙子 23 元，背带裤 41 元，一共多少钱？", "opts": ["64元", "60元", "66元", "62元"], "a": 0}];
+let r=0,sr=0,sb=0,over=false;
+function show(){
+ let q=QS[r];document.getElementById("round").textContent=`第 ${r+1} / 10 轮`;
+ document.getElementById("q").textContent=q.q;document.getElementById("msg").textContent="两队准备，点选项抢答！";document.getElementById("next").style.display="none";over=false;
+ for(let side of ["R","B"]){let box=document.getElementById("opts"+side);box.innerHTML="";
+  q.opts.forEach((v,k)=>{let b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+"．"+v;b.onclick=()=>pick(b,k,q,side);box.appendChild(b)})}
+}
+function pick(btn,k,q,side){
+ if(over)return;
+ let other=side==="R"?"B":"R";
+ if(k===q.a){over=true;btn.classList.add("right");
+  if(side==="R"){sr++;document.getElementById("sr").textContent=sr;document.getElementById("msg").textContent="🎉 红队答对啦，得 1 分！"}
+  else{sb++;document.getElementById("sb").textContent=sb;document.getElementById("msg").textContent="🎉 蓝队答对啦，得 1 分！"}
+  [...document.querySelectorAll(".opt")].forEach(x=>x.disabled=true);
+  document.getElementById("next").style.display="inline-block";
+ }else{btn.classList.add("wrong");btn.disabled=true;
+  document.getElementById("msg").textContent=(side==="R"?"红队":"蓝队")+"答错了，这轮"+(side==="R"?"红队":"蓝队")+"出局，"+(other==="R"?"红队":"蓝队")+"继续抢答！";
+  let alive=[...document.querySelectorAll("#opts"+other+" .opt")].some(x=>!x.disabled);
+  if(!alive){over=true;document.getElementById("msg").textContent="两队都没答对，正确答案是 "+q.opts[q.a]+"。";document.getElementById("next").style.display="inline-block"}
+ }
+}
+document.getElementById("next").onclick=()=>{r++;if(r<10){show()}else{document.getElementById("endcard").style.display="block";
+ let w=sr>sb?"🏆 红队赢啦！":sb>sr?"🏆 蓝队赢啦！":"🤝 平局，打成平手！";
+ document.getElementById("endtxt").textContent=`${w} 红队 ${sr} 分，蓝队 ${sb} 分。`;
+ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+show();
+</script></div></body></html>
