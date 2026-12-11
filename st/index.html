@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二年级数学刷题 · 上册</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fff8e1;color:#263238}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 40px}h1{font-size:30px;margin:6px 0 2px;text-align:center}.sub{text-align:center;color:#795548;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff;border-radius:16px;padding:12px;margin:16px 0;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.bar button{font-size:20px;padding:10px 20px;border:0;border-radius:999px;background:#ff8f00;color:#fff;cursor:pointer}
+.bar button.sec{background:#fff;color:#e65100;border:2px solid #ff8f00}
+.bar select{font-size:18px;padding:8px;border-radius:10px;border:2px solid #ffb74d}
+.stats{display:flex;justify-content:center;gap:28px;font-size:22px;margin:6px 0}
+.stats b{color:#e65100}
+.card{background:#fff;border-radius:20px;padding:24px 18px;box-shadow:0 6px 20px rgba(0,0,0,.1);margin-top:8px}
+.unit{font-size:20px;color:#e65100;font-weight:700}.q{font-size:32px;line-height:1.5;font-weight:700;margin:12px 0}
+.opts{display:grid;gap:12px}.opt{font-size:28px;text-align:left;padding:16px 18px;border:3px solid #ffb74d;border-radius:16px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:24px;line-height:1.6;min-height:70px;margin-top:14px}
+.nav{display:flex;justify-content:space-between;margin-top:14px}.nav button{font-size:22px;padding:12px 26px;border:0;border-radius:999px;background:#ff8f00;color:#fff;cursor:pointer}
+.reading{outline:4px solid #ffeb3b}
+@media(max-width:640px){.q{font-size:27px}.opt{font-size:24px}}
+</style></head><body><div class="wrap">
+<h1>📝 二年级数学刷题</h1><div class="sub">北师大版二年级上册 · 仿照班主任技能大赛刷题页 · 朗读念题</div>
+<div class="bar">
+<button id="readBtn">🔊 朗读：开</button>
+<label>语速 <select id="rate"><option value="0.7">慢</option><option value="0.85" selected>稍慢</option><option value="1">正常</option></select></label>
+<label>单元 <select id="unit"><option value="">全部</option><option>加与减</option><option>购物</option><option>数一数与乘法</option></select></label>
+<button class="sec" id="shuffleBtn">🔀 换一套顺序</button>
+</div>
+<div class="stats"><span>第 <b id="prog">1</b> / <b id="total">30</b> 题</span><span>已答 <b id="done">0</b></span><span>答对 <b id="right">0</b></span><span>正确率 <b id="acc">—</b></span></div>
+<div class="card" id="card"><div class="unit" id="unitTxt"></div><div class="q" id="qTxt"></div><div class="opts" id="opts"></div><div class="msg" id="msg">点一个选项，答对有鼓励，答错会讲方法。开着朗读，翻到哪题就念哪题。</div>
+<div class="nav"><button id="prevBtn">⬅ 上一题</button><button id="nextBtn">下一题 ➜</button></div></div>
+<script>
+const ALL=[{"u": "加与减", "q": "图书角原来有 35 本书，借走了 9 本，又还回来 12 本，现在有多少本？", "opts": ["38本", "36本", "40本", "42本"], "a": 0, "why": "35-9+12=38，先减后加，从左往右算。"}, {"u": "加与减", "q": "52 - 7 = ?", "opts": ["45", "44", "46", "43"], "a": 0, "why": "个位2不够减7，从十位退1当10，12-7=5，十位剩4，得45。"}, {"u": "加与减", "q": "小明有 40 元，买文具花了 28 元，还剩多少元？", "opts": ["12元", "14元", "10元", "16元"], "a": 0, "why": "40-28=12，个位0不够减，从十位退1当10。"}, {"u": "加与减", "q": "24 + 18 + 6 = ?", "opts": ["48", "46", "50", "44"], "a": 0, "why": "连加从左往右：24+18=42，42+6=48。"}, {"u": "加与减", "q": "63 - 25 - 13 = ?", "opts": ["25", "27", "23", "28"], "a": 0, "why": "连减从左往右：63-25=38，38-13=25。"}, {"u": "加与减", "q": "跳绳比赛，小红跳了 50 下，小明比小红多跳 8 下，小明跳了多少下？", "opts": ["58下", "42下", "48下", "60下"], "a": 0, "why": "比多用加法：50+8=58。"}, {"u": "加与减", "q": "34 - 7 = ?", "opts": ["27", "26", "28", "25"], "a": 0, "why": "4不够减7，退1当10，14-7=7，十位剩2，得27。"}, {"u": "加与减", "q": "一筐苹果有 46 个，吃了 17 个，又摘了 9 个，现在有多少个？", "opts": ["38个", "40个", "36个", "42个"], "a": 0, "why": "46-17+9=38，加减混合从左往右算。"}, {"u": "加与减", "q": "妈妈买了 72 个鸡蛋，吃了 29 个，还剩多少个？", "opts": ["43个", "45个", "41个", "47个"], "a": 0, "why": "72-29=43，个位2不够减9，退1当10。"}, {"u": "加与减", "q": "小华有 18 张贴画，小丽比小华少 5 张，小丽有多少张？", "opts": ["13张", "23张", "15张", "12张"], "a": 0, "why": "比少用减法：18-5=13。"}, {"u": "购物", "q": "1 元 = ? 角", "opts": ["10角", "5角", "100角", "1角"], "a": 0, "why": "1元等于10角。"}, {"u": "购物", "q": "1 角 = ? 分", "opts": ["10分", "5分", "100分", "1分"], "a": 0, "why": "1角等于10分。"}, {"u": "购物", "q": "小明用 1 元买了一块 8 角的橡皮，应该找回多少钱？", "opts": ["2角", "1角", "3角", "5角"], "a": 0, "why": "先统一单位：1元=10角，10-8=2角。"}, {"u": "购物", "q": "裙子 23 元，背带裤 41 元，一共多少钱？", "opts": ["64元", "60元", "66元", "62元"], "a": 0, "why": "23+41=64元。"}, {"u": "购物", "q": "一支笔 5 角，一个本子 4 角，买这两样一共多少钱？", "opts": ["9角", "1元", "8角", "10角"], "a": 0, "why": "5+4=9角。"}, {"u": "购物", "q": "书包 34 元，小红付了 40 元，应该找回多少钱？", "opts": ["6元", "4元", "8元", "10元"], "a": 0, "why": "40-34=6元。"}, {"u": "购物", "q": "足球 72 元，篮球 68 元，足球比篮球贵多少钱？", "opts": ["4元", "6元", "2元", "8元"], "a": 0, "why": "比贵多少用减法：72-68=4元。"}, {"u": "购物", "q": "2 元 5 角 + 4 元 = ?", "opts": ["6元5角", "6元", "7元5角", "5元5角"], "a": 0, "why": "元与元加、角与角加：2+4=6元，角还是5角。"}, {"u": "购物", "q": "一件衣服原价 50 元，优惠 16 元，现在多少钱？", "opts": ["34元", "36元", "30元", "40元"], "a": 0, "why": "50-16=34元。"}, {"u": "购物", "q": "小红有 10 元，买了一本 7 元的书，还剩多少钱？", "opts": ["3元", "2元", "5元", "4元"], "a": 0, "why": "10-7=3元。"}, {"u": "数一数与乘法", "q": "3 个 5 相加，写成乘法算式是？", "opts": ["3×5", "5+3", "3+5", "5×5"], "a": 0, "why": "3个5相加就是5×3或3×5。"}, {"u": "数一数与乘法", "q": "2 × 3 = 6，式子里的 6 叫什么？", "opts": ["积", "乘数", "加数", "被乘数"], "a": 0, "why": "乘号两边的数叫乘数，乘得的结果叫积。"}, {"u": "数一数与乘法", "q": "小火车有 6 节车厢，每节坐 4 人，一共有多少人？", "opts": ["24人", "20人", "28人", "10人"], "a": 0, "why": "6个4相加：4×6=24人。"}, {"u": "数一数与乘法", "q": "点子图每行 5 个，共 4 行，一共有多少个点？", "opts": ["20个", "9个", "16个", "25个"], "a": 0, "why": "4个5：5×4=20；竖着数4×5=20也一样。"}, {"u": "数一数与乘法", "q": "4 + 4 + 4 = ? 可以写成哪个乘法算式？", "opts": ["4×3", "3×3", "4×4", "4+3"], "a": 0, "why": "3个4相加，写成4×3=12。"}, {"u": "数一数与乘法", "q": "小飞机有 3 架，每架坐 2 人，一共有多少人坐小飞机？", "opts": ["6人", "5人", "8人", "4人"], "a": 0, "why": "3个2相加：2×3=6人。"}, {"u": "数一数与乘法", "q": "5 × 4 = ?", "opts": ["20", "9", "25", "16"], "a": 0, "why": "5个4相加：4+4+4+4+4=20。"}, {"u": "数一数与乘法", "q": "3 + 3 + 5 能改写成乘法算式吗？", "opts": ["不能", "能，写成3×3", "能，写成3×5", "能，写成5×3"], "a": 0, "why": "加数不都相同，只有相同加数的连加才能改写成乘法。"}, {"u": "数一数与乘法", "q": "4 × 7 应该怎么摆点子图？", "opts": ["7行4列", "4行4列", "7行7列", "4行3列"], "a": 0, "why": "4×7可以摆7行4列（7个4），也可以摆4行7列（4个7）。"}, {"u": "数一数与乘法", "q": "每盘 4 个苹果，有 5 盘，一共有多少个苹果？", "opts": ["20个", "9个", "25个", "16个"], "a": 0, "why": "5个4相加：4×5=20个。"},
+{"u": "数一数与乘法", "q": "“三五十五”是什么？", "opts": ["乘法口诀", "读作", "乘法算式", "加法算式"], "a": 0, "why": "三五十五是乘法口诀，是背出来的。"},
+{"u": "数一数与乘法", "q": "2 × 3 读作什么？", "opts": ["二乘三", "二加三", "三乘二", "二三得六"], "a": 0, "why": "乘号读作“乘”，2×3读作二乘三。"},
+{"u": "数一数与乘法", "q": "“二乘三等于六”写成乘法算式是？", "opts": ["2×3=6", "二乘三", "三五十五", "2+3=6"], "a": 0, "why": "“二乘三等于六”是读法，写成算式是2×3=6。"},
+{"u": "数一数与乘法", "q": "12 个苹果，平均分成 3 份，每份有几个？这里的“份数”是几？", "opts": ["3份", "4个", "12个", "6份"], "a": 0, "why": "分成3份，份数就是3；每份数是12÷3=4个。"},
+{"u": "数一数与乘法", "q": "12 ÷ 3 = 4，这道题里每份数是几？", "opts": ["4", "3", "12", "2"], "a": 0, "why": "总数12除以份数3等于每份数4。"},
+{"u": "数一数与乘法", "q": "点子图有 3 行，每行 4 个，这是几个几？", "opts": ["3个4", "4个3", "3个3", "4个4"], "a": 0, "why": "3行，每行4个，就是3个4，算式是3×4=12。"},
+{"u": "数一数与乘法", "q": "6 × 6 = ?", "opts": ["36", "42", "30", "48"], "a": 0, "why": "口诀“六六三十六”，6×6=36。"},
+{"u": "数一数与乘法", "q": "“六七四十二”是哪道算式的口诀？", "opts": ["6×7", "6×6", "7×8", "6×9"], "a": 0, "why": "六七四十二，6×7=42，7×6也是42。"}];
+let list=[...ALL],i=0,readOn=true,answered={},right=0;
+const $=id=>document.getElementById(id);
+function speak(text){if(!readOn||!window.speechSynthesis)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=parseFloat($("rate").value);speechSynthesis.speak(u)}
+function readQ(){let q=list[i];speak("第"+(i+1)+"题。"+q.q+"选项A，"+q.opts[0]+"；选项B，"+q.opts[1]+"；选项C，"+q.opts[2]+"；选项D，"+q.opts[3]+"。")}
+function show(){
+ let q=list[i];$("prog").textContent=i+1;$("total").textContent=list.length;
+ $("unitTxt").textContent="【"+q.u+"】";$("qTxt").textContent=q.q;
+ let box=$("opts");box.innerHTML="";$("msg").textContent="点一个选项，答对有鼓励，答错会讲方法。开着朗读，翻到哪题就念哪题。";
+ q.opts.forEach((v,k)=>{let b=document.createElement("button");b.className="opt";b.textContent="ABCD"[k]+"．"+v;
+  if(answered[i]!==undefined){b.disabled=true;if(k===q.a)b.classList.add("right");else if(k===answered[i])b.classList.add("wrong")}
+  b.onclick=()=>answer(k,q,b);box.appendChild(b)});
+ if(answered[i]!==undefined){let q2=list[i];$("msg").innerHTML=(answered[i]===q2.a?"🎉 答对啦，你真棒！<br>":"💗 答错啦，没关系。<br>")+q2.why}
+ readQ();
+}
+function saveProg(){try{localStorage.setItem('st-progress',JSON.stringify({i:i,answered:answered,right:right,list:list.map(x=>ALL.indexOf(x))}))}catch(e){}}
+function answer(k,q,b){
+ if(answered[i]!==undefined)return;answered[i]=k;
+ if(k===q.a){right++;b.classList.add("right");$("msg").innerHTML="🎉 答对啦，你真棒！<br>"+q.why;speak("答对啦。"+q.why)}
+ else{b.classList.add("wrong");[...document.querySelectorAll(".opt")][q.a].classList.add("right");$("msg").innerHTML="💗 答错啦，没关系。<br>"+q.why+"<br>正确答案是 "+q.opts[q.a]+"。";speak("答错啦。"+q.why)}
+ [...document.querySelectorAll(".opt")].forEach(x=>x.disabled=true);
+ $("done").textContent=Object.keys(answered).length;$("right").textContent=right;
+ saveProg();
+ $("acc").textContent=Math.round(right/Object.keys(answered).length*100)+"%";
+}
+$("prevBtn").onclick=()=>{if(i>0){i--;show();saveProg()}};
+$("nextBtn").onclick=()=>{if(i<list.length-1){i++;show();saveProg()}else{speak("已经是最后一题啦。")}}; 
+$("readBtn").onclick=()=>{readOn=!readOn;$("readBtn").textContent=readOn?"🔊 朗读：开":"🔇 朗读：关";if(!readOn)speechSynthesis.cancel();else readQ()};
+$("unit").onchange=e=>{let u=e.target.value;list=u?ALL.filter(x=>x.u===u):[...ALL];i=0;answered={};right=0;$("done").textContent=0;$("right").textContent=0;$("acc").textContent="—";show()};
+$("shuffleBtn").onclick=()=>{for(let k=list.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]]}i=0;answered={};right=0;$("done").textContent=0;$("right").textContent=0;$("acc").textContent="—";show()};
+document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();readQ()}});
+(function(){
+ try{let s=JSON.parse(localStorage.getItem('st-progress')||'null');
+  if(s&&s.list&&s.list.length){list=s.list.map(x=>ALL[x]).filter(Boolean);answered=s.answered||{};right=s.right||0;
+   $("done").textContent=Object.keys(answered).length;$("right").textContent=right;
+   if(Object.keys(answered).length)$("acc").textContent=Math.round(right/Object.keys(answered).length*100)+"%";
+   let firstOpen=list.findIndex((q,k)=>answered[k]===undefined);
+   i=firstOpen>=0?firstOpen:(s.i||0);
+   $("msg").textContent=""; }
+ }catch(e){}
+})();
+show();
+if(Object.keys(answered).length){$("msg").innerHTML="↩ 已回到上次做到第 "+(i+1)+" 题，继续做吧！"; }
+</script></div></body></html>
