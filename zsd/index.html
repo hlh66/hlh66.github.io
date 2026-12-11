@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二年级数学知识点朗读 · 逐字高亮</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#fffdf5;color:#1f2430;padding-bottom:110px}
+  header{position:sticky;top:0;z-index:10;background:#f59e0b;color:#fff;padding:12px 16px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:21px}
+  header p{margin:3px 0 0;font-size:13px;opacity:.95}
+  .controls{position:sticky;top:70px;z-index:10;background:#fef3c7;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #fde68a}
+  button{border:0;border-radius:999px;padding:11px 18px;font-size:16px;cursor:pointer;background:#d97706;color:#fff}
+  button.sec{background:#fff;color:#b45309;border:1.5px solid #d97706}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #f59e0b;background:#fff}
+  #status{font-size:13.5px;color:#92400e;font-weight:600}
+  main{max-width:900px;margin:0 auto;padding:8px 12px}
+  h2.sec-title{font-size:19px;margin:24px 4px 6px;color:#b45309}
+  .line{background:#fff;border:2.5px solid #fde68a;border-radius:16px;padding:16px 14px;margin:12px 0;cursor:pointer;text-align:center;transition:background .2s}
+  .line.active{background:#fffbeb;border-color:#f59e0b;box-shadow:0 4px 18px rgba(245,158,11,.3)}
+  .line.done{opacity:.55}
+  .ch{display:inline-block;font-size:clamp(34px,7.5vw,54px);font-weight:800;line-height:1.5;padding:0 1px;border-radius:10px;transition:all .12s}
+  .ch.hl{background:#ffe600;color:#111;transform:scale(1.28);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .tip{font-size:13px;color:#78716c;max-width:900px;margin:12px auto;padding:0 14px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 二年级数学知识点朗读</h1>
+  <p>北师大版二年级上册 · 这学期的重要知识点，读到哪个字，哪个字就变黄放大</p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头跟读</button>
+  <button id="btnResume" class="sec" style="display:none">↩ 从上次接着读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.7" selected>慢（带学生读）</option>
+      <option value="0.85">稍慢</option>
+      <option value="1">正常</option>
+    </select>
+  </label>
+  <span id="status">点任意一句，就从那句开始读</span>
+  <span id="daily" style="font-size:13.5px;color:#92400e"></span>
+</div>
+<main id="main"></main>
+<p class="tip">用法：投到教室大屏上，点“从头跟读”，学生看着变黄放大的字跟着念。点哪一句就读哪一句。内容：加与减、购物、数一数与乘法、除法小知识，还有容易混淆的口诀、读作、算式、份数、每份数、几个几。以后学到新单元，知识点再往里加。</p>
+
+<script>
+const DATA=[
+ {sec:"一、加与减", items:[
+  ["连加要从左往右一步一步算。","连加要从左往右一步一步算。"],
+  ["连减要从左往右一步一步算。","连减要从左往右一步一步算。"],
+  ["加减混合也要从左往右算。","加减混合也要从左往右算。"],
+  ["个位不够减，从十位退一当十。","个位不够减，从十位退一当十。"],
+  ["求比多比少，用减法算。","求比多比少，用减法算。"],
+ ]},
+ {sec:"二、购物", items:[
+  ["一元等于十角。","一元等于十角。"],
+  ["一角等于十分。","一角等于十分。"],
+  ["买东西要先统一单位再算找回。","买东西要先统一单位再算找回。"],
+  ["付的钱减去花的钱就是找回的钱。","付的钱减去花的钱就是找回的钱。"],
+ ]},
+ {sec:"三、数一数与乘法", items:[
+  ["几个几相加，可以用乘法算。","几个几相加，可以用乘法算。"],
+  ["乘法是求几个相同加数和的简便运算。","乘法是求几个相同加数和的简便运算。"],
+  ["二乘三等于六，二和三是乘数，六是积。","二乘三等于六，二和三是乘数，六是积。"],
+  ["同一幅点子图，横着数竖着数结果一样。","同一幅点子图，横着数竖着数结果一样。"],
+  ["四乘七可以摆七行四列，也可以摆四行七列。","四乘七可以摆七行四列，也可以摆四行七列。"],
+  ["六的乘法口诀要背熟：一六得六，二六十二，三六十八，四六二十四，五六三十，六六三十六。","六的乘法口诀要背熟：一六得六，二六十二，三六十八，四六二十四，五六三十，六六三十六。"],
+ ]},
+ {sec:"四、除法小知识", items:[
+  ["总数除以每份数等于份数。","总数除以每份数等于份数。"],
+  ["总数除以份数等于每份数。","总数除以份数等于每份数。"],
+  ["平均分就是每份分得同样多。","平均分就是每份分得同样多。"],
+  ["十二除以三等于四。","十二除以三等于四。"],
+ ]},
+ {sec:"五、容易混淆的要分清", items:[
+  ["乘法口诀是背的，比如三五十五。","乘法口诀是背的，比如三五十五。"],
+  ["读作是念算式，比如二乘三读作二乘三。","读作是念算式，比如二乘三读作二乘三。"],
+  ["乘法算式是写的，比如二乘三等于六。","乘法算式是写的，比如二乘三等于六。"],
+  ["口诀、读作、算式不一样，别混了。","口诀、读作、算式不一样，别混了。"],
+  ["份数是分了几份，每份数是一份有几个。","份数是分了几份，每份数是一份有几个。"],
+  ["总数除以每份数等于份数。","总数除以每份数等于份数。"],
+  ["总数除以份数等于每份数。","总数除以份数等于每份数。"],
+  ["看图数一数，是几个几。","看图数一数，是几个几。"],
+  ["三行，每行四个，就是三个四。","三行，每行四个，就是三个四。"],
+  ["四列，每列三个，就是四个三。","四列，每列三个，就是四个三。"],
+  ["六七四十二，七六也是四十二，乘数换个位置结果一样。","六七四十二，七六也是四十二，乘数换个位置结果一样。"],
+ ]},
+];
+const main=document.getElementById('main');
+const statusEl=document.getElementById('status');
+const flat=[];
+DATA.forEach(g=>{
+  const h=document.createElement('h2');h.className='sec-title';h.textContent=g.sec;main.appendChild(h);
+  g.items.forEach(([show,say])=>{
+    const idx=flat.length;
+    const d=document.createElement('div');d.className='line';
+    [...show].forEach(c=>{
+      const s=document.createElement('span');s.className='ch';s.textContent=(c===' ')?'\u00A0':c;d.appendChild(s);
+    });
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({show,say,el:d,chars:d.querySelectorAll('.ch')});
+  });
+});
+let cur=-1,playing=false,timer=null,boundarySeen=false;
+function clearHl(f){f.chars.forEach(c=>c.classList.remove('hl'));}
+function setHl(f,pos){
+  clearHl(f);
+  if(pos>=0&&pos<f.chars.length){f.chars[pos].classList.add('hl');}
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){stopAll();statusEl.textContent='全部读完了 ✔';return;}
+  const f=flat[cur];
+  flat.forEach(x=>x.el.classList.remove('active'));f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth',block:'center'});
+  statusEl.textContent='正在读第 '+(cur+1)+' / '+flat.length+' 句';
+  try{localStorage.setItem('zsd-last',String(cur))}catch(e){}
+  const rate=parseFloat(document.getElementById('rate').value);
+  const u=new SpeechSynthesisUtterance(f.say);
+  u.lang='zh-CN';u.rate=rate;
+  boundarySeen=false;
+  u.onboundary=(e)=>{
+    if(typeof e.charIndex==='number'){
+      boundarySeen=true;
+      const ratio=e.charIndex/Math.max(1,f.say.length);
+      setHl(f,Math.min(f.chars.length-1,Math.floor(ratio*f.chars.length)));
+    }
+  };
+  const start=Date.now();
+  stopTimer();
+  timer=setInterval(()=>{
+    if(!playing||speechSynthesis.paused)return;
+    if(boundarySeen)return;
+    const spoken=(Date.now()-start)/1000*3.6*rate;
+    setHl(f,Math.min(f.chars.length-1,Math.floor(spoken/f.say.length*f.chars.length)));
+  },110);
+  u.onend=()=>{stopTimer();if(playing){f.el.classList.add('done');cur++;setTimeout(speakCurrent,450);}};
+  u.onerror=()=>{stopTimer();if(playing){cur++;setTimeout(speakCurrent,300);}};
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();stopTimer();
+  cur=i;playing=true;
+  flat.forEach((f,j)=>{f.el.classList.toggle('done',j<i);clearHl(f);});
+  setTimeout(speakCurrent,80);
+}
+function stopAll(){
+  playing=false;speechSynthesis.cancel();stopTimer();
+  flat.forEach(f=>{f.el.classList.remove('active');clearHl(f);});
+  statusEl.textContent='已停止，点任意一句就能读';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+(function(){
+  let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
+  if(last>=0&&last<flat.length){
+    const rb=document.getElementById('btnResume');rb.style.display='';
+    rb.textContent='↩ 从上次接着读（第 '+(last+1)+' 句）';
+    rb.onclick=()=>playFrom(last);
+    flat[last].el.scrollIntoView({behavior:'smooth',block:'center'});
+    flat[last].el.classList.add('active');
+    statusEl.textContent='上次读到第 '+(last+1)+' / '+flat.length+' 句，点“从上次接着读”继续';
+  }
+  const day=Math.floor(Date.now()/86400000);
+  const d=flat[day%flat.length];
+  document.getElementById('daily').textContent='📅 今日一句：第 '+(day%flat.length+1)+' 句「'+d.show+'」';
+})();
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();this.textContent='▶ 继续';}
+  else if(speechSynthesis.paused){speechSynthesis.resume();this.textContent='⏸ 暂停';}
+};
+</script>
+</body>
+</html>
