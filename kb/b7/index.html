@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-11 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"十三、教育学 · 第七批必背", items:[
+  ["教育的基本要素","教育的基本要素有三个：教育者，是教育活动的主导者，包括教师和其他教育工作者。受教育者，是教育活动的主体，包括学生和其他学习者。教育影响，是教育者和受教育者之间传递的信息，包括教育内容、方法和手段。三者相互作用，构成完整的教育活动。"],
+  ["学制的类型","现代学制主要有三种类型：双轨制，以英国为代表，分为学术性的学校系统和职业性的学校系统，两轨互不沟通。单轨制，以美国为代表，所有学生都在同一学校系统中学习。分支型学制，以苏联为代表，前段是共同的普通教育，后段分流。我国学制属于分支型。"],
+  ["泰勒的课程基本原理","美国课程专家泰勒提出课程开发的基本原理，包括四个基本问题：学校应该达到哪些教育目标；提供哪些教育经验才能实现这些目标；怎样才能有效地组织这些教育经验；怎样才能确定这些目标正在得到实现。这一原理被称为泰勒原理，是课程开发的经典理论。"],
+  ["教学评价的功能","教学评价主要有四种功能：诊断功能，了解教学中存在的问题和学生的学习情况。激励功能，通过评价激发教师和学生的积极性。调节功能，根据评价结果调整教学计划和教学方法。教学功能，评价本身也是一种教学活动，能促进学生学习。教师要重视评价的发展性功能。"],
+  ["作业布置的要求","布置作业要做到：目的明确，作业要为巩固知识、培养能力服务。数量适当，避免过多或过少，防止学生负担过重。难度适中，符合学生的实际水平，照顾不同层次的学生。形式多样，有书面作业、口头作业、实践作业等。及时批改、及时反馈，让学生知道自己的对错。"],
+  ["课堂提问的艺术","课堂提问要注意：目的明确，提问要围绕教学目标进行。难度适中，问题太难或太易都不能激发学生思考。面向全体，让每个学生都有回答问题的机会。等待时间，提出问题后要留给学生思考的时间。及时反馈，对学生的回答要给予肯定和引导，保护学生的积极性。"],
+  ["师生关系的类型","师生关系主要有三种类型：专制型，教师对学生严格控制，学生被动服从，师生关系紧张。民主型，教师尊重学生、善于听取学生意见，学生积极主动，师生关系和谐。放任型，教师对学生放任自流、不加管理，学生纪律松散。其中民主型师生关系最有利于学生的发展。"],
+  ["教师的专业知识","教师的专业知识包括：本体性知识，是教师所教学科的专业知识，是教师知识结构的核心。条件性知识，是教育学、心理学等方面的知识，帮助教师了解学生和教学规律。实践性知识，是教师在教学实践中积累的经验性知识。教师要不断更新知识，提高专业水平。"],
+  ["班级管理的方法","班级管理的方法主要有：平行管理，通过集体影响个人，又通过个人影响集体，是马卡连柯提出的方法。民主管理，让学生参与班级管理，培养民主意识。常规管理，通过制定规章制度规范学生的行为。目标管理，以班级目标为导向进行管理。"],
+  ["学生的权利","学生的权利主要有：受教育权，是学生最基本的权利，包括参加教育教学活动、使用教育教学设施等。人身权，包括生命健康权、人格尊严权、隐私权等。财产权，学生对自己的财产享有所有权。教师要尊重学生的权利，不得侵犯学生的合法权益。"],
+  ["导生制与道尔顿制","导生制由贝尔和兰卡斯特创立，教师先教年长的学生，再由这些学生去教其他学生，解决了师资不足的问题。道尔顿制由帕克赫斯特创立，取消班级授课，学生按自己的进度在实验室里自学，教师只起辅导作用。这两种教学组织形式都曾对教育发展产生过影响。"],
+  ["现代教育制度的发展趋势","现代教育制度的发展趋势有：义务教育年限逐渐延长；普通教育与职业教育朝着相互渗透、综合化的方向发展；高等教育逐渐大众化、普及化；终身教育体系逐步建立；教育制度向着民主化、国际化的方向发展。教师要了解教育发展趋势，适应教育改革的要求。"]
+ ]},
+ {sec:"十四、教育心理学 · 第七批必背", items:[
+  ["感受性与阈限","感受性是感觉器官对刺激的感受能力。阈限是引起感觉的刺激范围：绝对阈限是刚刚能引起感觉的最小刺激量，差别阈限是刚刚能引起差别感觉的刺激最小变化量。感受性与阈限成反比，阈限越高，感受性越低。德国生理学家韦伯发现了差别阈限的规律，称韦伯定律。"],
+  ["思维的过程","思维的过程包括：分析，把事物分解为各个部分、各个方面；综合，把事物的各个部分、各个方面结合起来；比较，确定事物之间的异同；抽象，抽取事物的本质属性；概括，把抽象出来的本质属性推广到同类事物中去。分析和综合是思维的基本过程。"],
+  ["学习动机的功能","学习动机的功能有三个：激活功能，激发学生产生学习行为，是学习活动的动力。指向功能，使学习行为指向一定的学习目标。维持和调节功能，使学习行为持续下去，并调节学习行为的强度。教师要充分发挥学习动机的功能，提高学生的学习积极性。"],
+  ["学习兴趣的培养","培养学习兴趣要做到：创设问题情境，激发学生的好奇心和求知欲。联系学生的生活经验，让学生感受到知识的实用价值。组织有趣的教学活动，如游戏、竞赛、实验等。及时表扬和鼓励，增强学生的成功体验。引导学生把兴趣转化为稳定的学习动机。"],
+  ["性格的特征","性格的特征包括：态度特征，是对现实态度的稳定倾向，如对人热情、对工作认真。意志特征，是在意志行动中表现出来的特征，如独立性、果断性。情绪特征，是情绪活动的强度、稳定性等方面的特征。理智特征，是在认知活动中表现出来的特征。"],
+  ["习得性无助","习得性无助是由塞利格曼提出的，是指个体在经历多次失败后，形成的无能为力的心理状态。学生产生习得性无助后，会放弃努力、消极等待，学习成绩下降。教师要帮助学生建立正确的归因，体验成功，恢复自信心，克服习得性无助。"],
+  ["认知失调理论","认知失调理论由美国心理学家费斯廷格提出，认为当个体的认知元素之间出现不一致时，就会产生心理上的紧张和不适，即认知失调。个体为了消除失调，会改变自己的态度或行为。教师可以利用认知失调原理，引导学生改变不良态度和行为习惯。"],
+  ["班级群体心理","班级群体心理包括：群体凝聚力，是班级成员对班集体的向心力；群体规范，是班级成员共同遵守的行为准则；群体舆论，是班级中占优势的言论和意见。良好的班级群体心理能促进学生的学习和成长。教师要培养班集体的凝聚力，建立良好的班级规范和舆论。"],
+  ["考试焦虑","考试焦虑是学生在考试情境中产生的紧张、不安的情绪状态。适度的考试焦虑能激发学生的学习动力，过度的考试焦虑会影响学生的正常发挥。缓解考试焦虑的方法有：端正考试态度，正确认识考试的作用；做好考前准备，增强自信心；学会放松技巧，调节紧张情绪。"],
+  ["心理辅导的原则","心理辅导的原则有：保密原则，对学生的情况要保密，保护学生的隐私。尊重原则，尊重学生的人格和意见。理解原则，理解学生的感受和处境。预防与发展相结合原则，既要预防心理问题的产生，又要促进学生心理健康发展。教师要遵守这些原则，做好心理辅导工作。"],
+  ["维果茨基的文化历史发展理论","维果茨基的文化历史发展理论认为，人的高级心理机能是社会文化历史的产物，是通过人际交往和活动内化而来的。语言在人的心理发展中起着重要作用，儿童通过语言与成人交往，逐渐形成自己的高级心理机能。这一理论强调社会文化对心理发展的影响。"],
+  ["程序教学","程序教学由斯金纳提出，是根据操作性条件作用原理设计的教学方法。原则有：小步子原则，把教材分成小步子；积极反应原则，让学生积极回答问题；即时强化原则，回答后立即给予反馈；自定步调原则，按自己的速度学习；低错误率原则，减少学生的错误。"]
+ ]}
+];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
