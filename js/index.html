@@ -1,182 +1,132 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>👨‍🏫 教师导航 · 洪老师</title>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日计算 · 二年级上册</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
-  background: linear-gradient(135deg, #0f0c29, #1a1a2e, #16213e);
-  min-height: 100vh;
-  color: #e0e0e0;
-  padding: 30px 20px;
+*{box-sizing:border-box}body{margin:0;font:20px/1.5 -apple-system,"Microsoft YaHei",sans-serif;background:#fff8e1;color:#333;padding:14px}
+h1{font-size:30px;text-align:center;margin:6px 0 2px;color:#b45309}
+.sub{text-align:center;color:#92400e;font-size:16px;margin-bottom:10px}
+.days{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.days button{font-size:18px;padding:8px 14px;border-radius:10px;border:2px solid #f59e0b;background:#fff;color:#92400e;cursor:pointer}
+.days button.on{background:#f59e0b;color:#fff}
+.sec{font-size:23px;color:#b45309;margin:16px 0 6px;border-left:6px solid #f59e0b;padding-left:8px}
+.q{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #fde68a;border-radius:12px;padding:12px 14px;margin:8px 0}
+.q .n{font-weight:bold;color:#b45309;min-width:30px}
+.q .t{flex:1;font-size:22px}
+.q input{width:110px;font-size:24px;text-align:center;padding:8px;border:2px solid #d97706;border-radius:10px}
+.q .mark{font-size:26px;min-width:34px;text-align:center}
+.q .why{font-size:16px;color:#92400e}
+.q.ok{border-color:#22c55e;background:#f0fdf4}
+.q.bad{border-color:#ef4444;background:#fef2f2}
+.big{display:block;width:100%;font-size:24px;padding:14px;border:0;border-radius:14px;background:#f59e0b;color:#fff;cursor:pointer;margin:14px 0 6px}
+.big.ghost{background:#fff;color:#92400e;border:2px solid #f59e0b}
+#score{text-align:center;font-size:24px;font-weight:bold;color:#b45309;margin:8px 0}
+#wrongList{font-size:18px}
+#wrongList li{margin:6px 0}
+.note{font-size:16px;color:#78716c;text-align:center}
+</style></head><body>
+<h1>📝 每日计算 · 二年级上册</h1>
+<div class="sub">每天 8 道计算 ＋ 4 道易错小关 · 写一写，记一记</div>
+<div class="days" id="days"></div>
+<h2 class="sec" id="dayTitle"></h2>
+<div id="calc"></div>
+<h2 class="sec">⚠️ 易错小关（最容易写错的，慢慢想）</h2>
+<div id="tricky"></div>
+<button class="big" id="checkBtn">✅ 检查今天的答案</button>
+<div id="score"></div>
+<ul id="wrongList"></ul>
+<button class="big ghost" id="clearBtn">↺ 重新做今天这套</button>
+<div class="note">答案会自动保存到这台设备上，关掉再打开还能接着做 · 每天更新一点点</div>
+<script>
+const DAYS=[{"date": "12月7日", "day": 1, "qs": [["6×7＝", 42, ""], ["8×5＝", 40, ""], ["9×6＝", 54, ""], ["42÷6＝", 7, ""], ["40÷8＝", 5, ""], ["54÷9＝", 6, ""], ["47＋53＝（竖式）", 100, "47加53，个位7+3=10满十进1，十位4+5+1=10，和是100。"], ["100－27＝（竖式）", 73, "100减27，个位0不够减，向十位借，十位是0再向百位借，十位变9，个位变10，10-7=3，9-2=7。"]]}, {"date": "12月8日", "day": 2, "qs": [["7×8＝", 56, ""], ["9×4＝", 36, ""], ["6×6＝", 36, ""], ["56÷7＝", 8, ""], ["36÷4＝", 9, ""], ["36÷6＝", 6, ""], ["68＋5＝（竖式）", 73, "8+5=13满十进1，6+1=7，别忘了进位。"], ["57－4＝（竖式）", 53, "减个位数，十位5不动，7-4=3。"]]}, {"date": "12月9日", "day": 3, "qs": [["8×7＝", 56, ""], ["5×9＝", 45, ""], ["4×8＝", 32, ""], ["56÷8＝", 7, ""], ["45÷5＝", 9, ""], ["32÷4＝", 8, ""], ["39＋61＝（竖式）", 100, "9+1=10满十进1，3+6+1=10，和是100。"], ["100－64＝（竖式）", 36, "个位0减4不够减，向十位借，十位变9，个位变10，10-4=6，9-6=3。"]]}, {"date": "12月10日", "day": 4, "qs": [["9×7＝", 63, ""], ["6×8＝", 48, ""], ["7×4＝", 28, ""], ["63÷9＝", 7, ""], ["48÷6＝", 8, ""], ["28÷7＝", 4, ""], ["59＋8＝（竖式）", 67, "9+8=17满十进1，5+1=6。"], ["82－5＝（竖式）", 77, "个位2减5不够减，向十位借1当10，12-5=7，十位7。"]]}, {"date": "12月11日", "day": 5, "qs": [["8×9＝", 72, ""], ["7×5＝", 35, ""], ["6×9＝", 54, ""], ["72÷8＝", 9, ""], ["35÷5＝", 7, ""], ["54÷6＝", 9, ""], ["28＋72＝（竖式）", 100, "8+2=10满十进1，2+7+1=10，和是100。"], ["100－49＝（竖式）", 51, "个位0减9不够减，向十位借，十位变9，个位变10，10-9=1，9-4=5。"]]}];
+const TRICKY=[{"q": "7×8＝56，那 8×7＝？", "a": "56", "why": "7×8和8×7用的都是同一句口诀“七八五十六”，结果一样，别写成64。"}, {"q": "6×9＝？（别写成56）", "a": "54", "why": "口诀是“六九五十四”，56是七八五十六，别串了。"}, {"q": "42÷6＝？（看清除数是6还是7）", "a": "7", "why": "42÷6=7，42÷7=6，除数不同结果不同，先看清除数。"}, {"q": "100－27＝？（十位是0怎么退？）", "a": "73", "why": "十位是0，先向百位借1，十位变10，再退1剩9，个位10-7=3。"}, {"q": "68＋5＝？（别忘了进位）", "a": "73", "why": "8+5=13满十进1，十位6+1=7。"}, {"q": "57－4＝？（十位变不变？）", "a": "53", "why": "只减个位数，十位5不动，7-4=3。"}, {"q": "“七八五十六”是哪道算式的口诀？写一道：___×___（填如 7×8）", "a": "7×8", "why": "7×8和8×7都可以用“七八五十六”这句口诀。", "text": true}, {"q": "3个4是多少？写算式：___×___＝12（填如 3×4）", "a": "3×4", "why": "3个4就是3×4=12，不是4+3=7。", "text": true}, {"q": "12÷3＝4，这道题的份数是几？", "a": "3", "why": "12平均分成3份，份数是3；每份数是4，别说反了。"}, {"q": "0×5＝？", "a": "0", "why": "0乘任何数都得0。"}, {"q": "9×6＝？还是 9×7＝？先看清：这道是 9×6＝？", "a": "54", "why": "9×6=54，9×7=63，看清乘数是6还是7。"}, {"q": "100－64＝？（个位0减4）", "a": "36", "why": "个位0减4不够减，向十位借，十位变9，个位10-4=6，9-6=3。"}, {"q": "5×9＝？（别写成54）", "a": "45", "why": "口诀“五九四十五”，54是六九五十四。"}, {"q": "36÷6＝？（别写成9）", "a": "6", "why": "36÷6=6；36÷4才是9，除数看清。"}, {"q": "4×8＝？（别写成36）", "a": "32", "why": "口诀“四八三十二”，36是四九三十六。"}, {"q": "82－5＝？（个位2减5不够减）", "a": "77", "why": "个位2减5不够，向十位借1当10，12-5=7，十位剩7。"}];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cur=0;
+function seed(n){let s=n*9301+49297;return ()=>{s=(s*233280+9301)%233280;return s/233280}}
+function genDay(num,dateStr){
+  const r=seed(num);
+  const pick=(arr)=>arr[Math.floor(r()*arr.length)];
+  const mult=[[6,7],[8,5],[9,6],[7,8],[9,4],[6,6],[8,7],[5,9],[4,8],[9,7],[6,8],[7,4],[8,9],[7,5],[6,9]];
+  const qs=[];
+  const used=new Set();
+  for(let i=0;i<3;i++){let m;do{m=pick(mult)}while(used.has(m.join()));used.add(m.join());qs.push([m[0]+"×"+m[1]+"＝",m[0]*m[1],""])}
+  const divs=[[42,6],[40,8],[54,9],[56,7],[36,4],[36,6],[56,8],[45,5],[32,4],[63,9],[48,6],[28,7],[72,8],[35,5],[54,6]];
+  const used2=new Set();
+  for(let i=0;i<3;i++){let d;do{d=pick(divs)}while(used2.has(d.join()));used2.add(d.join());qs.push([d[0]+"÷"+d[1]+"＝",d[0]/d[1],""])}
+  const verts=[["47＋53＝（竖式）",100,"47加53，个位7+3=10满十进1。"],["100－27＝（竖式）",73,"100减27，十位是0先向百位借。"],["68＋5＝（竖式）",73,"8+5=13满十进1，别忘了进位。"],["57－4＝（竖式）",53,"只减个位数，十位不动。"],["39＋61＝（竖式）",100,"9+1=10满十进1。"],["100－64＝（竖式）",36,"个位0减4不够减，向十位借。"],["59＋8＝（竖式）",67,"9+8=17满十进1。"],["82－5＝（竖式）",77,"个位2减5不够减，向十位借1当10。"],["28＋72＝（竖式）",100,"8+2=10满十进1。"],["100－49＝（竖式）",51,"个位0减9不够减，向十位借。"]];
+  const v=pick(verts);qs.push(v);
+  const v2=pick(verts.filter(x=>x[0]!==v[0]));qs.push(v2);
+  return {date:dateStr,day:num,qs:qs};
 }
-.container { max-width: 900px; margin: 0 auto; }
-/* 头部 */
-.header { text-align: center; margin-bottom: 36px; }
-.avatar {
-  width: 80px; height: 80px; border-radius: 50%;
-  background: linear-gradient(135deg, #43e97b, #38f9d7);
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 36px; margin-bottom: 16px;
-  box-shadow: 0 4px 30px rgba(67,233,123,0.3);
+function trickyFor(num){const out=[];for(let i=0;i<4;i++){out.push(TRICKY[(num*4+i)%TRICKY.length])}return out}
+function allDays(){
+  const list=DAYS.slice();
+  const base=new Date(2026,11,7);
+  const today=new Date();today.setHours(0,0,0,0);
+  let n=6;
+  for(let d=new Date(2026,11,12);d<=today;d.setDate(d.getDate()+1)){
+    list.push(genDay(n,(d.getMonth()+1)+"月"+d.getDate()+"日"));n++;
+  }
+  return list;
 }
-.header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 6px; }
-.header p { font-size: 0.95rem; color: #8888aa; }
-
-/* 卡片网格 */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+const ALL=allDays();
+function renderDays(){
+  const box=document.getElementById('days');box.innerHTML='';
+  ALL.forEach((d,i)=>{
+    const b=document.createElement('button');b.textContent=d.date+"（第"+d.day+"天）";
+    if(i===cur)b.className='on';
+    b.onclick=()=>{cur=i;render()};
+    box.appendChild(b);
+  });
 }
-.card {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 14px;
-  padding: 24px;
-  transition: all 0.3s;
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
+function render(){
+  renderDays();
+  const d=ALL[cur];
+  document.getElementById('dayTitle').textContent=d.date+" · 第"+d.day+"天 · 每日计算";
+  const saved=store.get('js-day-'+d.day,{});
+  const mk=(list,elId,prefix)=>{
+    const box=document.getElementById(elId);box.innerHTML='';
+    list.forEach((q,i)=>{
+      const row=document.createElement('div');row.className='q';row.id=prefix+i;
+      const key=prefix+i;
+      row.innerHTML='<span class="n">'+(i+1)+'.</span><span class="t">'+q[0]+'</span><input inputmode="text" value="'+(saved[key]||'')+'"><span class="mark"></span><span class="why"></span>';
+      const inp=row.querySelector('input');
+      inp.oninput=()=>{const s=store.get('js-day-'+d.day,{});s[key]=inp.value;store.set('js-day-'+d.day,s)};
+      box.appendChild(row);
+    });
+  };
+  mk(d.qs,'calc','c');
+  mk(trickyFor(d.day),'tricky','t');
+  document.getElementById('score').textContent='';
+  document.getElementById('wrongList').innerHTML='';
 }
-.card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(67,233,123,0.4);
-  background: rgba(255,255,255,0.07);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-}
-.card-icon { font-size: 2.5rem; margin-bottom: 12px; }
-.card h3 { font-size: 1.1rem; color: #fff; margin-bottom: 8px; }
-.card .desc { font-size: 0.85rem; color: #9090aa; line-height: 1.55; margin-bottom: 14px; flex-grow: 1; }
-.card .labels { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
-.card .label {
-  padding: 3px 10px; border-radius: 10px;
-  font-size: 0.72rem; font-weight: 600;
-}
-.label.l-green { background: rgba(67,233,123,0.15); color: #43e97b; }
-.label.l-blue { background: rgba(102,126,234,0.15); color: #8ea0f0; }
-.label.l-orange { background: rgba(255,167,38,0.15); color: #ffa726; }
-.label.l-red { background: rgba(248,113,113,0.15); color: #f87171; }
-.label.l-purple { background: rgba(167,139,250,0.15); color: #a78bfa; }
-.card .btn {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 9px 22px; border-radius: 10px;
-  font-weight: 600; font-size: 0.88rem;
-  background: linear-gradient(135deg, #43e97b, #38f9d7);
-  color: #1a1a2e; text-decoration: none;
-  transition: all 0.25s; align-self: flex-start;
-}
-.card .btn:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(67,233,123,0.35); }
-
-/* 分区标题 */
-.section-title {
-  font-size: 1rem; color: #fff;
-  margin: 28px 0 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  display: flex; align-items: center; gap: 8px;
-  grid-column: 1 / -1;
-}
-
-/* 页脚 */
-.footer {
-  text-align: center; margin-top: 50px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255,255,255,0.04);
-  color: #505060; font-size: 0.8rem;
-}
-
-@media (max-width: 600px) {
-  .card-grid { grid-template-columns: 1fr; }
-  .header h1 { font-size: 1.4rem; }
-}
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="header">
-    <div class="avatar">👨‍🏫</div>
-    <h1>教师导航</h1>
-    <p>洪老师的教学工具与资源入口</p>
-  </div>
-  <div class="card-grid">
-
-    <div class="section-title"><span>📚</span> 教学导航</div>
-
-    <a class="card" href="/teachsoft/" target="_blank" style="border-color:#f59e0b;background:linear-gradient(135deg,#fffbeb,#ecfdf5);">
-      <div class="card-icon">🧰</div>
-      <div class="labels"><span class="label l-orange">教室电脑</span><span class="label l-green">官方下载</span></div>
-      <h3>教室软件下载与对比 🧰 新！</h3>
-      <p class="desc">OurTeacher、批改邦、批改帮 11 款教学软件官方下载链接 + 功能对比表。先装班级优化大师、批改邦桌面端、希沃白板这 3 个就够；「批改邦 / 批改帮」名字很像别下错，页面里已标清。</p>
-      <span class="btn">去下载 →</span>
-    </a>
-
-    <a class="card" href="/bk/" target="_blank">
-      <div class="card-icon">📚</div>
-      <div class="labels"><span class="label l-green">备课</span><span class="label l-blue">导航</span></div>
-      <h3>二年级数学备课导航站</h3>
-      <p class="desc">北师大版二年级上册，8个单元37节课，每节课一键搜索小红书课堂笔记、板书设计、教学视频、教案，备课效率神器。</p>
-      <span class="btn">备课去 →</span>
-    </a>
-
-    <a class="card" href="/jiaoan/" target="_blank">
-      <div class="card-icon">📘</div>
-      <div class="labels"><span class="label l-green">教案</span><span class="label l-blue">导航</span></div>
-      <h3>二上数学教案导航</h3>
-      <p class="desc">北师大版2025新教材第三册，8单元49课时，21周完整进度，智能周次高亮，每节课一键搜索小红书/B站/百度等多平台教案资源。</p>
-      <span class="btn">教案导航 →</span>
-    </a>
-
-    <a class="card" href="/2s/" target="_blank">
-      <div class="card-icon">🎓</div>
-      <div class="labels"><span class="label l-green">资源</span><span class="label l-orange">学生</span></div>
-      <h3>二年级数学乐园</h3>
-      <p class="desc">北师大版二年级上册资源导航站，含B站同步课视频、数学游戏网站、动画演示、练习资源等，8个单元全覆盖，学生自学+家长辅导+教师备课都能用。</p>
-      <span class="btn">进入学习 →</span>
-    </a>
-
-    <a class="card" href="/zy/" target="_blank">
-      <div class="card-icon">🏆</div>
-      <div class="labels"><span class="label l-red">比赛</span><span class="label l-purple">协作</span></div>
-      <h3>卓越作业比赛 · 乘法口诀桌游</h3>
-      <p class="desc">顺德区2026年卓越作业征集活动协作页。主题：乘法口诀大冒险——口诀王国闯关记（实践游戏型作业），获奖概率预估75-80%。含方案对比、任务分工、进度追踪。</p>
-      <span class="btn">查看详情 →</span>
-    </a>
-
-    <a class="card" href="/cf/" target="_blank" style="border-color:#9c27b0;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);">
-      <div class="card-icon">🎮</div>
-      <div class="labels"><span class="label l-green">游戏</span><span class="label l-blue">网页版</span></div>
-      <h3>乘法口诀桌游 · 12个游戏 🎮 新！</h3>
-      <p class="desc">闪卡/填空/抽奖/赛跑/UNO/剧本杀/塔防等12个网页游戏。大字体·触屏友好·投影适用。含完整玩法说明，老师学生都能看懂。</p>
-      <span class="btn">玩游戏 →</span>
-    </a>
-
-    <div class="section-title"><span>🗓️</span> 工作安排</div>
-
-    <a class="card" href="/week/" target="_blank">
-      <div class="card-icon">🗓️</div>
-      <div class="labels"><span class="label l-orange">全学期</span><span class="label l-blue">时间段高亮</span></div>
-      <h3>每周工作安排 · 时间段高亮</h3>
-      <p class="desc">2026秋预备周～第11-12周共 11 周、294 条安排。打开自动定位今天；进行中 / 即将开始 / 已过去自动高亮；点「上午·中午·下午·晚上」只亮该时段；「只看我的」一键筛出洪林华的任务。秋假托管（代石老师 + 本人任务）已单列专项，全部标为「我的任务」。</p>
-      <span class="btn">查看安排 →</span>
-    </a>
-
-    <a class="card" href="/todo/" target="_blank">
-      <div class="card-icon">📋</div>
-      <div class="labels"><span class="label l-orange">手机可用</span><span class="label l-green">点一下就打勾</span></div>
-      <h3>待办清单</h3>
-      <p class="desc">A科创 / B教学 / C继教 / D培训 / E杂事 五大类待办。按「到校办 / 家里办 / 手机」筛选，15 分钟能清的单独统计；点卡片打勾，进度自动算。与桌面端「待办中心」同一份数据。</p>
-      <span class="btn">看待办 →</span>
-    </a>
-
-  </div>
-  <div class="footer">
-    <p>👨‍🏫 教师导航 · 洪老师 · 2026年制作</p>
-  </div>
-</div>
-</body>
-</html>
+function norm(v){return String(v).replace(/×/g,'x').replace(/X/g,'x').replace(/\s+/g,'').toLowerCase()}
+document.getElementById('checkBtn').onclick=()=>{
+  const d=ALL[cur];
+  const all=d.qs.concat(trickyFor(d.day));
+  let right=0;const wrong=[];
+  all.forEach((q,i)=>{
+    const pre=i<d.qs.length?'c':'t';
+    const idx=i<d.qs.length?i:i-d.qs.length;
+    const row=document.getElementById(pre+idx);
+    const inp=row.querySelector('input');
+    const ok=norm(inp.value)===norm(q[1]);
+    row.classList.toggle('ok',ok);row.classList.toggle('bad',!ok);
+    row.querySelector('.mark').textContent=ok?'✅':'❌';
+    row.querySelector('.why').textContent=ok?'':('正确答案：'+q[1]+(q[2]?'（'+q[2]+'）':''));
+    if(ok)right++;else wrong.push('第'+(i+1)+'题 '+q[0]+' 正确答案是 '+q[1]+(q[2]?'：'+q[2]:''));
+  });
+  document.getElementById('score').textContent='今天答对 '+right+' / '+all.length+' 道'+(right===all.length?' 🎉 全对，太棒了！':'');
+  const wl=document.getElementById('wrongList');wl.innerHTML='';
+  wrong.forEach(w=>{const li=document.createElement('li');li.textContent='❌ '+w;wl.appendChild(li)});
+  const eb=store.get('js-wrong',[]);
+  wrong.forEach(w=>{if(!eb.includes(w))eb.push(w)});
+  store.set('js-wrong',eb.slice(-30));
+};
+document.getElementById('clearBtn').onclick=()=>{
+  if(!confirm('确定把今天这套的答案清空，重新做吗？'))return;
+  const d=ALL[cur];store.set('js-day-'+d.day,{});render();
+};
+// 默认打开今天（在已有天数里），否则打开最新一天
+(function(){const today=new Date();const idx=ALL.findIndex(d=>{const m=d.date.match(/(\d+)月(\d+)日/);return m&&+m[1]===today.getMonth()+1&&+m[2]===today.getDate()});cur=idx>=0?idx:ALL.length-1;render();})();
+</script></body></html>
