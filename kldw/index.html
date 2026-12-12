@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快乐的动物 · 倍</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fff3e0;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:40px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:29px;line-height:1.5}.q{font-size:44px;font-weight:800;margin:16px 0;color:#e65100;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:32px;font-weight:700;padding:22px 4px;border:4px solid #e65100;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:25px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#e65100;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:34px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🦢🐿️🦚</div><h1>快乐的动物 · 倍</h1><div class="sub">北师大版二年级上册 · 第3单元 数一数与乘法 · 第5课时 快乐的动物</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">先圈一圈：里面有几个几？</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function make(){
+ qs=[];
+ // 课件情境：鹅6 松鼠2 孔雀1 猴子3 小鸟12 小鸡8
+ const pairs=[["鹅",6,"猴子",3],["小鸟",12,"鹅",6],["小鸡",8,"松鼠",2],["鹅",6,"松鼠",2],["猴子",3,"孔雀",1],["小鸡",8,"猴子",3],["小鸟",12,"猴子",3]];
+ for(let n=0;n<10;n++){
+  let story,q,ansText,steps,opts,t=n%5;
+  if(t===0){let p=pick(pairs.slice(0,5));let bei=p[1]/p[3];
+   q=`${p[0]}的只数是${p[2]}的几倍？`;story=`快乐的动物聚会：${p[0]}有 ${p[1]} 只，${p[2]}有 ${p[3]} 只。`;
+   steps=`${p[1]} 里面有 ${bei} 个 ${p[3]}，所以 ${p[1]} 是 ${p[3]} 的 ${bei} 倍，${p[0]}的只数是${p[2]}的 ${bei} 倍。`;
+   ansText=bei+"倍";let o=new Set([bei]);while(o.size<3){let v=bei+rnd(-2,3);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+"倍"));}
+  else if(t===1){let p=pick(pairs.slice(0,5));let bei=p[1]/p[3];
+   q=`${p[1]} 里面有几个 ${p[3]}？`;story="一个数里面有几个另一个数，这个数就是另一个数的几倍。";
+   steps=`把 ${p[3]} 看成 1 份，${p[1]} 里面有 ${bei} 个 ${p[3]}，所以 ${p[1]} 是 ${p[3]} 的 ${bei} 倍。`;
+   ansText=bei+"个";let o=new Set([bei]);while(o.size<3){let v=bei+rnd(-2,3);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+"个"));}
+  else if(t===2){let probs=[["小兔买了 2 支铅笔，小牛买的支数是小兔的 3 倍。小牛买了多少支铅笔？",2,3,"支"],["小兔买铅笔花了 4 元，小狐狸花的钱是小兔的 4 倍。小狐狸花了多少元？",4,4,"元"],["一排有 5 个苹果，有这样的 4 排。一共有多少个苹果？",5,4,"个"],["一盒有 3 个鸡蛋，有这样的 5 盒。一共有多少个鸡蛋？",3,5,"个"]];
+   let p=pick(probs);let ans=p[1]*p[2];
+   q=p[0];story="求一个数的几倍是多少，就是求几个几是多少，用乘法计算。";
+   steps=`${p[1]} 的 ${p[2]} 倍就是 ${p[2]} 个 ${p[1]} 相加：${p[1]}×${p[2]}=${ans}（${p[3]}）。`;
+   ansText=ans+p[3];let o=new Set([ans]);while(o.size<3){let v=ans+rnd(-6,6);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+p[3]));}
+  else if(t===3){let a=pick([[4,5],[5,3],[2,4],[3,2]]);
+   q=`有 ${a[0]} 个 ${a[1]}，是 ${a[1]} 的几倍？`;story="看一看，填一填。";
+   steps=`有 ${a[0]} 个 ${a[1]}，就是 ${a[1]} 的 ${a[0]} 倍，一共 ${a[0]}×${a[1]}=${a[0]*a[1]} 个。`;
+   ansText=a[0]+"倍";opts=shuffle([a[0]+"倍",a[1]+"倍",(a[0]+1)+"倍"]);}
+  else{let kind=rnd(0,1);
+   if(kind===0){let total=pick([12,9,15]),per=3;let parts=total/per;
+    q=`如果把 3 个小星星看成 1 份，${total} 个小星星能分成几份？`;story="圈一圈：每 3 个圈成一份。";
+    steps=`${total} 里面有 ${parts} 个 3，所以能分成 ${parts} 份，${total} 是 3 的 ${parts} 倍。`;
+    ansText=parts+"份";let o=new Set([parts]);while(o.size<3){let v=parts+rnd(-2,3);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+"份"));}
+   else{let p=pick([[6,4],[5,4],[3,7],[5,3]]);
+    q=`${Array(p[1]).fill(p[0]).join("+")} 是几个 ${p[0]}？`;story="想一想，连一连。";
+    steps=`${Array(p[1]).fill(p[0]).join("+")} 是 ${p[1]} 个 ${p[0]} 相加，乘法算式是 ${p[0]}×${p[1]}=${p[0]*p[1]}。`;
+    ansText=p[1]+"个";opts=shuffle([p[1]+"个",p[0]+"个",(p[1]+1)+"个"]);}}
+  qs.push({story,q,ansText,steps,opts});
+ }
+ window.__qs=qs;
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;document.getElementById("q").textContent=q.q;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="先圈一圈：里面有几个几？";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ansText){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，你真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，再想一想。<br>${q.steps}<br>正确答案是 ${q.ansText}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，“倍”你已经懂啦！":"多练几遍：先圈一圈，看里面有几个几！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div></body></html>
