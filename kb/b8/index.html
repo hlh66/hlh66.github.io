@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-12 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"十五、教育学 · 第八批必背", items:[
+  ["学校教育的产生","学校教育产生于奴隶社会，产生的条件主要有：社会生产力水平的提高，为学校教育提供了物质基础；脑力劳动和体力劳动的分离，出现了专门从事教育工作的教师；文字的产生，为系统传授知识提供了条件。我国夏朝出现了最早的学校，称为庠、序、校。"],
+  ["学科中心与活动中心课程论","学科中心课程论以赫尔巴特、斯宾塞为代表，主张课程以学科知识为中心，按学科的逻辑系统组织教学内容，强调知识的系统性和完整性。活动中心课程论以杜威为代表，主张课程以儿童的活动为中心，从儿童的兴趣和需要出发组织课程，强调做中学。"],
+  ["教学的本质","教学的本质是一种特殊的认识活动。特殊性表现在：教学认识是间接性的，学生主要学习间接经验；教学认识具有交往性，是师生共同参与的活动；教学认识具有教育性，既要传授知识，又要培养品德；教学认识具有领导性，学生在教师指导下进行认识。"],
+  ["思想性与科学性相统一原则","思想性与科学性相统一原则要求教学既要传授科学知识，又要对学生进行思想品德教育。贯彻这一原则要做到：保证教学内容的科学性，传授的知识要准确无误；结合教学内容进行思想教育，把思想教育渗透到教学过程之中；教师要以身作则，为人师表。"],
+  ["教学模式","常见的教学模式有：传递接受模式，以教师讲授为主，学生接受知识，源于赫尔巴特的四段教学法。自学辅导模式，学生在教师指导下自学。探究模式，学生通过探究活动获取知识。合作学习模式，学生以小组为单位合作学习。教师要根据教学目标灵活选择教学模式。"],
+  ["德育原则：长善救失与因材施教","长善救失原则要求教师发扬学生的优点、克服学生的缺点，做到一分为二地看待学生，引导学生自觉克服缺点。因材施教原则要求教师根据学生的年龄特点、个性差异进行教育，做到有的放矢。这两条原则都强调从学生的实际出发，发挥学生的积极因素。"],
+  ["教师的职业角色","教师的职业角色主要有：传道者，向学生传授社会道德规范；授业解惑者，向学生传授知识、解答疑难；示范者，教师的言行是学生学习的榜样；管理者，组织和管理班级活动；朋友，教师要做学生的知心朋友。教师要扮演好多种角色，促进学生全面发展。"],
+  ["新课改的课程结构","新课程改革的课程结构特点有：整体设置九年一贯的义务教育课程；小学阶段以综合课程为主，初中阶段设置分科与综合相结合的课程；从小学至高中设置综合实践活动并作为必修课程；农村中学课程要为当地社会经济发展服务。课程结构要体现均衡性、综合性和选择性。"],
+  ["学校文化","学校文化包括：物质文化，如校舍建筑、教学设施、校园环境等；制度文化，如学校的规章制度、组织机构等；精神文化，如校风、教风、学风、学校的价值观等，其中精神文化是学校文化的核心。良好的学校文化能潜移默化地影响学生的成长，起到育人作用。"],
+  ["特朗普制与小队教学","特朗普制由美国教育家特朗普提出，把大班上课、小班讨论和个别作业结合起来，合理分配教学时间。小队教学由两名或两名以上的教师组成教学小队，共同负责一个班级的教学，发挥各自的专长。这两种教学组织形式都是为了克服班级授课制的缺点。"],
+  ["教师资格与聘任","我国实行教师资格制度：取得教师资格应当具备相应的学历，并通过国家教师资格考试。教师的聘任实行聘任制，学校与教师签订聘任合同，明确双方的权利和义务。教师的考核内容包括政治思想、业务水平、工作态度和工作成绩，考核结果是聘任和奖惩的依据。"],
+  ["现代教育的特点","现代教育的特点有：生产性，教育与生产劳动相结合，为社会培养劳动力；科学性，教育内容和教育方法日益科学化；民主性，教育机会均等，人人享有受教育的权利；国际性，教育交流与合作日益频繁；终身性，教育贯穿人的一生。教师要适应现代教育的特点。"]
+ ]},
+ {sec:"十六、教育心理学 · 第八批必背", items:[
+  ["注意规律的教学应用","运用注意规律组织教学要做到：利用无意注意的规律，教学内容要生动有趣、形式多样；培养学生的有意注意，明确学习目的、加强意志锻炼；运用有意后注意，培养学生对学习的兴趣；注意两种注意的交替使用，防止学生疲劳。教师还要防止学生分心。"],
+  ["记忆品质的培养","记忆的品质包括：敏捷性，记忆的速度快；持久性，记忆保持的时间长；准确性，记忆的内容准确无误；准备性，需要时能迅速提取。培养记忆品质要做到：明确记忆目的，加强理解记忆；及时复习，防止遗忘；运用多种感官参与记忆；教授记忆的方法和策略。"],
+  ["情绪情感的功能","情绪情感的功能有：信号功能，通过表情传递信息；调节功能，影响人的行为和活动效率；感染功能，情绪可以相互感染；健康功能，良好的情绪有利于身心健康。教师要培养学生的积极情绪，营造良好的课堂气氛，发挥情绪情感在教学中的积极作用。"],
+  ["意志的动机冲突","意志行动中的动机冲突主要有：双趋冲突，两个目标都想达到但不能兼得；双避冲突，两个目标都不想接受但必须选择一个；趋避冲突，同一目标既有吸引力又有排斥力；多重趋避冲突，多个目标各有优缺点。教师要帮助学生分析冲突，作出正确选择。"],
+  ["能力的个体差异","能力的个体差异表现在：发展水平的差异，如智力超常和智力落后；表现早晚的差异，有人早慧、有人大器晚成；结构类型的差异，如有人长于形象思维、有人长于抽象思维。教师要根据学生的能力差异因材施教，发挥每个学生的长处。"],
+  ["工作记忆","工作记忆由英国心理学家巴德利提出，是指在信息加工过程中对信息进行暂时存储和加工的系统。它包括语音回路、视觉空间模板、情景缓冲器和中央执行系统四个部分。工作记忆的容量有限，教学中要控制信息量，避免学生认知负荷过重。"],
+  ["冯忠良的学习分类","我国心理学家冯忠良把学习分为三类：知识的学习，是获得知识经验的过程；技能的学习，是获得动作经验的过程，包括操作技能和心智技能；社会规范的学习，是获得行为规范经验的过程，包括态度和品德的学习。这一分类符合我国教育实际，强调学习的全面性。"],
+  ["品德的心理结构","品德的心理结构包括四个部分：道德认识，是对道德规范的理解和判断；道德情感，是对道德行为的情感体验；道德意志，是克服困难实现道德行为的意志品质；道德行为，是品德的外在表现。其中道德认识是基础，道德行为是关键，知行统一是品德形成的重要标志。"],
+  ["挫折与心理防御机制","挫折是个体在实现目标过程中遇到障碍而产生的情绪反应。心理防御机制是个体应付挫折的心理策略，常见的有：合理化，为自己的行为寻找理由；投射，把自己的缺点归于他人；升华，把不良情绪转化为积极行动；幽默，用幽默化解困境。教师要引导学生正确对待挫折。"],
+  ["教师的心理健康","教师的心理健康包括：热爱教育事业，乐于从教；具有良好的自我意识，能正确认识自己；具有良好的情绪调控能力；具有和谐的人际关系；具有健全的人格。教师的心理健康直接影响学生的心理健康，学校要重视教师的心理健康教育。"],
+  ["小学生心理发展的特点","小学生心理发展的特点有：感知觉发展迅速，观察力逐渐提高；注意以无意注意为主，有意注意逐渐发展；记忆以机械记忆为主，意义记忆逐渐增强；思维以具体形象思维为主，抽象逻辑思维开始发展；情感内容日益丰富，意志的自觉性和坚持性较差。"],
+  ["元认知","元认知由美国心理学家弗拉维尔提出，是指对认知的认知。它包括三个部分：元认知知识，是关于认知活动的知识；元认知体验，是伴随认知活动产生的情感体验；元认知监控，是对认知活动的计划、监控和调节。培养学生的元认知能力，能提高其学习效率。"]
+ ]}
+];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
