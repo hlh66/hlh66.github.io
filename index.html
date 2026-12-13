@@ -490,6 +490,14 @@ body.resizing{cursor:col-resize;user-select:none}
         </a>
   </div>
 </div>
+<div class="daily-q aux-block">
+  <div class="dq-label">数学练习 · 第 <span id="dqNum">1</span> 题</div>
+  <div class="dq-title" id="dqTitle">加载中...</div>
+  <div class="dq-btns">
+    <div class="dq-answer" id="dqAnswer" onclick="revealAnswer()">点击查看答案</div>
+    <div class="dq-next" onclick="nextQuestion()">换一题</div>
+  </div>
+</div>
 <div class="section">
   <div class="section-title">🕐 时间与安排</div>
   <div class="res-grid">
@@ -515,7 +523,9 @@ body.resizing{cursor:col-resize;user-select:none}
         </a>
   </div>
 </div>
-<div class="section">
+<div class="two-col aux-block">
+  <!-- 原课程表 → 学生版学校作息表（无班级/教师信息、无左右导航） -->
+  <div class="section">
     <div class="section-title">📅 今日学校作息</div>
     <div class="sched-now">
       <div><div class="label">当前时段</div><div class="cur" id="schedCur">--</div></div>
@@ -555,7 +565,6 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
   </div>
 </div>
-
 <div class="section">
   <div class="section-title">🧰 教学工具</div>
   <div class="res-grid">
@@ -725,6 +734,18 @@ body.resizing{cursor:col-resize;user-select:none}
           <div class="r-desc">WorkBuddy 使用教程</div>
         </a>
   </div>
+</div>
+<div class="tip-card aux-block">
+  <div class="tip-icon">💡</div>
+  <div class="tip-text"><strong>乘法口诀小窍门：</strong>2的口诀就是"成对"数数，5的口诀末尾总是0或5，9的口诀可以用"手指法"——把双手摊开，弯下第几个手指，左边就是十位、右边就是个位！</div>
+</div>
+<div class="tip-card aux-block">
+  <div class="tip-icon">📏</div>
+  <div class="tip-text"><strong>1米到底有多长？</strong>张开手臂，从左手尖到右手尖大约就是1米！1厘米呢？指甲盖的宽度差不多就是1厘米。记住：1米=100厘米，大变小加两个0。</div>
+</div>
+<div class="tip-card aux-block">
+  <div class="tip-icon">💰</div>
+  <div class="tip-text"><strong>人民币换算口诀：</strong>大变小加个0（1元=10角），小变大去个0（10角=1元）。最大变最小加两个0（1元=100分），最小变最大去两个0（100分=1元）。</div>
 </div>
 <div class="footer">
   <p>洪老师数学乐园 · 2026年 · 北师大版二年级上册</p>
