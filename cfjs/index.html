@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🏁 乘除法竞速赛 · 四人同屏</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:linear-gradient(180deg,#12345f 0%,#2357a0 40%,#63a9e8 100%);
+  color:#17324d;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.app{height:100vh;max-width:1920px;margin:0 auto;padding:8px 14px 12px;display:flex;flex-direction:column}
+
+/* ── 顶栏 ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;min-height:52px;gap:12px}
+.title{font-size:clamp(24px,2.6vw,38px);font-weight:900;color:#fff;text-shadow:0 3px 0 #0b2447,0 0 20px rgba(255,255,255,.25);white-space:nowrap}
+.title small{font-size:clamp(13px,1.2vw,18px);font-weight:600;opacity:.85;margin-left:8px}
+.champ-tag{font-size:clamp(16px,1.7vw,24px);font-weight:900;color:#5d3a00;background:linear-gradient(180deg,#ffe082,#ffb300);padding:5px 18px;border-radius:999px;box-shadow:0 3px 0 #c99400;display:none;animation:pop .5s}
+.clock{font-size:clamp(18px,2vw,26px);font-weight:900;color:#fff;background:rgba(0,0,0,.28);padding:7px 20px;border-radius:999px;font-variant-numeric:tabular-nums}
+.btn-reset{font-size:clamp(16px,1.6vw,21px);font-weight:900;padding:9px 22px;border:0;border-radius:999px;background:#ffd54f;color:#5d3a00;cursor:pointer;box-shadow:0 4px 0 #c99400;white-space:nowrap}
+.btn-reset:active{transform:translateY(3px);box-shadow:0 1px 0 #c99400}
+
+/* ── 赛道 ── */
+.tracks{
+  flex:0 0 clamp(168px,24vh,252px);display:grid;gap:5px;
+  background:linear-gradient(180deg,#93ccf7 0%,#c6e7ff 58%,#79bd4a 100%);
+  border-radius:16px;padding:8px 12px;margin:7px 0;
+  border:3px solid rgba(255,255,255,.75);box-shadow:inset 0 2px 14px rgba(0,0,0,.12);
+}
+.track{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.5);border-radius:12px;padding:2px 8px;overflow:hidden}
+.tname{width:clamp(90px,9vw,140px);flex:0 0 auto;font-size:clamp(15px,1.5vw,21px);font-weight:900;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.road{
+  position:relative;flex:1;height:clamp(26px,4.2vh,42px);border-radius:20px;
+  background:repeating-linear-gradient(90deg,#5a6f7c 0 42px,#6b8290 42px 84px);
+  border:2px solid #37474f;
+}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 32px);opacity:.85}
+.car{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  font-size:clamp(22px,3.4vh,34px);transition:left .55s cubic-bezier(.25,1.3,.5,1);z-index:2;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));left:6%;
+}
+.car.win{filter:drop-shadow(0 0 10px #ffd54f)}
+.finish{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:clamp(20px,3vh,30px);z-index:1}
+.prog{width:clamp(48px,5vw,70px);flex:0 0 auto;text-align:center;font-size:clamp(14px,1.5vw,19px);font-weight:900;color:#0d47a1;white-space:nowrap}
+
+/* ── 答题面板 ── */
+.boards{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:0}
+.board{border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(0,0,0,.22);border:4px solid;min-height:0;overflow:hidden;position:relative}
+.b-head{display:flex;justify-content:space-between;align-items:center;font-size:clamp(15px,1.5vw,20px);font-weight:900;margin-bottom:5px;flex:0 0 auto}
+.dots{display:flex;gap:4px}
+.dot{width:clamp(11px,1.1vw,15px);height:clamp(11px,1.1vw,15px);border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(0,0,0,.15)}
+.dot.on{background:#fff176;box-shadow:0 0 8px #ffb300}
+.dot.done{background:#43a047;border-color:#1b5e20}
+.qbox{
+  flex:0 0 auto;background:rgba(255,255,255,.95);border-radius:12px;padding:6px 4px;text-align:center;
+  font-size:clamp(30px,4.2vw,58px);font-weight:900;color:#0d47a1;letter-spacing:2px;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.09);min-height:clamp(62px,9vh,92px);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.qbox.flash{animation:flash .5s}
+@keyframes flash{0%{background:#c8e6c9}100%{background:rgba(255,255,255,.95)}}
+.hint{position:absolute;top:2px;right:8px;font-size:clamp(12px,1.2vw,17px);font-weight:800;color:#d84315;opacity:0;transition:opacity .2s}
+.hint.show{opacity:1}
+.ansbox{
+  flex:0 0 auto;height:clamp(38px,6vh,58px);margin:6px 0;background:#fff;border:3px dashed #90a4ae;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:clamp(26px,3.4vw,42px);font-weight:900;color:#d84315;
+  font-variant-numeric:tabular-nums;
+}
+.keys{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:5px;min-height:0}
+.key{
+  border:0;border-radius:10px;background:#fff;font-size:clamp(20px,2.7vw,32px);font-weight:900;color:#263238;
+  cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation;display:flex;align-items:center;justify-content:center;
+}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.18)}
+.key.fn{background:#eceff1;font-size:clamp(15px,1.9vw,23px)}
+.key.ok{background:#43a047;color:#fff;font-size:clamp(17px,2.2vw,27px)}
+.key.ok:active{background:#2e7d32}
+.board.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.done-cover{position:absolute;inset:0;background:rgba(255,255,255,.9);border-radius:12px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:5}
+.done-cover.show{display:flex;animation:pop .5s}
+.done-cover .big{font-size:clamp(34px,5vw,62px)}
+.done-cover .txt{font-size:clamp(20px,2.4vw,32px);font-weight:900;color:#c62828}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+
+/* ── 排名弹窗 ── */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;z-index:99}
+.modal.show{display:flex}
+.rcard{background:#fff;border-radius:26px;padding:26px 46px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.45);max-width:92vw;animation:pop .5s}
+.rcard h2{font-size:clamp(32px,4vw,54px);margin:0 0 6px;color:#c62828}
+.rank{font-size:clamp(22px,2.6vw,34px);line-height:1.95;font-weight:800;color:#263238}
+.rank .me{background:#fff8e1;border-radius:12px}
+.btn-again{font-size:clamp(20px,2.2vw,28px);font-weight:900;padding:12px 44px;border:0;border-radius:999px;background:#ffd54f;color:#5d3a00;cursor:pointer;box-shadow:0 5px 0 #c99400;margin-top:16px}
+.btn-again:active{transform:translateY(4px);box-shadow:0 1px 0 #c99400}
+@media(max-width:760px){.boards{grid-template-columns:repeat(2,1fr)}.app{overflow:auto;height:auto;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title">🏁 乘除法竞速赛<small>4人同屏 · 谁先冲线谁赢</small></div>
+    <div class="champ-tag" id="champTag">🏆 冠军诞生！</div>
+    <div class="clock" id="clock">00:00</div>
+    <button class="btn-reset" id="btnReset">🔄 重新开始</button>
+  </div>
+
+  <div class="tracks" id="tracks"></div>
+  <div class="boards" id="boards"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="rcard">
+    <h2 id="rTitle">🏆 比赛结束</h2>
+    <div class="rank" id="rankList"></div>
+    <button class="btn-again" id="btnAgain">再比一次 🔁</button>
+  </div>
+</div>
+
+<script>
+/* ===== 配置 ===== */
+const TOTAL = 6;            // 每人题数（对应视频里的 1/6）
+const CAR = ['🚗','🏍️','🚙','🏎️'];
+const PLAYERS = [
+  {name:'小兔', face:'🐰', c1:'#ffebee', c2:'#e53935'},
+  {name:'公鸡', face:'🐔', c1:'#e3f2fd', c2:'#1e88e5'},
+  {name:'熊猫', face:'🐼', c1:'#e8f5e9', c2:'#43a047'},
+  {name:'小虎', face:'🐯', c1:'#fff3e0', c2:'#fb8c00'},
+];
+
+/* ===== 题目生成：乘法口诀 + 表内除法 ===== */
+function makeQ(){
+  if(Math.random() < 0.55){
+    const a = 2 + Math.floor(Math.random()*8);   // 2~9
+    const b = 2 + Math.floor(Math.random()*8);   // 2~9
+    return {text:`${a} × ${b} = ?`, ans:a*b};
+  }else{
+    const b = 2 + Math.floor(Math.random()*8);   // 除数 2~9
+    const q = 2 + Math.floor(Math.random()*8);   // 商 2~9
+    return {text:`${b*q} ÷ ${b} = ?`, ans:q};
+  }
+}
+
+/* ===== 状态 ===== */
+let P=[], t0=0, timer=null, finished=0, champion=-1, actx=null;
+
+function init(){
+  clearInterval(timer);
+  P = PLAYERS.map((p,i)=>({
+    ...p, i,
+    qs:Array.from({length:TOTAL},makeQ),
+    idx:0, input:'', done:false, ms:null
+  }));
+  finished=0; champion=-1; t0=Date.now();
+  document.getElementById('champTag').style.display='none';
+  document.getElementById('modal').classList.remove('show');
+  buildDOM(); renderAll();
+  timer=setInterval(tick,200); tick();
+}
+
+/* ===== 构建界面 ===== */
+function buildDOM(){
+  const tr=document.getElementById('tracks'), bd=document.getElementById('boards');
+  tr.innerHTML=''; bd.innerHTML='';
+  P.forEach(p=>{
+    // 赛道
+    const t=document.createElement('div'); t.className='track'; t.id='trk'+p.i;
+    t.innerHTML=`<div class="tname">${p.face} ${p.name}</div>
+      <div class="road"><div class="car" id="car${p.i}">${CAR[p.i]}</div><div class="finish">🏁</div></div>
+      <div class="prog" id="prog${p.i}">0/${TOTAL}</div>`;
+    tr.appendChild(t);
+
+    // 答题板
+    const b=document.createElement('div'); b.className='board'; b.id='bd'+p.i;
+    b.style.background=p.c1; b.style.borderColor=p.c2;
+    let dots=''; for(let k=0;k<TOTAL;k++) dots+=`<div class="dot" id="dot${p.i}_${k}"></div>`;
+    let keys='';
+    ['1','2','3','4','5','6','7','8','9'].forEach(v=>keys+=keyHTML(p.i,v,''));
+    keys+=keyHTML(p.i,'clr','fn')+keyHTML(p.i,'0','')+keyHTML(p.i,'ok','ok');
+    b.innerHTML=`<div class="b-head"><span>${p.face} ${p.name}</span><div class="dots">${dots}</div></div>
+      <div class="qbox" id="q${p.i}"><span class="hint" id="hint${p.i}">再想想哦～</span><span id="qt${p.i}"></span></div>
+      <div class="ansbox" id="an${p.i}"></div>
+      <div class="keys">${keys}</div>
+      <div class="done-cover" id="cov${p.i}"><div class="big">🎉</div><div class="txt" id="covt${p.i}">完成！</div></div>`;
+    bd.appendChild(b);
+  });
+}
+function keyHTML(i,v,cls){
+  const label = v==='clr'?'清除' : v==='ok'?'确定' : v;
+  return `<button class="key ${cls}" data-p="${i}" data-v="${v}">${label}</button>`;
+}
+
+/* ===== 事件委托（多点触控安全） ===== */
+document.getElementById('boards').addEventListener('pointerdown',e=>{
+  const btn=e.target.closest('.key'); if(!btn) return;
+  e.preventDefault();
+  press(+btn.dataset.p, btn.dataset.v);
+});
+
+/* ===== 答题逻辑 ===== */
+function press(i,v){
+  const p=P[i]; if(p.done) return;
+  ensureAudio();
+  if(v==='clr'){ p.input=''; }
+  else if(v==='ok'){
+    if(p.input==='') return;
+    if(Number(p.input)===p.qs[p.idx].ans){
+      p.idx++; p.input=''; beep('right');
+      const qb=document.getElementById('q'+i); qb.classList.remove('flash'); void qb.offsetWidth; qb.classList.add('flash');
+      if(p.idx>=TOTAL){
+        p.done=true; p.ms=Date.now()-t0; finished++;
+        if(champion<0){ champion=i; const tag=document.getElementById('champTag');
+          tag.textContent=`🏆 ${p.face} ${p.name} 冠军！`; tag.style.display='block'; beep('win'); }
+        document.getElementById('covt'+i).textContent = champion===i ? '🏆 我是冠军！' : '🎉 到达终点！';
+        document.getElementById('cov'+i).classList.add('show');
+        if(finished===P.length) setTimeout(showRank,1400);
+      }
+    }else{
+      p.input=''; beep('wrong');
+      const bd=document.getElementById('bd'+i); bd.classList.remove('shake'); void bd.offsetWidth; bd.classList.add('shake');
+      const h=document.getElementById('hint'+i); h.classList.add('show'); setTimeout(()=>h.classList.remove('show'),1400);
+    }
+    renderOne(i);
+    return;
+  }
+  else if(v>='0'&&v<='9'){ if(p.input.length<2) p.input+=v; }
+  renderOne(i);
+}
+
+/* ===== 渲染 ===== */
+function renderAll(){ P.forEach(p=>renderOne(p.i)); }
+function renderOne(i){
+  const p=P[i];
+  document.getElementById('qt'+i).textContent = p.done ? p.qs[TOTAL-1].text : p.qs[p.idx].text;
+  document.getElementById('an'+i).textContent = p.input;
+  document.getElementById('prog'+i).textContent = `${p.idx}/${TOTAL}`;
+  document.getElementById('car'+i).style.left = (6 + p.idx/TOTAL*88) + '%';
+  document.getElementById('car'+i).classList.toggle('win', champion===i);
+  for(let k=0;k<TOTAL;k++){
+    const d=document.getElementById(`dot${i}_${k}`);
+    d.className='dot'+(k<p.idx?(k<TOTAL-1||p.done?' done':' on'):'');
+  }
+}
+function tick(){
+  const s=Math.floor((Date.now()-t0)/1000);
+  document.getElementById('clock').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+
+/* ===== 排名 ===== */
+function showRank(){
+  clearInterval(timer);
+  const order=[...P].sort((a,b)=>a.ms-b.ms);
+  const medal=['🥇','🥈','🥉','4️⃣'];
+  document.getElementById('rTitle').textContent = `🏆 ${P[champion].face} ${P[champion].name} 夺冠！`;
+  document.getElementById('rankList').innerHTML = order.map((p,k)=>
+    `<div class="${k===0?'me':''}">${medal[k]} ${p.face} ${p.name}　<span style="color:#546e7a;font-size:.8em">${(p.ms/1000).toFixed(1)}秒</span></div>`).join('');
+  document.getElementById('modal').classList.add('show');
+}
+
+/* ===== 音效 ===== */
+function ensureAudio(){
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(actx&&actx.state==='suspended') actx.resume();
+}
+function beep(type){
+  if(!actx) return;
+  try{
+    const now=actx.currentTime;
+    const notes = type==='right' ? [523,659] : type==='wrong' ? [311] : [523,659,784,1047];
+    notes.forEach((f,k)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,now+k*.11);
+      g.gain.exponentialRampToValueAtTime(.2,now+k*.11+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,now+k*.11+.19);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now+k*.11); o.stop(now+k*.11+.21);
+    });
+  }catch(e){}
+}
+
+/* ===== 按钮 ===== */
+document.getElementById('btnReset').onclick=init;
+document.getElementById('btnAgain').onclick=init;
+
+init();
+</script>
+</body>
+</html>
