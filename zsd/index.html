@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>二年级数学知识点朗读 · 词组高亮</title>
+<title>二年级数学知识点朗读 · 词组高亮带图</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#fffdf5;color:#1f2430;padding-bottom:110px}
@@ -20,15 +20,40 @@
   .line{background:#fff;border:2.5px solid #fde68a;border-radius:16px;padding:16px 14px;margin:12px 0;cursor:pointer;text-align:center;transition:background .2s}
   .line.active{background:#fffbeb;border-color:#f59e0b;box-shadow:0 4px 18px rgba(245,158,11,.3)}
   .line.done{opacity:.55}
-  .ph{display:inline-block;font-size:clamp(30px,6.8vw,50px);font-weight:800;line-height:1.55;padding:0 3px;margin:1px;border-radius:12px;transition:all .15s}
+  .ph{display:inline-block;font-size:clamp(28px,6.4vw,46px);font-weight:800;line-height:1.55;padding:0 3px;margin:1px;border-radius:12px;transition:all .15s}
   .ph.hl{background:#ffe600;color:#111;transform:scale(1.16);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .fig{margin:10px auto 2px;max-width:640px;padding:12px 10px;background:#fffdf5;border:2px dashed #fcd34d;border-radius:14px;transition:all .2s}
+  .line.active .fig{border-color:#f59e0b;background:#fff7e0;transform:scale(1.03);box-shadow:0 4px 16px rgba(245,158,11,.35)}
+  .dots{line-height:1.25;font-size:26px;letter-spacing:6px;color:#d97706}
+  .grp{display:inline-block;border:3px dashed #f59e0b;border-radius:50%;padding:10px 12px;margin:4px;font-size:20px;letter-spacing:3px;color:#d97706;line-height:1.3;vertical-align:middle}
+  .bar-row{display:flex;align-items:center;gap:8px;margin:6px 4px;font-size:17px;font-weight:700}
+  .bar{height:26px;border-radius:8px;background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .bar.b2{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+  .chip{display:inline-block;margin:4px;padding:10px 16px;border-radius:10px;font-size:24px;font-weight:800;background:#fef3c7;border:2.5px solid #f59e0b;color:#92400e}
+  .chip.coin{border-radius:50%;background:#fde68a}
+  .card{display:inline-block;margin:4px;padding:12px 22px;border-radius:14px;font-size:clamp(26px,6vw,40px);font-weight:800}
+  .card.kou{background:#fef3c7;border:3px solid #f59e0b;color:#92400e}
+  .card.shi{background:#dbeafe;border:3px solid #2563eb;color:#1e3a8a}
+  .card.du{background:#dcfce7;border:3px solid #16a34a;color:#14532d}
+  .card .tag{display:block;font-size:15px;font-weight:700;opacity:.75}
+  .vert{display:inline-block;text-align:right;font-size:34px;font-weight:800;line-height:1.35;font-family:"Courier New",monospace}
+  .vert .ln{border-top:4px solid #1f2430;padding-top:2px}
+  .ruler{position:relative;height:44px;background:#fef3c7;border:2px solid #f59e0b;border-radius:6px;margin:8px 4px}
+  .tick{position:absolute;top:0;width:2px;height:16px;background:#92400e}
+  .tick span{position:absolute;top:18px;left:-8px;font-size:14px;font-weight:700;color:#92400e}
+  .mark{position:absolute;top:-6px;width:4px;height:52px;background:#dc2626;border-radius:2px}
+  .nline{font-size:20px;font-weight:800;letter-spacing:2px;color:#374151}
+  .nline .jump{color:#d97706}
+  .shape{font-size:52px;line-height:1.2}
+  .arrow{font-size:40px;color:#d97706;font-weight:800}
+  .figcap{font-size:16px;color:#92400e;font-weight:700;margin-top:6px}
   .tip{font-size:13px;color:#78716c;max-width:900px;margin:12px auto;padding:0 14px;line-height:1.7}
 </style>
 </head>
 <body>
 <header>
   <h1>📖 二年级数学知识点朗读</h1>
-  <p>北师大版二年级上册 · 读到哪个词组，哪个词组就变黄放大，跟着一起念</p>
+  <p>北师大版二年级上册 · 看着图，跟着词组一起念，读到哪个词组哪个词组变黄放大</p>
 </header>
 <div class="controls">
   <button id="btnPlay">▶ 自动播放</button>
@@ -56,102 +81,166 @@
   <span id="daily" style="font-size:13.5px;color:#92400e"></span>
 </div>
 <main id="main"></main>
-<p class="tip">用法：投到教室大屏上，点“自动播放”，一句接一句自动读，读到哪个词组哪个词组变黄放大，学生跟着念。循环可选：全部循环（读完从头再来）、本组循环（只重复这一组）、单句循环（这一句一直读）。点哪一句就读哪一句，也能上一句、下一句。内容：加与减、购物、数一数与乘法、乘法口诀、除法小知识、倍，还有容易混淆的口诀、读作、算式、份数、每份数、几个几。</p>
+<p class="tip">用法：投到教室大屏上，点“自动播放”，一句接一句自动读，图和词组一起突出，学生看着图跟着念。循环可选全部循环、本组循环、单句循环。内容按北师大二上单元走：加与减、测量、购物、数一数与乘法、乘法口诀、倍、除法、平移和旋转、容易混淆的要分清、解决问题的方法。</p>
 
 <script>
-// 每句用 / 切成词组：读到哪个词组，整组变黄放大
+// 每句：[词组/词组/…, 图形规格]  图形规格可省略
 const DATA=[
- {sec:"一、加与减", items:[
-  "连加/要从左往右/一步一步算。",
-  "连减/要从左往右/一步一步算。",
-  "加减混合/也要从左往右算。",
-  "列竖式/相同数位/要对齐。",
-  "列竖式/从个位/算起。",
-  "个位满十/向十位/进一。",
-  "个位不够减/从十位/退一当十。",
-  "求一共有多少/用加法算。",
-  "求还剩多少/用减法算。",
-  "求比多比少/用减法算。",
+ {sec:"一、加与减（第1单元）", items:[
+  ["连加/要从左往右/一步一步算。","vert:28+34+22"],
+  ["连减/要从左往右/一步一步算。","vert:90-25-30"],
+  ["加减混合/也要从左往右算。","card:shi:45+28-16"],
+  ["列竖式/相同数位/要对齐。","vert:47+53"],
+  ["列竖式/从个位/算起。","vert:68+5"],
+  ["个位满十/向十位/进一。","vert:68+5"],
+  ["个位不够减/从十位/退一当十。","vert:52-7"],
+  ["退位减法/十位退了一/十位要少一。","vert:52-34"],
+  ["求一共有多少/用加法算。","groups:2x4"],
+  ["求还剩多少/用减法算。","cmp:8-3"],
+  ["求比多比少/用减法算。","cmp:9-6"],
+  ["算完/要检查/个位和十位。","vert:100-27"],
  ]},
- {sec:"二、购物", items:[
-  "一元/等于/十角。",
-  "一角/等于/十分。",
-  "一元/等于/一百分。",
-  "人民币的单位/有元、角、分。",
-  "大面额/有一百元、五十元、二十元、十元。",
-  "几元几角/先加元/再加角。",
-  "买东西/要先统一单位/再算找回。",
-  "付的钱/减去/花的钱/就是找回的钱。",
+ {sec:"二、测量（第2单元）", items:[
+  ["量比较短的东西/用厘米做单位。","ruler:5"],
+  ["量比较长的东西/用米做单位。","card:shi:1米=100厘米"],
+  ["一米/等于/一百厘米。","card:shi:1米=100厘米"],
+  ["用尺子量/要从零刻度/开始量。","ruler:8"],
+  ["物体的长度/看右端对着几。","ruler:6"],
+  ["课桌大约/高七十厘米。","ruler:7"],
  ]},
- {sec:"三、数一数与乘法", items:[
-  "几个几相加/可以用乘法算。",
-  "乘法/是求几个相同加数和的/简便运算。",
-  "相同加数连加/才能改成乘法。",
-  "加数不相同/不能改成乘法。",
-  "二乘三等于六/二和三是乘数/六是积。",
-  "三个四/和四个三/结果一样。",
-  "同一幅点子图/横着数竖着数/结果一样。",
-  "四乘七/可以摆七行四列/也可以摆四行七列。",
-  "乘数换个位置/积不变。",
-  "算乘法/用乘法口诀/算得快。",
+ {sec:"三、购物与人民币", items:[
+  ["人民币的单位/有元、角、分。","money:1元,5角,1分"],
+  ["一元/等于/十角。","money:1元,1角,1角,1角"],
+  ["一角/等于/十分。","money:1角,1分,1分,1分"],
+  ["一元/等于/一百分。","card:shi:1元=100分"],
+  ["大面额/有一百元、五十元、二十元、十元。","money:100元,50元,20元,10元"],
+  ["付钱/可以把几张钱/凑起来付。","money:5角,5角"],
+  ["几元几角/先加元/再加角。","money:3元,5角"],
+  ["买东西/要先统一单位/再算找回。","money:1元,8角"],
+  ["付的钱/减去/花的钱/就是找回的钱。","card:shi:付-花=找"],
+  ["找回的钱/比付的钱少。","money:10元,3元"],
  ]},
- {sec:"四、乘法口诀", items:[
-  "二的乘法口诀：一二得二/二二得四。",
-  "三的乘法口诀：一三得三/二三得六/三三得九。",
-  "四的乘法口诀：一四得四/二四得八/三四十二/四四十六。",
-  "五的乘法口诀：一五得五/二五一十/三五十五/四五二十/五五二十五。",
-  "六的乘法口诀：一六得六/二六十二/三六十八/四六二十四/五六三十/六六三十六。",
-  "七的乘法口诀：一七得七/二七十四/三七二十一/四七二十八/五七三十五/六七四十二/七七四十九。",
-  "八的乘法口诀：一八得八/二八十六/三八二十四/四八三十二/五八四十/六八四十八/七八五十六/八八六十四。",
-  "九的乘法口诀：一九得九/二九十八/三九二十七/四九三十六/五九四十五/六九五十四/七九六十三/八九七十二/九九八十一。",
-  "口诀里/前两个数是乘数/最后一个数是积。",
+ {sec:"四、数一数与乘法（第3单元）", items:[
+  ["数方阵/横着数竖着数/结果一样。","dots:3x4"],
+  ["三行/每行四个/就是三个四。","dots:3x4"],
+  ["四列/每列三个/就是四个三。","dots:3x4"],
+  ["几个几相加/可以用乘法算。","groups:3x4"],
+  ["求几个几是多少/用乘法算。","groups:4x3"],
+  ["乘法/是求几个相同加数和的/简便运算。","groups:3x3"],
+  ["相同加数连加/才能改成乘法。","card:shi:4+4+4=4×3"],
+  ["加数不相同/不能改成乘法。","card:shi:6+3"],
+  ["二乘三等于六/二和三是乘数/六是积。","card:shi:2×3=6"],
+  ["三乘五等于十五/三和五是乘数/十五是积。","card:shi:3×5=15"],
+  ["三个四/和四个三/结果一样。","dots:3x4"],
+  ["同一幅点子图/可以写两道乘法算式。","dots:2x6"],
+  ["四乘七/可以摆七行四列/也可以摆四行七列。","dots:4x7"],
+  ["乘数换个位置/积不变。","card:shi:3×6=6×3"],
+  ["在数线上跳格/每跳一样多/就是几个几。","line:12:3"],
  ]},
- {sec:"五、除法小知识", items:[
-  "平均分/就是每份分得/同样多。",
-  "把东西平均分/可以用除法算。",
-  "总数/除以/每份数/等于/份数。",
-  "总数/除以/份数/等于/每份数。",
-  "十二除以三/等于四。",
-  "十二除以三/读作十二除以三。",
-  "除号前面的数/叫被除数。",
-  "除号后面的数/叫除数。",
-  "除法的结果/叫商。",
-  "求能分几份/用除法算。",
-  "求每份有几个/也用除法算。",
+ {sec:"五、乘法口诀（第4、7单元）", items:[
+  ["二的乘法口诀：一二得二/二二得四。","card:kou:一二得二 二二得四"],
+  ["三的乘法口诀：一三得三/二三得六/三三得九。","card:kou:一三得三 二三得六 三三得九"],
+  ["四的乘法口诀：一四得四/二四得八/三四十二/四四十六。","card:kou:一四得四 二四得八 三四十二 四四十六"],
+  ["五的乘法口诀：一五得五/二五一十/三五十五/四五二十/五五二十五。","card:kou:一五得五 二五一十 三五十五"],
+  ["六的乘法口诀：一六得六/二六十二/三六十八/四六二十四/五六三十/六六三十六。","card:kou:一六得六 二六十二 三六十八"],
+  ["七的乘法口诀：一七得七/二七十四/三七二十一/四七二十八/五七三十五/六七四十二/七七四十九。","card:kou:一七得七 二七十四 三七二十一"],
+  ["八的乘法口诀：一八得八/二八十六/三八二十四/四八三十二/五八四十/六八四十八/七八五十六/八八六十四。","card:kou:一八得八 二八十六 三八二十四"],
+  ["九的乘法口诀：一九得九/二九十八/三九二十七/四九三十六/五九四十五/六九五十四/七九六十三/八九七十二/九九八十一。","card:kou:一九得九 二九十八 三九二十七"],
+  ["口诀里/前两个数是乘数/最后一个数是积。","card:kou:三五十五"],
+  ["一句口诀/可以算两道乘法算式。","card:shi:3×5=15 5×3=15"],
+  ["两个乘数一样/一句口诀/只算一道算式。","card:shi:3×3=9"],
  ]},
- {sec:"六、倍", items:[
-  "一个数里面/有几个另一个数/这个数就是另一个数的几倍。",
-  "六里面有二个三/六是三的二倍。",
-  "十二里面有二个六/十二是六的二倍。",
-  "鹅有六只/猴子有三只/鹅的只数是猴子的二倍。",
-  "求一个数的几倍是多少/就是求几个几是多少。",
-  "求几倍/用乘法计算。",
-  "三的二倍/就是二个三/等于六。",
+ {sec:"六、倍（快乐的动物）", items:[
+  ["一个数里面/有几个另一个数/这个数就是另一个数的几倍。","bars:猴子:3,鹅:6"],
+  ["六里面有二个三/六是三的二倍。","bars:3:3,6:6"],
+  ["十二里面有二个六/十二是六的二倍。","bars:鹅:6,小鸟:12"],
+  ["鹅有六只/猴子有三只/鹅的只数是猴子的二倍。","bars:猴子:3,鹅:6"],
+  ["小鸡有八只/松鼠有二只/小鸡的只数是松鼠的四倍。","bars:松鼠:2,小鸡:8"],
+  ["求一个数的几倍是多少/就是求几个几是多少。","groups:3x2"],
+  ["求几倍/用乘法计算。","card:shi:2×3=6"],
+  ["三的二倍/就是二个三/等于六。","bars:3:3,3的2倍:6"],
+  ["倍/不是单位/说几倍/后面不加单位。","card:kou:2倍"],
  ]},
- {sec:"七、容易混淆的要分清", items:[
-  "乘法口诀/是背的/比如三五十五。",
-  "读作/是念算式/比如二乘三读作二乘三。",
-  "乘法算式/是写的/比如二乘三等于六。",
-  "口诀、读作、算式/不一样/别混了。",
-  "份数/是分了几份/每份数/是一份有几个。",
-  "总数/除以/每份数/等于/份数。",
-  "总数/除以/份数/等于/每份数。",
-  "看图数一数/是几个几。",
-  "三行/每行四个/就是三个四。",
-  "四列/每列三个/就是四个三。",
-  "六七四十二/七六也是四十二/乘数换个位置结果一样。",
-  "七七四十九/六七四十二/别把四十九和四十二记混了。",
-  "八八六十四/七八五十六/别把六十四和五十六记混了。",
-  "九九八十一/八九七十二/别把八十一和七十二记混了。",
-  "倍/不是单位/说几倍/后面不加单位。",
+ {sec:"七、除法：分一分（第5、8单元）", items:[
+  ["平均分/就是每份分得/同样多。","share:12/3"],
+  ["把东西平均分/可以用除法算。","share:8/2"],
+  ["总数/除以/每份数/等于/份数。","share:12/3"],
+  ["总数/除以/份数/等于/每份数。","share:12/4"],
+  ["十二个苹果/每份四个/可以分三份。","share:12/3"],
+  ["十二个苹果/平均分三份/每份四个。","share:12/3"],
+  ["十二除以三/等于四。","card:shi:12÷3=4"],
+  ["十二除以三/读作十二除以三。","card:du:12÷3 读作：十二除以三"],
+  ["除号前面的数/叫被除数。","card:shi:12÷3=4"],
+  ["除号后面的数/叫除数。","card:shi:12÷3=4"],
+  ["除法的结果/叫商。","card:shi:12÷3=4"],
+  ["求能分几份/用除法算。","share:15/5"],
+  ["求每份有几个/也用除法算。","share:15/3"],
+  ["算除法/想乘法口诀。","card:kou:三四十二"],
+  ["分不完/有剩余/剩下的比除数小。","share:13/3"],
+ ]},
+ {sec:"八、平移和旋转（第6单元）", items:[
+  ["平移/是沿着直直的线/移动。","move"],
+  ["平移/方向不变/大小不变。","move"],
+  ["旋转/是绕着一个点/转动。","spin"],
+  ["风车转动/是旋转。","spin"],
+  ["推拉窗户/是平移。","move"],
+  ["陀螺转动/是旋转。","spin"],
+ ]},
+ {sec:"九、容易混淆的要分清（重点）", items:[
+  ["乘法口诀/是背的/比如三五十五。","card:kou:三五十五"],
+  ["读作/是念算式/比如三乘五读作三乘五。","card:du:3×5 读作：三乘五"],
+  ["乘法算式/是写的/比如三乘五等于十五。","card:shi:3×5=15"],
+  ["口诀用汉字写/算式用数字写。","cards3"],
+  ["口诀、读作、算式/不一样/别混了。","cards3"],
+  ["看到三五十五/想到的算式/是三乘五等于十五。","card:kou:三五十五"],
+  ["份数/是分了几份。","share:12/3"],
+  ["每份数/是一份有几个。","share:12/3"],
+  ["份数和每份数/不要弄反。","share:12/4"],
+  ["总数/除以/每份数/等于/份数。","share:12/3"],
+  ["总数/除以/份数/等于/每份数。","share:12/4"],
+  ["看图数一数/先说是几个几。","dots:3x4"],
+  ["三行每行四个/是三个四/不是四个三。","dots:3x4"],
+  ["六七四十二/七六也是四十二。","card:kou:六七四十二"],
+  ["七七四十九/六七四十二/别记混。","card:kou:七七四十九"],
+  ["八八六十四/七八五十六/别记混。","card:kou:八八六十四"],
+  ["九九八十一/八九七十二/别记混。","card:kou:九九八十一"],
+  ["乘法求几个几/除法是平均分。","groups:3x4"],
+ ]},
+ {sec:"十、解决问题的方法", items:[
+  ["读题/先圈出/重要的数字和问题。","card:shi:圈数字 圈问题"],
+  ["求一共/用加法。","groups:2x4"],
+  ["求还剩/用减法。","cmp:8-3"],
+  ["求比多比少/用减法。","cmp:9-6"],
+  ["求几个几/用乘法。","groups:3x4"],
+  ["平均分/用除法。","share:12/3"],
+  ["求几倍/用乘法。","bars:3:3,6:6"],
+  ["答题/要写单位/还要写答。","card:shi:答：有12个。"],
  ]},
 ];
+function figHTML(spec){
+  if(!spec)return '';
+  const p=spec.split(':');const kind=p[0];
+  if(kind==='dots'){const[r,c]=p[1].split('x').map(Number);let s='<div class="dots">';for(let i=0;i<r;i++)s+='●'.repeat(c)+'<br>';return s+'</div><div class="figcap">'+r+' 行，每行 '+c+' 个，是 '+r+' 个 '+c+'</div>';}
+  if(kind==='groups'){const[g,n]=p[1].split('x').map(Number);let s='';for(let i=0;i<g;i++)s+='<span class="grp">'+'●'.repeat(n)+'</span>';return s+'<div class="figcap">'+g+' 份，每份 '+n+' 个，是 '+g+' 个 '+n+'</div>';}
+  if(kind==='share'){const[t,n]=p[1].split('/').map(Number);const per=Math.floor(t/n);let s='';for(let i=0;i<n;i++)s+='<span class="grp">'+'●'.repeat(per)+'</span>';const rem=t-per*n;return s+'<div class="figcap">一共 '+t+' 个，分 '+n+' 份，每份 '+per+' 个'+(rem?'，还剩 '+rem+' 个':'')+'</div>';}
+  if(kind==='bars'){const rows=p[1].split(',').map(x=>x.split(':'));const max=Math.max(...rows.map(r=>+r[1]));return rows.map((r,i)=>'<div class="bar-row"><span style="width:86px;text-align:right">'+r[0]+' '+r[1]+'</span><div class="bar'+(i?' b2':'')+'" style="width:'+Math.round(r[1]/max*380)+'px"></div></div>').join('');}
+  if(kind==='money'){return p[1].split(',').map(m=>'<span class="chip'+(m.includes('分')||m==='1角'||m==='5角'?' coin':'')+'">'+m+'</span>').join('');}
+  if(kind==='card'){const cls=p[1],txt=p.slice(2).join(':');const tag=cls==='kou'?'口诀（背的）':cls==='du'?'读作（念的）':'算式（写的）';return '<span class="card '+cls+'"><span class="tag">'+tag+'</span>'+txt+'</span>';}
+  if(kind==='cards3'){return '<span class="card kou"><span class="tag">口诀（背的）</span>三五十五</span><span class="card du"><span class="tag">读作（念的）</span>三乘五</span><span class="card shi"><span class="tag">算式（写的）</span>3×5=15</span>';}
+  if(kind==='vert'){const m=p[1].match(/^(\d+)([+-])(\d+)(?:([+-])(\d+))?$/);if(!m)return '';const a=+m[1],op=m[2],b=+m[3],op2=m[4],c=m[5]?+m[5]:null;let ans=op==='+'?a+b:a-b;if(c!==null)ans=op2==='+'?ans+c:ans-c;let s='<div class="vert">'+a+'<br>'+op+' '+b;if(c!==null)s+='<br>'+op2+' '+c;s+='<div class="ln">'+ans+'</div></div>';return s;}
+  if(kind==='ruler'){const n=+p[1];let s='<div class="ruler">';for(let i=0;i<=10;i++)s+='<div class="tick" style="left:'+(i*10)+'%"><span>'+i+'</span></div>';s+='<div class="mark" style="left:'+(n*10)+'%"></div></div>';return s+'<div class="figcap">从 0 量起，右端对着 '+n+'，长 '+n+' 厘米</div>';}
+  if(kind==='line'){const t=+p[1],st=+p[2];let s='<div class="nline">';for(let i=0;i<=t;i+=st){s+=(i>0?'<span class="jump"> ──'+st+'──▶ </span>':'')+i;}return s+'</div><div class="figcap">每跳 '+st+'，跳 '+(t/st)+' 次到 '+t+'，是 '+(t/st)+' 个 '+st+'</div>';}
+  if(kind==='cmp'){const[a,b]=p[1].split('-').map(Number);return '<div class="dots" style="text-align:left">'+'●'.repeat(a)+'<br>'+'●'.repeat(b)+'</div><div class="figcap">'+a+' 比 '+b+' 多 '+(a-b)+'，'+a+'-'+b+'='+(a-b)+'</div>';}
+  if(kind==='move'){return '<div><span class="shape">🚗</span><span class="arrow"> ───▶ </span><span class="shape">🚗</span></div><div class="figcap">沿直直的线移动，方向不变</div>';}
+  if(kind==='spin'){return '<div class="shape">🎡</div><div class="figcap">绕着中间的点转动</div>';}
+  return '';
+}
 const main=document.getElementById('main');
 const statusEl=document.getElementById('status');
 const flat=[];
 DATA.forEach((g,gi)=>{
   const h=document.createElement('h2');h.className='sec-title';h.textContent=g.sec;main.appendChild(h);
-  g.items.forEach(str=>{
+  g.items.forEach(([str,fig])=>{
     const idx=flat.length;
     const phrases=str.split('/');
     const say=phrases.join('');
@@ -159,9 +248,10 @@ DATA.forEach((g,gi)=>{
     phrases.forEach(p=>{
       const s=document.createElement('span');s.className='ph';s.textContent=p;d.appendChild(s);
     });
+    const fh=figHTML(fig);
+    if(fh){const fd=document.createElement('div');fd.className='fig';fd.innerHTML=fh;d.appendChild(fd);}
     d.onclick=()=>playFrom(idx);
     main.appendChild(d);
-    // 每个词组在朗读文本中的起始位置，用来把读到的位置对到词组
     let pos=0;const starts=phrases.map(p=>{const s=pos;pos+=p.length;return s;});
     flat.push({show:say,say,phrases,starts,group:gi,el:d,spans:d.querySelectorAll('.ph')});
   });
