@@ -80,6 +80,9 @@ const DATA = [
   ["元认知","元认知由美国心理学家弗拉维尔提出，是指对认知的认知。它包括三个部分：元认知知识，是关于认知活动的知识；元认知体验，是伴随认知活动产生的情感体验；元认知监控，是对认知活动的计划、监控和调节。培养学生的元认知能力，能提高其学习效率。"]
  ]}
 ];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
 DATA.forEach(group=>{
   const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
   group.items.forEach(([t,b])=>{
