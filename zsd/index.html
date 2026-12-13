@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>二年级数学知识点朗读 · 逐字高亮</title>
+<title>二年级数学知识点朗读 · 词组高亮</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#fffdf5;color:#1f2430;padding-bottom:110px}
@@ -20,21 +20,31 @@
   .line{background:#fff;border:2.5px solid #fde68a;border-radius:16px;padding:16px 14px;margin:12px 0;cursor:pointer;text-align:center;transition:background .2s}
   .line.active{background:#fffbeb;border-color:#f59e0b;box-shadow:0 4px 18px rgba(245,158,11,.3)}
   .line.done{opacity:.55}
-  .ch{display:inline-block;font-size:clamp(34px,7.5vw,54px);font-weight:800;line-height:1.5;padding:0 1px;border-radius:10px;transition:all .12s}
-  .ch.hl{background:#ffe600;color:#111;transform:scale(1.28);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .ph{display:inline-block;font-size:clamp(30px,6.8vw,50px);font-weight:800;line-height:1.55;padding:0 3px;margin:1px;border-radius:12px;transition:all .15s}
+  .ph.hl{background:#ffe600;color:#111;transform:scale(1.16);box-shadow:0 3px 10px rgba(0,0,0,.25)}
   .tip{font-size:13px;color:#78716c;max-width:900px;margin:12px auto;padding:0 14px;line-height:1.7}
 </style>
 </head>
 <body>
 <header>
   <h1>📖 二年级数学知识点朗读</h1>
-  <p>北师大版二年级上册 · 这学期的重要知识点，读到哪个字，哪个字就变黄放大</p>
+  <p>北师大版二年级上册 · 读到哪个词组，哪个词组就变黄放大，跟着一起念</p>
 </header>
 <div class="controls">
-  <button id="btnPlay">▶ 从头跟读</button>
+  <button id="btnPlay">▶ 自动播放</button>
   <button id="btnResume" class="sec" style="display:none">↩ 从上次接着读</button>
+  <button id="btnPrev" class="sec">⏮ 上一句</button>
   <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnNext" class="sec">⏭ 下一句</button>
   <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">循环
+    <select id="loop">
+      <option value="none" selected>不循环</option>
+      <option value="all">全部循环</option>
+      <option value="group">本组循环</option>
+      <option value="single">单句循环</option>
+    </select>
+  </label>
   <label style="font-size:14px">语速
     <select id="rate">
       <option value="0.7" selected>慢（带学生读）</option>
@@ -46,95 +56,153 @@
   <span id="daily" style="font-size:13.5px;color:#92400e"></span>
 </div>
 <main id="main"></main>
-<p class="tip">用法：投到教室大屏上，点“从头跟读”，学生看着变黄放大的字跟着念。点哪一句就读哪一句。内容：加与减、购物、数一数与乘法、除法小知识，还有容易混淆的口诀、读作、算式、份数、每份数、几个几。以后学到新单元，知识点再往里加。</p>
+<p class="tip">用法：投到教室大屏上，点“自动播放”，一句接一句自动读，读到哪个词组哪个词组变黄放大，学生跟着念。循环可选：全部循环（读完从头再来）、本组循环（只重复这一组）、单句循环（这一句一直读）。点哪一句就读哪一句，也能上一句、下一句。内容：加与减、购物、数一数与乘法、乘法口诀、除法小知识、倍，还有容易混淆的口诀、读作、算式、份数、每份数、几个几。</p>
 
 <script>
+// 每句用 / 切成词组：读到哪个词组，整组变黄放大
 const DATA=[
  {sec:"一、加与减", items:[
-  ["连加要从左往右一步一步算。","连加要从左往右一步一步算。"],
-  ["连减要从左往右一步一步算。","连减要从左往右一步一步算。"],
-  ["加减混合也要从左往右算。","加减混合也要从左往右算。"],
-  ["个位不够减，从十位退一当十。","个位不够减，从十位退一当十。"],
-  ["求比多比少，用减法算。","求比多比少，用减法算。"],
+  "连加/要从左往右/一步一步算。",
+  "连减/要从左往右/一步一步算。",
+  "加减混合/也要从左往右算。",
+  "列竖式/相同数位/要对齐。",
+  "列竖式/从个位/算起。",
+  "个位满十/向十位/进一。",
+  "个位不够减/从十位/退一当十。",
+  "求一共有多少/用加法算。",
+  "求还剩多少/用减法算。",
+  "求比多比少/用减法算。",
  ]},
  {sec:"二、购物", items:[
-  ["一元等于十角。","一元等于十角。"],
-  ["一角等于十分。","一角等于十分。"],
-  ["买东西要先统一单位再算找回。","买东西要先统一单位再算找回。"],
-  ["付的钱减去花的钱就是找回的钱。","付的钱减去花的钱就是找回的钱。"],
+  "一元/等于/十角。",
+  "一角/等于/十分。",
+  "一元/等于/一百分。",
+  "人民币的单位/有元、角、分。",
+  "大面额/有一百元、五十元、二十元、十元。",
+  "几元几角/先加元/再加角。",
+  "买东西/要先统一单位/再算找回。",
+  "付的钱/减去/花的钱/就是找回的钱。",
  ]},
  {sec:"三、数一数与乘法", items:[
-  ["几个几相加，可以用乘法算。","几个几相加，可以用乘法算。"],
-  ["乘法是求几个相同加数和的简便运算。","乘法是求几个相同加数和的简便运算。"],
-  ["二乘三等于六，二和三是乘数，六是积。","二乘三等于六，二和三是乘数，六是积。"],
-  ["同一幅点子图，横着数竖着数结果一样。","同一幅点子图，横着数竖着数结果一样。"],
-  ["四乘七可以摆七行四列，也可以摆四行七列。","四乘七可以摆七行四列，也可以摆四行七列。"],
-  ["六的乘法口诀要背熟：一六得六，二六十二，三六十八，四六二十四，五六三十，六六三十六。","六的乘法口诀要背熟：一六得六，二六十二，三六十八，四六二十四，五六三十，六六三十六。"],
-  ["七的乘法口诀要背熟：一七得七，二七十四，三七二十一，四七二十八，五七三十五，六七四十二，七七四十九。","七的乘法口诀要背熟：一七得七，二七十四，三七二十一，四七二十八，五七三十五，六七四十二，七七四十九。"],
-  ["八的乘法口诀要背熟：一八得八，二八十六，三八二十四，四八三十二，五八四十，六八四十八，七八五十六，八八六十四。","八的乘法口诀要背熟：一八得八，二八十六，三八二十四，四八三十二，五八四十，六八四十八，七八五十六，八八六十四。"],
+  "几个几相加/可以用乘法算。",
+  "乘法/是求几个相同加数和的/简便运算。",
+  "相同加数连加/才能改成乘法。",
+  "加数不相同/不能改成乘法。",
+  "二乘三等于六/二和三是乘数/六是积。",
+  "三个四/和四个三/结果一样。",
+  "同一幅点子图/横着数竖着数/结果一样。",
+  "四乘七/可以摆七行四列/也可以摆四行七列。",
+  "乘数换个位置/积不变。",
+  "算乘法/用乘法口诀/算得快。",
  ]},
- {sec:"四、除法小知识", items:[
-  ["总数除以每份数等于份数。","总数除以每份数等于份数。"],
-  ["总数除以份数等于每份数。","总数除以份数等于每份数。"],
-  ["平均分就是每份分得同样多。","平均分就是每份分得同样多。"],
-  ["十二除以三等于四。","十二除以三等于四。"],
+ {sec:"四、乘法口诀", items:[
+  "二的乘法口诀：一二得二/二二得四。",
+  "三的乘法口诀：一三得三/二三得六/三三得九。",
+  "四的乘法口诀：一四得四/二四得八/三四十二/四四十六。",
+  "五的乘法口诀：一五得五/二五一十/三五十五/四五二十/五五二十五。",
+  "六的乘法口诀：一六得六/二六十二/三六十八/四六二十四/五六三十/六六三十六。",
+  "七的乘法口诀：一七得七/二七十四/三七二十一/四七二十八/五七三十五/六七四十二/七七四十九。",
+  "八的乘法口诀：一八得八/二八十六/三八二十四/四八三十二/五八四十/六八四十八/七八五十六/八八六十四。",
+  "九的乘法口诀：一九得九/二九十八/三九二十七/四九三十六/五九四十五/六九五十四/七九六十三/八九七十二/九九八十一。",
+  "口诀里/前两个数是乘数/最后一个数是积。",
  ]},
- {sec:"五、容易混淆的要分清", items:[
-  ["乘法口诀是背的，比如三五十五。","乘法口诀是背的，比如三五十五。"],
-  ["读作是念算式，比如二乘三读作二乘三。","读作是念算式，比如二乘三读作二乘三。"],
-  ["乘法算式是写的，比如二乘三等于六。","乘法算式是写的，比如二乘三等于六。"],
-  ["口诀、读作、算式不一样，别混了。","口诀、读作、算式不一样，别混了。"],
-  ["份数是分了几份，每份数是一份有几个。","份数是分了几份，每份数是一份有几个。"],
-  ["总数除以每份数等于份数。","总数除以每份数等于份数。"],
-  ["总数除以份数等于每份数。","总数除以份数等于每份数。"],
-  ["看图数一数，是几个几。","看图数一数，是几个几。"],
-  ["三行，每行四个，就是三个四。","三行，每行四个，就是三个四。"],
-  ["四列，每列三个，就是四个三。","四列，每列三个，就是四个三。"],
-  ["六七四十二，七六也是四十二，乘数换个位置结果一样。","六七四十二，七六也是四十二，乘数换个位置结果一样。"],
-  ["七七四十九，六七四十二，别把四十九和四十二记混了。","七七四十九，六七四十二，别把四十九和四十二记混了。"],
-  ["八八六十四，七八五十六，别把六十四和五十六记混了。","八八六十四，七八五十六，别把六十四和五十六记混了。"],
+ {sec:"五、除法小知识", items:[
+  "平均分/就是每份分得/同样多。",
+  "把东西平均分/可以用除法算。",
+  "总数/除以/每份数/等于/份数。",
+  "总数/除以/份数/等于/每份数。",
+  "十二除以三/等于四。",
+  "十二除以三/读作十二除以三。",
+  "除号前面的数/叫被除数。",
+  "除号后面的数/叫除数。",
+  "除法的结果/叫商。",
+  "求能分几份/用除法算。",
+  "求每份有几个/也用除法算。",
+ ]},
+ {sec:"六、倍", items:[
+  "一个数里面/有几个另一个数/这个数就是另一个数的几倍。",
+  "六里面有二个三/六是三的二倍。",
+  "十二里面有二个六/十二是六的二倍。",
+  "鹅有六只/猴子有三只/鹅的只数是猴子的二倍。",
+  "求一个数的几倍是多少/就是求几个几是多少。",
+  "求几倍/用乘法计算。",
+  "三的二倍/就是二个三/等于六。",
+ ]},
+ {sec:"七、容易混淆的要分清", items:[
+  "乘法口诀/是背的/比如三五十五。",
+  "读作/是念算式/比如二乘三读作二乘三。",
+  "乘法算式/是写的/比如二乘三等于六。",
+  "口诀、读作、算式/不一样/别混了。",
+  "份数/是分了几份/每份数/是一份有几个。",
+  "总数/除以/每份数/等于/份数。",
+  "总数/除以/份数/等于/每份数。",
+  "看图数一数/是几个几。",
+  "三行/每行四个/就是三个四。",
+  "四列/每列三个/就是四个三。",
+  "六七四十二/七六也是四十二/乘数换个位置结果一样。",
+  "七七四十九/六七四十二/别把四十九和四十二记混了。",
+  "八八六十四/七八五十六/别把六十四和五十六记混了。",
+  "九九八十一/八九七十二/别把八十一和七十二记混了。",
+  "倍/不是单位/说几倍/后面不加单位。",
  ]},
 ];
 const main=document.getElementById('main');
 const statusEl=document.getElementById('status');
 const flat=[];
-DATA.forEach(g=>{
+DATA.forEach((g,gi)=>{
   const h=document.createElement('h2');h.className='sec-title';h.textContent=g.sec;main.appendChild(h);
-  g.items.forEach(([show,say])=>{
+  g.items.forEach(str=>{
     const idx=flat.length;
+    const phrases=str.split('/');
+    const say=phrases.join('');
     const d=document.createElement('div');d.className='line';
-    [...show].forEach(c=>{
-      const s=document.createElement('span');s.className='ch';s.textContent=(c===' ')?'\u00A0':c;d.appendChild(s);
+    phrases.forEach(p=>{
+      const s=document.createElement('span');s.className='ph';s.textContent=p;d.appendChild(s);
     });
     d.onclick=()=>playFrom(idx);
     main.appendChild(d);
-    flat.push({show,say,el:d,chars:d.querySelectorAll('.ch')});
+    // 每个词组在朗读文本中的起始位置，用来把读到的位置对到词组
+    let pos=0;const starts=phrases.map(p=>{const s=pos;pos+=p.length;return s;});
+    flat.push({show:say,say,phrases,starts,group:gi,el:d,spans:d.querySelectorAll('.ph')});
   });
 });
+const groupRange=DATA.map((g,gi)=>{
+  const idxs=flat.map((f,i)=>f.group===gi?i:-1).filter(i=>i>=0);
+  return {start:idxs[0],end:idxs[idxs.length-1]};
+});
 let cur=-1,playing=false,timer=null,boundarySeen=false;
-function clearHl(f){f.chars.forEach(c=>c.classList.remove('hl'));}
-function setHl(f,pos){
+function clearHl(f){f.spans.forEach(c=>c.classList.remove('hl'));}
+function setHlAt(f,charPos){
   clearHl(f);
-  if(pos>=0&&pos<f.chars.length){f.chars[pos].classList.add('hl');}
+  let pi=0;
+  for(let k=0;k<f.starts.length;k++){if(charPos>=f.starts[k])pi=k;}
+  if(f.spans[pi])f.spans[pi].classList.add('hl');
 }
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function nextIndex(){
+  const mode=document.getElementById('loop').value;
+  if(mode==='single')return cur;
+  if(mode==='group'){
+    const r=groupRange[flat[cur].group];
+    return cur>=r.end?r.start:cur+1;
+  }
+  if(cur+1<flat.length)return cur+1;
+  return mode==='all'?0:-1;
+}
 function speakCurrent(){
   if(cur<0||cur>=flat.length){stopAll();statusEl.textContent='全部读完了 ✔';return;}
   const f=flat[cur];
   flat.forEach(x=>x.el.classList.remove('active'));f.el.classList.add('active');
   f.el.scrollIntoView({behavior:'smooth',block:'center'});
-  statusEl.textContent='正在读第 '+(cur+1)+' / '+flat.length+' 句';
+  const mode=document.getElementById('loop').value;
+  statusEl.textContent='正在读第 '+(cur+1)+' / '+flat.length+' 句'+(mode==='single'?'（单句循环中）':mode==='group'?'（本组循环中）':mode==='all'?'（全部循环中）':'');
   try{localStorage.setItem('zsd-last',String(cur))}catch(e){}
   const rate=parseFloat(document.getElementById('rate').value);
   const u=new SpeechSynthesisUtterance(f.say);
   u.lang='zh-CN';u.rate=rate;
   boundarySeen=false;
   u.onboundary=(e)=>{
-    if(typeof e.charIndex==='number'){
-      boundarySeen=true;
-      const ratio=e.charIndex/Math.max(1,f.say.length);
-      setHl(f,Math.min(f.chars.length-1,Math.floor(ratio*f.chars.length)));
-    }
+    if(typeof e.charIndex==='number'){boundarySeen=true;setHlAt(f,e.charIndex);}
   };
   const start=Date.now();
   stopTimer();
@@ -142,15 +210,23 @@ function speakCurrent(){
     if(!playing||speechSynthesis.paused)return;
     if(boundarySeen)return;
     const spoken=(Date.now()-start)/1000*3.6*rate;
-    setHl(f,Math.min(f.chars.length-1,Math.floor(spoken/f.say.length*f.chars.length)));
+    setHlAt(f,Math.min(f.say.length-1,Math.floor(spoken)));
   },110);
-  u.onend=()=>{stopTimer();if(playing){f.el.classList.add('done');cur++;setTimeout(speakCurrent,450);}};
-  u.onerror=()=>{stopTimer();if(playing){cur++;setTimeout(speakCurrent,300);}};
+  const advance=()=>{
+    stopTimer();if(!playing)return;
+    f.el.classList.add('done');
+    const n=nextIndex();
+    if(n<0){playing=false;statusEl.textContent='全部读完了 ✔ 想再读一遍，点“自动播放”或打开循环';return;}
+    cur=n;setTimeout(speakCurrent,450);
+  };
+  u.onend=advance;
+  u.onerror=advance;
   speechSynthesis.speak(u);
 }
 function playFrom(i){
   speechSynthesis.cancel();stopTimer();
   cur=i;playing=true;
+  document.getElementById('btnPause').textContent='⏸ 暂停';
   flat.forEach((f,j)=>{f.el.classList.toggle('done',j<i);clearHl(f);});
   setTimeout(speakCurrent,80);
 }
@@ -160,6 +236,8 @@ function stopAll(){
   statusEl.textContent='已停止，点任意一句就能读';
 }
 document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnPrev').onclick=()=>playFrom(Math.max(0,(cur<0?0:cur)-1));
+document.getElementById('btnNext').onclick=()=>playFrom(Math.min(flat.length-1,(cur<0?-1:cur)+1));
 (function(){
   let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
   if(last>=0&&last<flat.length){
