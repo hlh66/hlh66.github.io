@@ -80,6 +80,9 @@ const DATA = [
   ["程序教学","程序教学由斯金纳提出，是根据操作性条件作用原理设计的教学方法。原则有：小步子原则，把教材分成小步子；积极反应原则，让学生积极回答问题；即时强化原则，回答后立即给予反馈；自定步调原则，按自己的速度学习；低错误率原则，减少学生的错误。"]
  ]}
 ];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
 DATA.forEach(group=>{
   const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
   group.items.forEach(([t,b])=>{
