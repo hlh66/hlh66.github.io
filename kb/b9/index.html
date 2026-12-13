@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-13 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+
+<script>
+const DATA = [
+{sec:"十七、教育学 · 第九批必背", items:[
+  ["古代教育的特点","古代教育的特点有：阶级性，教育为统治阶级服务，劳动人民子弟难以入学；等级性，不同等级的人接受不同等级的教育；道统性，教育内容以儒家经典为主；专制性，教师是绝对权威，学生只能被动接受；刻板性，教学以死记硬背为主；象征性，是身份地位的象征。"],
+  ["教育优先发展","教育优先发展是指国家把教育摆在优先发展的战略地位，经济社会发展规划优先安排教育，财政资金优先保障教育投入，公共资源优先满足教育需要。教育优先发展是实施科教兴国战略、人才强国战略的重要举措，体现了教育在现代化建设中的基础性、先导性作用。"],
+  ["教学评价的原则","教学评价的原则有：客观性原则，评价要实事求是、公平公正；发展性原则，评价要着眼于学生的发展，促进学生进步；指导性原则，评价要给学生指出努力的方向；整体性原则，评价要全面、综合地看待学生。教师要运用评价促进学生的全面发展。"],
+  ["德育原则：集体教育与个别教育相结合","集体教育与个别教育相结合原则由马卡连柯提出，主张通过集体教育影响个人，又通过个人影响集体。贯彻这一原则要做到：建立健全的班集体，形成良好的集体舆论和风气；发挥集体教育的作用；针对学生的个别特点进行个别教育；把集体教育和个别教育结合起来。"],
+  ["班主任的个别教育工作","班主任的个别教育工作包括：优等生的教育，要严格要求、不断激励，防止骄傲自满；后进生的教育，要关爱尊重、挖掘闪光点、耐心转化；中等生的教育，要重视关注、激发上进心，防止被忽视。班主任要针对不同学生的特点，采取不同的教育方法。"],
+  ["教师的能力素养","教师的能力素养包括：语言表达能力，能准确、生动地表达教学内容；组织管理能力，能组织课堂教学和管理班级；教育机智，能灵活处理教学中的突发事件；自我调控能力，能控制自己的情绪和行为；教育科研能力，能研究教育教学问题。"],
+  ["学校教育的特点","学校教育的特点有：目的性，有明确的培养目标；计划性，教育活动按计划有步骤地进行；组织性，有专门的组织机构和规章制度；系统性，传授的知识系统完整；专业性，有受过专门训练的教师。学校教育在人的发展中起主导作用，是教育的主要形式。"],
+  ["课程实施的三种取向","课程实施有三种取向：忠实取向，教师严格按照课程计划实施，不打折扣；相互调适取向，教师根据实际情况对课程计划进行调整；创生取向，教师和学生共同创生课程，课程在实施过程中不断生成。现代课程实施强调相互调适和创生取向，发挥教师的主动性。"],
+  ["教学方法的选择依据","选择教学方法要依据：教学目标和教学任务，不同的目标需要不同的方法；教学内容的特点，不同的内容适合不同的方法；学生的年龄特点和知识水平；教师自身的素养和特长；教学条件和教学环境。教师要灵活选择教学方法，提高教学效果。"],
+  ["小学教育的特点","小学教育的特点有：基础性，为学生的终身发展打基础；全面性，促进学生德智体美劳全面发展；义务性，是国家规定的义务教育阶段；启蒙性，注重培养学生的学习兴趣和良好习惯；活动性，通过活动促进学生发展。小学教师要适应小学教育的特点。"],
+  ["未成年人保护的要点","未成年人保护包括家庭保护、学校保护、社会保护和司法保护。学校保护要求学校保障未成年学生的人身安全，不得体罚或变相体罚学生，不得侵犯学生的合法权益。教师要依法保护未成年学生，发现学生受到侵害要及时报告。保护未成年人是全社会的共同责任。"],
+  ["校本教研","校本教研是以学校为基地、以教师为主体、以解决教育教学实际问题为目的的教学研究活动。它的基本要素有：自我反思，教师对自己的教学进行反思；同伴互助，教师之间相互交流、合作；专业引领，专家对教师进行指导。校本教研是促进教师专业发展的重要途径。"]
+ ]},
+ {sec:"十八、教育心理学 · 第九批必背", items:[
+  ["学习定势与功能固着","定势是指先前的活动对后继活动的影响，定势既能促进问题解决，也能阻碍问题解决。功能固着是指把某种功能赋予某个物体的倾向，认为物体只有一种用途，从而阻碍问题解决。教师要帮助学生克服定势和功能固着的消极影响，培养思维的灵活性。"],
+  ["认知负荷理论","认知负荷理论由澳大利亚心理学家斯威勒提出，认为人的工作记忆容量有限，学习时会产生认知负荷。认知负荷分为内在认知负荷、外在认知负荷和相关认知负荷。教学设计要控制内在负荷、减少外在负荷、增加相关负荷，促进学生有效学习。"],
+  ["课堂纪律的类型与维持","课堂纪律的类型有：教师促成的纪律，靠教师的权威维持；集体促成的纪律，靠集体的舆论和规范维持；任务促成的纪律，靠学习任务本身的吸引力维持；自我促成的纪律，靠学生的自律维持。维持课堂纪律要建立明确的规则，营造良好的课堂气氛。"],
+  ["品德不良的矫正","品德不良是指学生经常违反道德规范、品德方面存在严重问题。矫正品德不良要做到：消除学生的疑惧心理，建立良好的师生关系；培养学生的道德认识和道德情感；组织有益的活动，转移学生的注意力；增强学生的自信心和自尊心。矫正工作要耐心细致、持之以恒。"],
+  ["吉尔福特的智力结构模型","吉尔福特提出智力三维结构模型，认为智力由内容、操作和产品三个维度构成。内容包括视觉、听觉、符号、语义、行为；操作包括认知、记忆、发散思维、聚合思维、评价；产品包括单元、类别、关系、系统、转换、蕴涵。三个维度组合成一百八十种智力因素。"],
+  ["期望价值理论","期望价值理论认为，学生完成学习任务的动机由两个因素决定：一是对成功的期望，即相信自己能完成任务的程度；二是任务的价值，即任务对学生的重要性和吸引力。期望和价值都高时，学习动机最强。教师要帮助学生树立信心，提高任务的吸引力。"],
+  ["心理发展的年龄阶段","心理发展的年龄阶段划分：婴儿期从出生到一岁，幼儿期一到三岁，学前期三到六七岁，学龄初期六七岁到十一二岁，少年期十一二岁到十四五岁，青年初期十四五岁到十七八岁。每个阶段都有其独特的心理特征，教师要根据学生的年龄特点进行教育。"],
+  ["替代强化与自我强化","替代强化是指学习者看到榜样受到强化，从而受到激励的现象。自我强化是指学习者根据自己的标准对自己的行为进行评价和强化的过程。这两种强化都是班杜拉观察学习理论的重要概念。教师要树立良好的榜样，引导学生进行自我评价和自我激励。"],
+  ["专家与新手的差异","专家与新手的差异表现在：专家拥有丰富的专业知识，能迅速识别问题；专家的知识组织得更好，能灵活运用；专家解决问题的速度快、准确性高；专家能更好地监控自己的认知过程。教师要不断学习、积累经验，努力成为专家型教师。"],
+  ["情绪智力","情绪智力由美国心理学家戈尔曼提出，包括五个方面：认识自己的情绪；管理自己的情绪；自我激励；认识他人的情绪，即共情能力；处理人际关系。情绪智力对人的成功有重要影响，教师要培养学生的情绪智力，促进学生全面发展。"],
+  ["学校心理辅导的途径","学校心理辅导的途径有：开设心理健康教育课程，系统传授心理健康知识；个别辅导，针对个别学生进行辅导；团体辅导，以小组形式进行辅导；学科渗透，在各学科教学中渗透心理健康教育；家庭教育指导，帮助家长掌握教育方法。多种途径结合效果更好。"],
+  ["人格测验","人格测验是测量人格特征的工具，常用的有：明尼苏达多相人格测验，用于诊断心理异常；卡特尔十六种人格因素测验，用于测量正常人格；艾森克人格问卷，测量内外倾、神经质和精神质；罗夏墨迹测验和主题统觉测验，属于投射测验。教师要科学使用测验结果。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+</script>
+</body>
+</html>
