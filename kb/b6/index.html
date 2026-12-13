@@ -80,6 +80,9 @@ const DATA = [
   ["社会认知与印象形成","印象形成中的常见效应有：首因效应，即第一印象对人的评价起重要作用。近因效应，即最近获得的信息对人的评价起重要作用。晕轮效应，即以点概面、以偏概全。刻板印象，即对某一群体成员的固定看法。投射效应，即把自己的特点归因于他人。"]
  ]}
 ];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
 DATA.forEach(group=>{
   const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
   group.items.forEach(([t,b])=>{
