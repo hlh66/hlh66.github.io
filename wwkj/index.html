@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文物中的乘法口诀 · 5的口诀</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fdf6e3;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:40px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:29px;line-height:1.5}.q{font-size:44px;font-weight:800;margin:16px 0;color:#8d6e00;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:32px;font-weight:700;padding:22px 4px;border:4px solid #c49000;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#c8e6c9;border-color:#2e7d32}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:25px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#c49000;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:34px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🏺📜</div><h1>文物中的乘法口诀</h1><div class="sub">北师大版二年级上册 · 第4单元 乘法口诀（一）· 第1课时 · 5的乘法口诀</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">想一想5的乘法口诀！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const KJ=[["一五","得五",1],["二五","一十",2],["三五","十五",3],["四五","二十",4],["五五","二十五",5],["五六","三十",6],["五七","三十五",7],["五八","四十",8],["五九","四十五",9]];
+function make(){
+ qs=[];
+ for(let n=0;n<10;n++){
+  let story,q,ansText,steps,opts,t=n%5;
+  if(t===0){let k=pick(KJ);
+   q=`对口令：“${k[0]}”——？`;story="两人一组对口令：一人说口诀前半句，另一人说后半句。";
+   steps=`“${k[0]}${k[1]}”，就是 ${k[2]} 个 5 相加，5×${k[2]}=${5*k[2]}。`;
+   ansText=k[1];let others=shuffle(KJ.filter(x=>x[1]!==k[1])).slice(0,2).map(x=>x[1]);opts=shuffle([k[1],...others]);}
+  else if(t===1){let a=rnd(1,9);let ans=5*a;let k=KJ[a-1];
+   q=`5 × ${a} = ?`;story="用5的乘法口诀算一算。";
+   steps=`口诀“${k[0]}${k[1]}”，5×${a}=${ans}。`;
+   ansText=String(ans);let o=new Set([ans]);while(o.size<3){let v=ans+pick([-10,-5,5,10]);if(v>0)o.add(v)}opts=shuffle([...o].map(String));}
+  else if(t===2){let k=pick(KJ.slice(1));
+   q=`“${k[0]}${k[1]}”是什么意思？`;story="古人把乘法口诀刻在文物上，“二五而十，三五十五”就是这样来的。";
+   steps=`“${k[0]}${k[1]}”就是 ${k[2]} 个 5 相加得 ${5*k[2]}，乘法算式 5×${k[2]}=${5*k[2]}。`;
+   ansText=`${k[2]}个5相加`;opts=shuffle([ansText,`5个${k[2]}相加`,`${k[2]}和5相加`]);}
+  else if(t===3){let probs=[
+    ["编乘法口诀时，积不满十，要加上哪个字？","得","乘数编在前半句，积编在后半句；积不满十加“得”字，如一五得五；积满十就把“得”省去。",["得","等","和"]],
+    ["编乘法口诀时，哪个乘数放在前面？","较小的乘数","把较小的乘数放在前面，较大的乘数放在后面，如三五十五，不说五三十五。",["较小的乘数","较大的乘数","随便哪个"]],
+    ["5的乘法口诀，相邻两句的结果相差几？","5","5的口诀有9句，每相邻两句相差5：五六三十，再加5就是五七三十五。",["5","10","1"]],
+    ["5乘一个单数（1、3、5、7、9），积的个位是几？","5","5×1=5、5×3=15、5×5=25，积的个位都是5；5乘双数，积的个位是0。",["5","0","不一定"]],
+    ["忘记“五七”是多少了，怎样想？","五六三十再加5","只要记住五六三十，再加一个5，就是五七三十五。",["五六三十再加5","五八四十再加5","重新数一遍"]]];
+   let p=pick(probs);q=p[0];story="编口诀、记口诀都有小窍门。";steps=p[2];ansText=p[1];opts=shuffle([...p[3]]);}
+  else{let kind=rnd(0,1);
+   if(kind===0){let rows=rnd(2,6);let ans=5*rows;let k=KJ[rows-1];
+    q=`每排有 5 个杯子，有 ${rows} 排。一共有多少个杯子？`;story="数一数杯子，用5的口诀算。";
+    steps=`${rows} 个 5 相加，5×${rows}=${ans}（个），口诀“${k[0]}${k[1]}”。`;
+    ansText=ans+"个";let o=new Set([ans]);while(o.size<3){let v=ans+pick([-5,5,10]);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+"个"));}
+   else{let start=pick([0,5,10,15,20]);let seq=[start,start+5,start+10];
+    q=`数一数填一填：${seq[0]}、${seq[1]}、${seq[2]}、？`;story="每次多5，像5的口诀一样往下数。";
+    steps=`每次加5：${seq[2]}+5=${seq[2]+5}。`;
+    ansText=String(seq[2]+5);opts=shuffle([ansText,String(seq[2]+10),String(seq[2]+1)]);}}
+  qs.push({story,q,ansText,steps,opts});
+ }
+ window.__qs=qs;
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;document.getElementById("q").textContent=q.q;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="想一想5的乘法口诀！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ansText){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，你真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，再想一想。<br>${q.steps}<br>正确答案是 ${q.ansText}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，5的口诀你背熟啦！":"多对几遍口令：二五而十，三五十五！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div></body></html>
