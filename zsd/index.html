@@ -64,8 +64,8 @@
   <button id="btnStop" class="sec">⏹ 停止</button>
   <label style="font-size:14px">循环
     <select id="loop">
-      <option value="none" selected>不循环</option>
-      <option value="all">全部循环</option>
+      <option value="none">不循环</option>
+      <option value="all" selected>全部循环（默认）</option>
       <option value="group">本组循环</option>
       <option value="single">单句循环</option>
     </select>
@@ -349,6 +349,24 @@ document.getElementById('btnPause').onclick=function(){
   if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();this.textContent='▶ 继续';}
   else if(speechSynthesis.paused){speechSynthesis.resume();this.textContent='⏸ 暂停';}
 };
+
+// 默认循环播报（Lin 2026-12-14）：打开自动播，播完跳下一句，最后一句回开头
+(function(){
+  const loopEl=document.getElementById('loop');
+  if(loopEl&&!loopEl.dataset.userSet)loopEl.value='all';
+  let started=false;
+  function autoStart(){
+    if(started||playing)return;started=true;
+    let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
+    playFrom(last>=0&&last<flat.length?last:0);
+  }
+  // 浏览器可能拦自动出声：先试一次，被拦就等第一次点页面再开始
+  setTimeout(autoStart,600);
+  document.addEventListener('pointerdown',function once(){
+    document.removeEventListener('pointerdown',once);
+    if(!playing){started=false;autoStart();}
+  });
+})();
 </script>
 </body>
 </html>
