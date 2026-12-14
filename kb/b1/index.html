@@ -47,7 +47,7 @@
   <span id="status">准备就绪，点任意一条就能听</span>
 </div>
 <main id="main"></main>
-<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：手机浏览器朗读时请保持页面在前台；如果没声音，先点一次任意按钮再试。第一版先试听，觉得好再继续加后面的知识点。</p>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
 
 <script>
 const DATA = [
@@ -84,13 +84,16 @@ const DATA = [
 const main = document.getElementById('main');
 const statusEl = document.getElementById('status');
 const flat = [];
+const BATCH=1, TOTAL_BATCHES=10;
+const NEXT_URL='/kb/b2/';
+let userStarted=false;
 DATA.forEach(group=>{
   const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
   group.items.forEach(([t,b])=>{
     const idx=flat.length;
     const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
     d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
-    d.onclick=()=>playFrom(idx);
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
     main.appendChild(d);
     flat.push({t,b,el:d});
   });
@@ -99,7 +102,8 @@ DATA.forEach(group=>{
 let cur=-1, playing=false, paused=false;
 function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
 function speakCurrent(){
-  if(cur<0||cur>=flat.length){ stopAll(); statusEl.textContent='全部读完了 ✔'; return; }
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
   const f=flat[cur];
   clearMarks(); f.el.classList.add('active');
   f.el.scrollIntoView({behavior:'smooth', block:'center'});
@@ -108,7 +112,7 @@ function speakCurrent(){
   u.lang='zh-CN';
   u.rate=parseFloat(document.getElementById('rate').value);
   u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
-  u.onerror=()=>{ if(playing && !paused){ cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
   speechSynthesis.speak(u);
 }
 function playFrom(i){
@@ -122,13 +126,20 @@ function stopAll(){
   speechSynthesis.cancel(); clearMarks();
   statusEl.textContent='已停止，点任意一条就能听';
 }
-document.getElementById('btnPlay').onclick=()=>playFrom(0);
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
 document.getElementById('btnStop').onclick=stopAll;
 document.getElementById('btnPause').onclick=function(){
   if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
   else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
 };
 document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
 </script>
 </body>
 </html>
