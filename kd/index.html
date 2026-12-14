@@ -39,8 +39,8 @@
   <button id="btnStop" class="sec">⏹ 停止</button>
   <label style="font-size:14px">循环
     <select id="loop">
-      <option value="none" selected>不循环</option>
-      <option value="all">全部循环</option>
+      <option value="none">不循环</option>
+      <option value="all" selected>全部循环（默认）</option>
       <option value="group">本组循环</option>
       <option value="single">单句循环</option>
     </select>
@@ -150,29 +150,149 @@ function speakCurrent(){
     cur=n;setTimeout(speakCurrent,450);
   };
   u.onend=advance;
-  u.onerror=advance;
+  u.onerror=a水平，即在成人指导下能达到的水平。两者之间的差距就是最近发展区。教学应当走在发展的前面，着眼于最近发展区，为学生提供有难度但可实现的学习任务。"],
+  ["埃里克森：小学生的人格发展阶段","埃里克森把人格发展分为八个阶段。小学阶段的儿童，大约六到十二岁，面临的主要冲突是勤奋感对自卑感。如果能成功完成学习任务，就会获得勤奋感和胜任感；如果屡屡失败，则容易产生自卑感。"],
+  ["桑代克的尝试错误说与学习律","美国心理学家桑代克通过饿猫开笼实验提出尝试错误说：学习的过程就是刺激与反应之间形成联结的过程。他还总结了三条学习律：准备律，学习者有准备而被引导学习时会更满意；练习律，联结练习得越多越牢固；效果律，行为受到满意效果的强化，联结就会增强。"],
+  ["斯金纳的操作性条件作用","斯金纳通过白鼠按压杠杆实验提出操作性条件作用理   flat[last].el.scrollIntoView({behavior:'smooth',block:'center'});
+    flat[last].el.classList.add('active');
+    statusEl.textContent='上次读到第 '+(last+1)+' / '+flat.length+' 句，点“从上次接着读”继续';
+  }
+  const day=Math.floor(Date.now()/86400000);
+  const d=flat[day%flat.length];
+  document.getElementById('daily').textContent='📅 今日一句：第 '+(day%flat.length+1)+' 句「'+d.show+'」';
+})();
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();this.textContent='▶ 继续';}
+  else if(speechSynthesis.paused){speechSynthesis.resume();this.textContent='⏸ 暂停';}
+};
+
+// 默认循环播报（Lin 2026-12-14）：打开自动播，播完跳下一句，最后一句回开头
+(function(){
+  const loopEl=document.getElementById('loop');
+  if(loopEl&&!loopEl.dataset.userSet)loopEl.value='all';
+  let started=false;
+  function autoStart(){
+    if(started||playing)return;started=true;
+    let last=-1;try{last=parseInt(localStorage.getItem('kd-last')||'-1',10)}catch(e){}
+    playFrom(last>=0&&last<flat.length?last:0);
+  }
+  // 浏览器可能拦自动出声：先试一次，被拦就等第一次点页面再开始
+  setTimeout(autoStart,600);
+  document.addEventListener('pointerdown',function once(){
+    document.removeEventListener('pointerdown',once);
+    if(!playing){started=false;autoStart();}
+  });
+})();
+</script>
+</body>
+</html>
+理需要、安全需要、归属与爱的需要、尊重需要、认知需要、审美需要和自我实现需要。前四层是缺失需要，必须得到满足；后三层是成长需要。在学校里，如果学生缺乏归属感和尊重，就很难集中精力学习。"],
+  ["学习迁移的分类与理论","学习迁移指一种学习对另一种学习的影响。按效果分，有正迁移和负迁移；按顺序分，有顺向迁移和逆向迁移；按内容概括水平分，有水平迁移和垂直迁移。经典理论有：桑代克的共同要素说，认为两种情境要素越相同迁移越容易；贾德的概括化理论，通过水下打靶实验证明，掌握原理和概括化经验是迁移的关键。"]
+ ]}
+]
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=1, TOTAL_BATCHES=10;
+const NEXT_URL='/kb/b2/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.se�求支持。学习策略教学要遵循主体性、内化性、特定性和生成性等原则。"],
+  ["班杜拉的自我效能感","自我效能感是班杜拉提出的概念，指人对自己能否成功完成某一行为的主观判断。影响自我效能感的因素主要有四个：个人自身的成败经验，这是最主要的来源；替代性经验，也就是观察他人的经验；言语劝说；以及情绪唤醒。自我效能感越高，学生越愿意选择有挑战的任务，付出的努力也越多。"],
+  ["气质的四种类型","按巴甫洛夫高级神经活动类型的学说，气质分为四种典型类型：胆汁质，直率热情、精力旺盛，但脾气急躁、容易冲动。多血质，活泼好动、反应敏捷，善于交际，但注意力容易转移。黏液质，安静稳重、善于忍耐，但反应缓慢、显得迟钝。抑郁质，多愁善感、体验深刻、观察细致，但孤僻、行动迟缓。气质本身没有好坏之分，教师要根据学生的气质特点因材施教。"],
+  ["情绪的状态与情感的种类","情绪有三种状态：心境，是一种微弱、平静而持续时间较长的情绪状态，有弥漫性，比如人逢喜事精神爽。激情，是一种爆发强烈、持续时间短暂的情绪状态，比如狂喜、暴怒。应激，是出乎意料的紧张和危急情况引起的情绪状态。从社会价值看，情感分为道德感、理智感和美感。理智感是在智力活动中产生的情感，比如求知欲和好奇心。"]
+ ]}
+]
+
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=2, TOTAL_BATCHES=10;
+const NEXT_URL='/kb/b3/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
   speechSynthesis.speak(u);
 }
 function playFrom(i){
-  speechSynthesis.cancel();stopTimer();
-  cur=i;playing=true;
-  document.getElementById('btnPause').textContent='⏸ 暂停';
-  flat.forEach((f,j)=>{f.el.classList.toggle('done',j<i);clearHl(f);});
-  setTimeout(speakCurrent,80);
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
 }
 function stopAll(){
-  playing=false;speechSynthesis.cancel();stopTimer();
-  flat.forEach(f=>{f.el.classList.remove('active');clearHl(f);});
-  statusEl.textContent='已停止，点任意一句就能读';
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
 }
-document.getElementById('btnPlay').onclick=()=>playFrom(0);
-document.getElementById('btnPrev').onclick=()=>playFrom(Math.max(0,(cur<0?0:cur)-1));
-document.getElementById('btnNext').onclick=()=>playFrom(Math.min(flat.length-1,(cur<0?-1:cur)+1));
-(function(){
-  let last=-1;try{last=parseInt(localStorage.getItem('kd-last')||'-1',10)}catch(e){}
-  if(last>=0&&last<flat.length){
-    const rb=document.getElementById('btnResume');rb.style.display='';
-    rb.textContent='↩ 从上次接着读（第 '+(last+1)+' 句）';
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.adpan class="chip'+(m.includes('分')||m==='1角'||m==='5角'?' coin':'')+'">'+m+'</span>').join('');}
+  if(kind==='card'){const cls=p[1],txt=p.slice(2).join(':');const tag=cls==='kou'?'口诀（背的）':cls==='du'?'读作（念的）':'算式（写的）';return '<span class="card '+cls+'"><span class="tag">'+tag+'</span>'+txt+'</span>';}
+  if(kind==='cards3'){return '<span class="card kou"><span class="tag">口诀（背的）</span>三五十五</span><span class="card du"><span class="tag">读作（念的）</span>三乘五</span><span class="card shi"><span class="tag">算式（写的）</span>3×5=15</span>';}
+  if(kind==='vert'){const m=p[1].match(/^(\d+)([+-])(\d+)(?:([+-])(\d+))?$/);if(!m)return '';const a=+m[1],op=m[2],b=+m[3],op2=m[4],c=m[5]?+m[5]:null;let ans=op==='+'?a+b:a-b;if(c!==null)ans=op2==='+'?ans+c:ans-c;let s='<div class="vert">'+a+'<br>'+op+' '+b;if(c!==null)s+='<br>'+op2+' '+c;s+='<div class="ln">'+ans+'</div></div>';return s;}
+  if(kind==='ruler'){const n=+p[1];let s='<div class="ruler">';for(let i=0;i<=10;i++)s+='<div class="tick" style="left:'+(i*10)+'%"><span>'+i+'</span></div>';s+='<div class="mark" style="left:'+(n*10)+'%"></div></div>';return s+'<div class="figcap">从 0 量起，右端对着 '+n+'，长 '+n+' 厘米</div>';}
+  if(kind==='line'){const t=+p[1],st=+p[2];let s='<div class="nline">';for(let i=0;i<=t;i+=st){s+=(i>0?'<span class="jump"> ──'+st+'──▶ </span>':'')+i;}return s+'</div><div class="figcap">每跳 '+st+'，跳 '+(t/st)+' 次到 '+t+'，是 '+(t/st)+' 个 '+st+'</div>';}
+  if(kind==='cmp'){const[a,b]=p[1].split('-').map(Number);return '<div class="dots" style="text-align:left">'+'●'.repeat(a)+'<br>'+'●'.repeat(b)+'</div><div class="figcap">'+a+' 比 '+b+' 多 '+(a-b)+'，'+a+'-'+b+'='+(a-b)+'</div>';}
+  if(kind==='move'){return '<div><span class="shape">🚗</span><span class="arrow"> ───▶ </span><span class="shape">🚗</span></div><div class="figcap">沿直直的线移动，方向不变</div>';}
+  if(kind==='spin'){return '<div class="shape">🎡</div><div class="figcap">绕着中间的点转动</div>';}
+  return '';
+}
+const main=document.getElementById('main');
+const statusEl=document.getElementById('status');
+const flat=[];
+DATA.forEach((g,gi)=>{
+  const h=document.createElement('h2');h.className='sec-title';h.textContent=g.sec;main.appendChild(h);
+  g.items.forEach(([str,fig])=>{
+    const idx=flat.length;
+    const phrases=str.split('/');
+    const say=phrases.join('');
+    const d=document.createElement('div');d.className='line';
+    phrases.forEach(p=>{
+      const s=document.createElement('span');s.className='ph';s.textContent=p;d.appendChild(s);
+    });
+    const fh=figHTML(fig);
+    if(fh){const fd=document.createElement('div');fd.className='fig';fd.innerHTML=fh;d.appendChild(fd);}
+    d.onclick=()=>playFrom(idx);
+    main.appendChild(d);
+    let pos=0;const starts=phrases.map(p=>{const s=pos;pos+=p.length;return s;});
+    flat.push({show:say,say,phrases,starts,group:gi,el:d,spans:d.querySelectorAll('.ph')});
+  });
+});
+const groupRange=DATA.map((g,gi)=>{
+  const idxs=flat.map((f,i)=>f.group===gi?i:-1).filter(i=>i>+' 句）';
     rb.onclick=()=>playFrom(last);
     flat[last].el.scrollIntoView({behavior:'smooth',block:'center'});
     flat[last].el.classList.add('active');
@@ -187,6 +307,24 @@ document.getElementById('btnPause').onclick=function(){
   if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();this.textContent='▶ 继续';}
   else if(speechSynthesis.paused){speechSynthesis.resume();this.textContent='⏸ 暂停';}
 };
+
+// 默认循环播报（Lin 2026-12-14）：打开自动播，播完跳下一句，最后一句回开头
+(function(){
+  const loopEl=document.getElementById('loop');
+  if(loopEl&&!loopEl.dataset.userSet)loopEl.value='all';
+  let started=false;
+  function autoStart(){
+    if(started||playing)return;started=true;
+    let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
+    playFrom(last>=0&&last<flat.length?last:0);
+  }
+  // 浏览器可能拦自动出声：先试一次，被拦就等第一次点页面再开始
+  setTimeout(autoStart,600);
+  document.addEventListener('pointerdown',function once(){
+    document.removeEventListener('pointerdown',once);
+    if(!playing){started=false;autoStart();}
+  });
+})();
 </script>
 </body>
 </html>
