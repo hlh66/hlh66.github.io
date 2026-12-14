@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📚 二年级数学备课导航 · 按单元整理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#e3f2fd,#fff8e1);color:#263238;padding:18px 14px 50px}
+.wrap{max-width:860px;margin:0 auto}
+h1{text-align:center;font-size:32px;margin:8px 0 4px}
+.sub{text-align:center;color:#546e7a;font-size:17px;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.toolbar button,.toolbar input{font-size:18px;padding:10px 22px;border-radius:999px;border:2px solid #90caf9;background:#fff;cursor:pointer}
+.toolbar input{cursor:text;min-width:220px;text-align:center}
+.unit{background:#fff;border-radius:20px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);overflow:hidden}
+.unit-head{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;user-select:none}
+.unit-icon{font-size:32px}
+.unit-name{font-size:24px;font-weight:800;flex:1}
+.unit-meta{font-size:15px;color:#78909c;font-weight:700}
+.arrow{font-size:22px;transition:transform .25s}
+.unit.open .arrow{transform:rotate(90deg)}
+.lessons{display:none;padding:4px 16px 18px}
+.unit.open .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:#263238;border:2.5px solid #e0e0e0;border-radius:16px;padding:14px 16px;background:#fafafa}
+.card.on{border-color:#66bb6a;background:#f1f8e9}
+.card .nm{font-size:21px;font-weight:800}
+.card .ds{font-size:15px;color:#607d8b;margin-top:4px;line-height:1.5}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.tag.ok{background:#c8e6c9;color:#2e7d32}.tag.pk{background:#e1bee7;color:#6a1b9a}.tag.wait{background:#eeeeee;color:#9e9e9e}
+.foot{text-align:center;color:#90a4ae;font-size:14px;margin-top:22px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>📚 二年级数学备课导航</h1>
+<div class="sub">北师大版二上 · 按单元顺序整理 · 点单元展开/收起</div>
+<div class="toolbar">
+<button onclick="setAll(true)">📂 全部展开</button>
+<button onclick="setAll(false)">📁 全部收起</button>
+<input id="search" placeholder="🔍 搜课名，如：口诀">
+</div>
+<div id="units"></div>
+<div class="foot">每晚新课自动进对应单元 · ✅已上线 🏁带四人PK ⏳待做<br>平板与 GitHub 两份一致，服务器断了也能用 GitHub 版</div>
+</div>
+<script>
+const B='https://hlh66.github.io/';
+const UNITS=[
+ {icon:'➕',name:'第1单元 加与减（一）',lessons:[
+  ['图书角','连加小火车','tsj',1,0],['摘苹果','连减小能手','zpg',1,0],['借阅图书','加减混合大闯关','jyts',1,0],
+  ['收玉米','退位减法大丰收','sym',1,0],['跳绳','比多少','ts',1,0],['套圈游戏','待 Lin 定是否补做','',0,0]]},
+ {icon:'📏',name:'第2单元 测量 + 购物',lessons:[
+  ['教室有多长','测量，待 Lin 定是否补做','',0,0],['课桌有多长','认识厘米，待定','',0,0],['1米有多长','认识米，待定','',0,0],
+  ['买文具','人民币小管家','mwj',1,0],['买衣服','大面额付钱高手','myf',1,0],['小小商店','购物大闯关','xxsd',1,0]]},
+ {icon:'✖️',name:'第3单元 数一数与乘法',lessons:[
+  ['小小清点员','数一数大挑战','xxqd',1,0],['儿童乐园','乘法初体验','etly',1,0],['点子图中的乘法','点子大作战','dzt',1,0],
+  ['动物聚会','几个几','dwjh',1,0],['快乐的动物','倍的认识','kldw',1,0]]},
+ {icon:'🧮',name:'第4单元 乘法口诀（一）',open:1,lessons:[
+  ['文物中的乘法口诀','5的口诀','wwkj',1,1],['做家务','2的口诀 · 摆筷子','zjw',1,1],
+  ['需要几个轮子','3的口诀，下一课','',0,0],['回家路上','口诀应用','',0,0]]},
+ {icon:'🎲',name:'数学好玩 + 综合实践',lessons:[
+  ['猜数游戏','数学好玩','',0,0],['画校园路线图','方向与路线','',0,0],['参加欢乐购物活动','综合实践','',0,0]]},
+ {icon:'➗',name:'第5单元 分一分与除法',lessons:[
+  ['分物游戏','平均分','',0,0],['分水果','平均分两种情况','',0,0],['分糖果','大数目平均分','',0,0],
+  ['分香蕉','除法初步认识','',0,0],['小熊开店','用口诀求商','',0,0],['花园','倍的应用','',0,0]]},
+ {icon:'🔄',name:'第6单元 图形的运动（一）',lessons:[
+  ['折一折，做一做','轴对称','',0,0],['好玩的华容道','平移和旋转','pyxz',1,0]]},
+ {icon:'9️⃣',name:'第7单元 乘法口诀（二）',lessons:[
+  ['有多少张贴画','6的口诀','',0,0],['《西游记》中的乘法口诀','7的口诀','',0,0],
+  ['有多少无人机','8、9的口诀','',0,0],['做个乘法表','九九乘法表','',0,0]]},
+ {icon:'🦒',name:'第8单元 乘除法的应用',lessons:[
+  ['长颈鹿与小鸟','','',0,0],['农家小院','','',0,0]]},
+ {icon:'🎒',name:'学习练习页',open:1,lessons:[
+  ['知识点朗读','112句带图 · 默认循环播报','zsd',1,0],['课本跟读','大字跟读 · 默认循环','kd',1,0],
+  ['数学刷题','46题 · 念题讲解','st',1,0],['PK对战','红蓝两队抢答','pk',1,0],
+  ['每日计算','每天8道+易错小关','js',1,0],['乘除法竞速赛','四人同屏竞速','cfjs',1,1],
+  ['二年级数学乐园','全册视频课程','2s',1,0],['早读视频导航','46个早读视频','zd',1,0],
+  ['教案导航','按单元找教案资源','jiaoan',1,0]]},
+];
+const saved=JSON.parse(localStorage.getItem('erdh-open')||'null');
+function render(){
+ document.getElementById('units').innerHTML=UNITS.map((u,ui)=>{
+  const done=u.lessons.filter(l=>l[3]).length;
+  const open=saved?saved.includes(ui):!!u.open;
+  const cards=u.lessons.map(l=>{
+   const tags=(l[3]?'<span class="tag ok">✅ 已上线</span>':'<span class="tag wait">⏳ 待做</span>')+(l[4]?'<span class="tag pk">🏁 PK</span>':'');
+   const inner=`<div class="nm">${l[0]}${tags}</div><div class="ds">${l[1]||''}</div>`;
+   return l[3]?`<a class="card on" href="${B}${l[2]}/" target="_blank">${inner}</a>`:`<div class="card">${inner}</div>`;
+  }).join('');
+  return `<div class="unit${open?' open':''}" data-ui="${ui}">
+   <div class="unit-head" onclick="toggle(${ui})"><span class="unit-icon">${u.icon}</span>
+   <span class="unit-name">${u.name}</span><span class="unit-meta">${done}/${u.lessons.length} 已上线</span>
+   <span class="arrow">▶</span></div>
+   <div class="lessons">${cards}</div></div>`;
+ }).join('');
+}
+function saveState(){
+ const open=[...document.querySelectorAll('.unit.open')].map(e=>+e.dataset.ui);
+ localStorage.setItem('erdh-open',JSON.stringify(open));
+}
+function toggle(ui){
+ document.querySelector(`.unit[data-ui="${ui}"]`).classList.toggle('open');saveState();
+}
+function setAll(open){
+ document.querySelectorAll('.unit').forEach(e=>e.classList.toggle('open',open));saveState();
+}
+document.getElementById('search').oninput=function(){
+ const kw=this.value.trim();
+ document.querySelectorAll('.unit').forEach(u=>{
+  let hit=false;
+  u.querySelectorAll('.card').forEach(c=>{
+   const show=!kw||c.textContent.includes(kw);
+   c.style.display=show?'':'none';if(show&&kw)hit=true;
+  });
+  if(kw)u.classList.toggle('open',hit);
+ });
+};
+render();
+</script></body></html>
