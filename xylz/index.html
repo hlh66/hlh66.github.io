@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需要几个轮子 · 3和4的口诀</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fff3e0;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:40px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:29px;line-height:1.5}.q{font-size:44px;font-weight:800;margin:16px 0;color:#e65100;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:32px;font-weight:700;padding:22px 4px;border:4px solid #fb8c00;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#ffe0b2;border-color:#e65100}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:25px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#fb8c00;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:34px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🛺🚗</div><h1>需要几个轮子</h1><div class="sub">北师大版二年级上册 · 第4单元 乘法口诀（一）· 第3课时 需要几个轮子 · 3和4的乘法口诀</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">想一想3和4的乘法口诀！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const K3=[["一三","得三",1],["二三","得六",2],["三三","得九",3],["三四","十二",4],["三五","十五",5],["三六","十八",6],["三七","二十一",7],["三八","二十四",8],["三九","二十七",9]];
+const K4=[["一四","得四",1],["二四","得八",2],["三四","十二",3],["四四","十六",4],["四五","二十",5],["四六","二十四",6],["四七","二十八",7],["四八","三十二",8],["四九","三十六",9]];
+function make(){
+ qs=[];
+ for(let n=0;n<10;n++){
+  let story,q,ansText,steps,opts,t=n%5;
+  if(t===0){let base=pick([3,4]);let K=base===3?K3:K4;let k=pick(K);
+   q=`对口令：“${k[0]}”——？`;story="制作口诀卡片，两位同学一组互相问答。";
+   steps=`“${k[0]}${k[1]}”，${base}×${k[2]}=${base*k[2]}。`;
+   ansText=k[1];let others=shuffle(K.filter(x=>x[1]!==k[1])).slice(0,2).map(x=>x[1]);opts=shuffle([k[1],...others]);}
+  else if(t===1){let base=pick([3,4]);let a=rnd(2,9);let ans=base*a;let k=(base===3?K3:K4)[a-1];
+   q=`${base} × ${a} = ?`;story=`用${base}的乘法口诀算一算。`;
+   steps=`口诀“${k[0]}${k[1]}”，${base}×${a}=${ans}。`;
+   ansText=String(ans);let o=new Set([ans]);while(o.size<3){let v=ans+pick([-base,base,base*2,-1,1]);if(v>0)o.add(v)}opts=shuffle([...o].map(String));}
+  else if(t===2){let tri=Math.random()<0.5;let cars=rnd(2,9);let per=tri?3:4;let ans=per*cars;let k=(tri?K3:K4)[cars-1];
+   q=`${cars} 辆${tri?"三轮车":"小汽车"}，一共需要几个轮子？`;
+   story=tri?"三轮车每辆有3个轮子。":"小汽车每辆有4个轮子。";
+   steps=`${cars} 辆就是 ${cars} 个 ${per}，${per}×${cars}=${ans}（个），口诀“${k[0]}${k[1]}”。`;
+   ansText=ans+"个";let o=new Set([ans]);while(o.size<3){let v=ans+pick([-per,per,per*2]);if(v>0)o.add(v)}opts=shuffle([...o].map(x=>x+"个"));}
+  else if(t===3){let probs=[
+    ["3的乘法口诀，后一句的结果比前一句多几？","3","一三得三，下一句的得数总比前一句多3。",["3","4","1"]],
+    ["4的乘法口诀，后一句的结果比前一句多几？","4","4的口诀每句差4：四四十六、四五二十、四六二十四……",["4","3","2"]],
+    ["4的乘法口诀，积的个位按什么顺序循环？","4、8、2、6、0","个位数字呈现4、8、2、6、0的循环模式。",["4、8、2、6、0","2、4、6、8、0","5、0、5、0"]],
+    ["俗话说“不管三七二十一”，知道三七二十一，还能推想出哪句？","三六十八","三七二十一减3就是三六十八，加3就是三八二十四。",["三六十八","三五十五","四七二十八"]],
+    ["“三三得九”能写几道乘法算式？","1道","每句口诀不一定对应两个算式，三三得九只对应3×3=9。",["1道","2道","3道"]],
+    ["忘记四四的结果了，可以怎样推算？","接着三四十二往后数","三四十二，再加4就是四四十六，这叫推算法。",["接着三四十二往后数","从头背2的口诀","随便猜一个数"]]];
+   let p=pick(probs);q=p[0];story="编口诀、记口诀都有小窍门。";steps=p[2];ansText=p[1];opts=shuffle([...p[3]]);}
+  else{let seqs=[
+    ["20，24，28，？，？",32,"每次加4：20、24、28、32、36，相应口诀四五二十、四六二十四、四七二十八……"],
+    ["27，24，21，？，？",18,"每次减3：27、24、21、18、15，相应口诀三九二十七、三八二十四、三七二十一……"],
+    ["3，6，9，？，？",12,"每次加3：3、6、9、12、15，这是3的口诀得数。"],
+    ["36，32，28，？，？",24,"每次减4：36、32、28、24、20，这是4的口诀得数倒着数。"]];
+   let s=pick(seqs);q=`找规律填一填：${s[0]}`;story="练一练：找规律，填一填，说说相应的乘法口诀。";
+   steps=s[2];ansText=String(s[1]);let o=new Set([s[1]]);while(o.size<3){let v=s[1]+pick([-4,-3,3,4]);if(v>0)o.add(v)}opts=shuffle([...o].map(String));}
+  qs.push({story,q,ansText,steps,opts});
+ }
+ window.__qs=qs;
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;document.getElementById("q").textContent=q.q;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="想一想3和4的乘法口诀！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ansText){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，你真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，再想一想。<br>${q.steps}<br>正确答案是 ${q.ansText}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，3和4的口诀你背熟啦！":"多摆几次筷子数一数：1双2根，2双4根！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div><!-- ===== 四人PK模式（2026-12-14 模板，照乘除法竞速赛 cfjs 四人同屏） ===== -->
+<style>
+#pkBar{margin:14px 0}
+#pkBar button{font-size:24px;padding:12px 30px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin:0 6px}
+#pkBar button.off{background:#e1bee7;color:#6a1b9a}
+#pk{display:none;max-width:1280px;margin:0 auto;padding:0 10px 30px}
+.pk-top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800;margin:8px 4px}
+.pk-tracks{display:grid;gap:6px;margin-bottom:12px}
+.pk-track{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.65);border-radius:12px;padding:4px 10px;overflow:hidden;font-size:20px;font-weight:700}
+.pk-road{flex:1;position:relative;height:34px}
+.pk-road::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#9e9e9e 0 14px,transparent 14px 24px)}
+.pk-car{position:absolute;top:0;font-size:28px;transition:left .5s}
+.pk-boards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pk-board{border-radius:20px;padding:16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:center}
+.pk-head{font-size:26px;font-weight:800}
+.pk-score{font-size:20px;font-weight:700;margin:2px 0 8px}
+.pk-story{font-size:17px;min-height:44px;line-height:1.4}
+.pk-q{font-size:30px;font-weight:800;margin:8px 0;line-height:1.3;min-height:78px}
+.pk-opts{display:grid;gap:10px}
+.pk-opt{font-size:26px;font-weight:700;padding:16px 4px;border-radius:14px;background:#fff;cursor:pointer}
+.pk-opt.right{background:#c8e6c9!important}
+.pk-opt.wrong{background:#ffcdd2!important}
+.pk-msg{font-size:17px;min-height:66px;margin-top:10px;line-height:1.45}
+.pk-done{font-size:30px;font-weight:800;padding:30px 0}
+#pkModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center}
+#pkModal .box{background:#fff;border-radius:24px;padding:30px 36px;text-align:center;max-width:520px;width:92%}
+#pkModal .rank{font-size:28px;font-weight:800;line-height:1.7;text-align:left}
+#pkModal button{font-size:26px;padding:12px 36px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin-top:14px}
+@media(max-width:900px){.pk-boards{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="pkBar"><button id="btnSingle">👤 单人练习</button><button id="btnPK" class="off">🏁 四人PK</button></div>
+<div id="pk">
+  <div class="pk-top"><span>🏁 四人PK · 每人10题，谁先冲线谁赢</span><span id="pkClock">00:00</span></div>
+  <div class="pk-tracks" id="pkTracks"></div>
+  <div class="pk-boards" id="pkBoards"></div>
+</div>
+<div id="pkModal"><div class="box"><div style="font-size:40px;font-weight:800">🏆 比赛结束</div><div class="rank" id="pkRank"></div><button onclick="pkStart()">再比一次 🔁</button></div></div>
+<script>
+(function(){
+const PLAYERS=[
+ {name:'小兔',face:'🐰',car:'🚗',bg:'#ffebee',c:'#e53935'},
+ {name:'公鸡',face:'🐔',car:'🏍️',bg:'#e3f2fd',c:'#1e88e5'},
+ {name:'熊猫',face:'🐼',car:'🚙',bg:'#e8f5e9',c:'#43a047'},
+ {name:'小虎',face:'🐯',car:'🏎️',bg:'#fff3e0',c:'#fb8c00'}];
+let P=[],t0=0,timer=null,finished=0;
+const $=id=>document.getElementById(id);
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+window.pkStart=function(){
+  clearInterval(timer);finished=0;$('pkModal').style.display='none';
+  P=PLAYERS.map((p,i)=>{make();const set=JSON.parse(JSON.stringify(window.__qs));return{...p,i,qs:set,idx:0,score:0,done:false,ms:null,lock:false};});
+  t0=Date.now();
+  timer=setInterval(()=>{$('pkClock').textContent=fmt(Date.now()-t0);},500);
+  build();renderTracks();
+};
+function build(){
+  $('pkBoards').innerHTML=P.map(p=>`
+   <div class="pk-board" style="background:${p.bg};border:4px solid ${p.c}">
+    <div class="pk-head">${p.face} ${p.name}</div>
+    <div class="pk-score" id="pkScore${p.i}">⭐ 0 分 · 第 1/10 题</div>
+    <div id="pkBody${p.i}"></div>
+   </div>`).join('');
+  P.forEach(p=>showQ(p));
+}
+function renderTracks(){
+  $('pkTracks').innerHTML=P.map(p=>`
+   <div class="pk-track"><span>${p.face}${p.name}</span>
+    <div class="pk-road"><span class="pk-car" style="left:${Math.min(92,p.idx*10)}%">${p.car}</span></div>
+    <span>🏁</span><span>${p.score}分</span></div>`).join('');
+}
+function showQ(p){
+  const body=$('pkBody'+p.i);
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  if(p.done){body.innerHTML=`<div class="pk-done">${finished===1?'🏆 冠军！':'✅ 完成啦'}<br>${p.score} 分<br>${fmt(p.ms)}</div>`;return;}
+  const q=p.qs[p.idx];
+  body.innerHTML=`<div class="pk-story">${q.story}</div><div class="pk-q">${q.q}</div>
+   <div class="pk-opts">${q.opts.map((v,j)=>`<button class="pk-opt" style="border:3.5px solid ${p.c}" data-p="${p.i}" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="pk-msg" id="pkMsg${p.i}"></div>`;
+  body.querySelectorAll('.pk-opt').forEach(btn=>btn.onclick=()=>answer(p,btn));
+}
+function answer(p,btn){
+  if(p.lock||p.done)return;p.lock=true;
+  const q=p.qs[p.idx];const ok=btn.dataset.v===q.ansText;
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)p.score++;
+  $('pkMsg'+p.i).innerHTML=(ok?'🎉 答对啦！':'💗 正确答案是 '+q.ansText+'。')+'<br>'+q.steps;
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  setTimeout(()=>{
+    p.idx++;p.lock=false;
+    if(p.idx>=10){p.done=true;p.ms=Date.now()-t0;finished++;}
+    renderTracks();showQ(p);
+    if(finished>=4){clearInterval(timer);showRank();}
+  },ok?900:2600);
+}
+function showRank(){
+  const sorted=[...P].sort((a,b)=>b.score-a.score||a.ms-b.ms);
+  const medal=['🥇','🥈','🥉','4️⃣'];
+  $('pkRank').innerHTML=sorted.map((p,j)=>`${medal[j]} ${p.face} ${p.name} — ${p.score} 分（${fmt(p.ms)}）`).join('<br>');
+  $('pkModal').style.display='flex';
+}
+function setMode(pk){
+  document.querySelector('.wrap').style.display=pk?'none':'';
+  $('pk').style.display=pk?'block':'none';
+  $('btnPK').classList.toggle('off',!pk);
+  $('btnSingle').classList.toggle('off',pk);
+  if(pk)window.pkStart();else{clearInterval(timer);make();i=0;score=0;document.getElementById('score').textContent='⭐ 得分：0';show();}
+}
+$('btnPK').onclick=()=>setMode(true);
+$('btnSingle').onclick=()=>setMode(false);
+})();
+</script>
+</body></html>
