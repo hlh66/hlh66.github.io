@@ -68,4 +68,114 @@ function check(btn,v,q){
 }
 document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，几个几你都说得清！":"多练几遍，先数清是几个几，再列乘法算式！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
 make();show();
-</script></div></body></html>
+</script></div><!-- ===== 四人PK模式（2026-12-14 模板，照乘除法竞速赛 cfjs 四人同屏） ===== -->
+<style>
+#pkBar{margin:14px 0}
+#pkBar button{font-size:24px;padding:12px 30px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin:0 6px}
+#pkBar button.off{background:#e1bee7;color:#6a1b9a}
+#pk{display:none;max-width:1280px;margin:0 auto;padding:0 10px 30px}
+.pk-top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800;margin:8px 4px}
+.pk-tracks{display:grid;gap:6px;margin-bottom:12px}
+.pk-track{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.65);border-radius:12px;padding:4px 10px;overflow:hidden;font-size:20px;font-weight:700}
+.pk-road{flex:1;position:relative;height:34px}
+.pk-road::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#9e9e9e 0 14px,transparent 14px 24px)}
+.pk-car{position:absolute;top:0;font-size:28px;transition:left .5s}
+.pk-boards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pk-board{border-radius:20px;padding:16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:center}
+.pk-head{font-size:26px;font-weight:800}
+.pk-score{font-size:20px;font-weight:700;margin:2px 0 8px}
+.pk-story{font-size:17px;min-height:44px;line-height:1.4}
+.pk-q{font-size:30px;font-weight:800;margin:8px 0;line-height:1.3;min-height:78px}
+.pk-opts{display:grid;gap:10px}
+.pk-opt{font-size:26px;font-weight:700;padding:16px 4px;border-radius:14px;background:#fff;cursor:pointer}
+.pk-opt.right{background:#c8e6c9!important}
+.pk-opt.wrong{background:#ffcdd2!important}
+.pk-msg{font-size:17px;min-height:66px;margin-top:10px;line-height:1.45}
+.pk-done{font-size:30px;font-weight:800;padding:30px 0}
+#pkModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center}
+#pkModal .box{background:#fff;border-radius:24px;padding:30px 36px;text-align:center;max-width:520px;width:92%}
+#pkModal .rank{font-size:28px;font-weight:800;line-height:1.7;text-align:left}
+#pkModal button{font-size:26px;padding:12px 36px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin-top:14px}
+@media(max-width:900px){.pk-boards{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="pkBar"><button id="btnSingle">👤 单人练习</button><button id="btnPK" class="off">🏁 四人PK</button></div>
+<div id="pk">
+  <div class="pk-top"><span>🏁 四人PK · 每人10题，谁先冲线谁赢</span><span id="pkClock">00:00</span></div>
+  <div class="pk-tracks" id="pkTracks"></div>
+  <div class="pk-boards" id="pkBoards"></div>
+</div>
+<div id="pkModal"><div class="box"><div style="font-size:40px;font-weight:800">🏆 比赛结束</div><div class="rank" id="pkRank"></div><button onclick="pkStart()">再比一次 🔁</button></div></div>
+<script>
+(function(){
+const PLAYERS=[
+ {name:'小兔',face:'🐰',car:'🚗',bg:'#ffebee',c:'#e53935'},
+ {name:'公鸡',face:'🐔',car:'🏍️',bg:'#e3f2fd',c:'#1e88e5'},
+ {name:'熊猫',face:'🐼',car:'🚙',bg:'#e8f5e9',c:'#43a047'},
+ {name:'小虎',face:'🐯',car:'🏎️',bg:'#fff3e0',c:'#fb8c00'}];
+let P=[],t0=0,timer=null,finished=0;
+const $=id=>document.getElementById(id);
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+window.pkStart=function(){
+  clearInterval(timer);finished=0;$('pkModal').style.display='none';
+  P=PLAYERS.map((p,i)=>{make();const set=JSON.parse(JSON.stringify(window.__qs));return{...p,i,qs:set,idx:0,score:0,done:false,ms:null,lock:false};});
+  t0=Date.now();
+  timer=setInterval(()=>{$('pkClock').textContent=fmt(Date.now()-t0);},500);
+  build();renderTracks();
+};
+function build(){
+  $('pkBoards').innerHTML=P.map(p=>`
+   <div class="pk-board" style="background:${p.bg};border:4px solid ${p.c}">
+    <div class="pk-head">${p.face} ${p.name}</div>
+    <div class="pk-score" id="pkScore${p.i}">⭐ 0 分 · 第 1/10 题</div>
+    <div id="pkBody${p.i}"></div>
+   </div>`).join('');
+  P.forEach(p=>showQ(p));
+}
+function renderTracks(){
+  $('pkTracks').innerHTML=P.map(p=>`
+   <div class="pk-track"><span>${p.face}${p.name}</span>
+    <div class="pk-road"><span class="pk-car" style="left:${Math.min(92,p.idx*10)}%">${p.car}</span></div>
+    <span>🏁</span><span>${p.score}分</span></div>`).join('');
+}
+function showQ(p){
+  const body=$('pkBody'+p.i);
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  if(p.done){body.innerHTML=`<div class="pk-done">${finished===1?'🏆 冠军！':'✅ 完成啦'}<br>${p.score} 分<br>${fmt(p.ms)}</div>`;return;}
+  const q=p.qs[p.idx];
+  body.innerHTML=`<div class="pk-story">${q.story}</div><div class="pk-q">${q.q}</div>
+   <div class="pk-opts">${q.opts.map((v,j)=>`<button class="pk-opt" style="border:3.5px solid ${p.c}" data-p="${p.i}" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="pk-msg" id="pkMsg${p.i}"></div>`;
+  body.querySelectorAll('.pk-opt').forEach(btn=>btn.onclick=()=>answer(p,btn));
+}
+function answer(p,btn){
+  if(p.lock||p.done)return;p.lock=true;
+  const q=p.qs[p.idx];const ok=btn.dataset.v===q.ansText;
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)p.score++;
+  $('pkMsg'+p.i).innerHTML=(ok?'🎉 答对啦！':'💗 正确答案是 '+q.ansText+'。')+'<br>'+q.steps;
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  setTimeout(()=>{
+    p.idx++;p.lock=false;
+    if(p.idx>=10){p.done=true;p.ms=Date.now()-t0;finished++;}
+    renderTracks();showQ(p);
+    if(finished>=4){clearInterval(timer);showRank();}
+  },ok?900:2600);
+}
+function showRank(){
+  const sorted=[...P].sort((a,b)=>b.score-a.score||a.ms-b.ms);
+  const medal=['🥇','🥈','🥉','4️⃣'];
+  $('pkRank').innerHTML=sorted.map((p,j)=>`${medal[j]} ${p.face} ${p.name} — ${p.score} 分（${fmt(p.ms)}）`).join('<br>');
+  $('pkModal').style.display='flex';
+}
+function setMode(pk){
+  document.querySelector('.wrap').style.display=pk?'none':'';
+  $('pk').style.display=pk?'block':'none';
+  $('btnPK').classList.toggle('off',!pk);
+  $('btnSingle').classList.toggle('off',pk);
+  if(pk)window.pkStart();else{clearInterval(timer);make();i=0;score=0;document.getElementById('score').textContent='⭐ 得分：0';show();}
+}
+$('btnPK').onclick=()=>setMode(true);
+$('btnSingle').onclick=()=>setMode(false);
+})();
+</script>
+</body></html>
