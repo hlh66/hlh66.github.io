@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-16 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"二十三、教育学 · 第十二批必背", items:[
+  ["关爱学生的内涵","关爱学生是师德的灵魂，要求教师关心爱护全体学生，尊重学生人格，平等公正对待学生；对学生严慈相济，做学生良师益友；保护学生安全，关心学生健康，维护学生权益；不讽刺、挖苦、歧视学生，不体罚或变相体罚学生。"],
+  ["教育的经济功能","教育的经济功能表现在：教育是劳动力再生产的重要手段，能把潜在劳动力转化为现实劳动力；教育是科学知识再生产的重要手段；教育是发展科学技术的重要手段，能促进科技创新和成果转化。教育对经济发展起着基础性和先导性作用。"],
+  ["课程评价的模式","课程评价的模式主要有：目标评价模式，以课程目标为评价依据；目标游离评价模式，关注课程实施的实际效果；CIPP模式，包括背景评价、输入评价、过程评价、成果评价；外观评价模式，注重对课程的全面描述和判断。"],
+  ["教学重难点的确定","教学重点是教材中最基本、最重要的知识和技能，是教学的核心内容；教学难点是学生不易理解和掌握的内容。确定重难点要依据课程标准、教材内容和学生的实际水平。教学中要突出重点、突破难点，合理分配教学时间和精力。"],
+  ["课堂导入的方法","课堂导入的方法有：直接导入，开门见山揭示课题；复习导入，由旧知识引出新知识；问题导入，设置疑问激发思考；情境导入，创设情境引起兴趣；故事导入，用故事吸引学生。导入要简洁明快、目的明确、富有启发性。"],
+  ["课堂小结的方法","课堂小结的方法有：归纳总结，梳理本节课的主要内容；比较鉴别，对比易混淆的知识点；拓展延伸，把知识引向课外；练习巩固，通过练习检验学习效果；悬念设置，为下一节课做铺垫。好的小结能帮助学生形成完整的知识结构。"],
+  ["课外作业的要求","布置课外作业要做到：内容符合教学目标和学生实际；分量适当，不加重学生负担；形式多样，兼顾书面、口头和实践作业；要求明确，学生知道怎么做；及时批改讲评，反馈学习情况。作业是课堂教学的延伸，要发挥巩固和反馈作用。"],
+  ["成长记录袋评价","成长记录袋评价是收集学生学习过程中的作品、记录等资料，展示学生进步和成就的评价方法。它的特点有：关注学习过程；评价主体多元，学生参与评价；内容丰富多样；促进学生自我反思。成长记录袋是新课程倡导的评价方式之一。"],
+  ["教师的考核与评价","教师考核评价的内容包括思想政治素质、业务水平、工作态度和工作业绩。考核要坚持客观公正、民主公开的原则，听取学生、家长和同事的意见。考核结果是教师聘任、晋升、奖惩的重要依据，要发挥考核的激励和导向作用。"],
+  ["义务教育的均衡发展","义务教育均衡发展是指在义务教育阶段，合理配置教育资源，缩小区域、城乡、校际差距，让每个孩子都能享受公平而有质量的教育。推进均衡发展要加大投入、改善薄弱学校办学条件、合理配置教师资源、保障特殊群体受教育权利。"],
+  ["学习型社会","学习型社会是指全民学习、终身学习的社会，学习成为每个人的生活方式。建设学习型社会要建立终身教育体系，发展各类教育，营造学习氛围，提供学习资源。学习型社会是教育现代化的重要标志，也是社会发展的必然趋势。"],
+  ["组织家长会的方法","组织家长会要做到：准备充分，明确会议目的和内容；尊重家长，平等沟通，不告状、不指责；介绍学生在校表现，既报喜也报忧；传授家庭教育方法，指导家长科学育儿；听取家长意见，形成教育合力。家长会是家校沟通的重要形式。"]
+ ]},
+ {sec:"二十四、教育心理学 · 第十二批必背", items:[
+  ["错觉","错觉是对客观事物不正确的知觉，如大小错觉、形状错觉、方向错觉等。错觉的产生与知觉的条件、个体的经验和心理状态有关。错觉不同于幻觉，它有客观刺激物存在。教师可以利用错觉原理设计教学，也要注意避免错觉带来的误解。"],
+  ["情绪的种类：心境、激情与应激","情绪分为三种状态：心境是微弱而持久的情绪状态，如愉快、忧愁，能影响人的全部行为；激情是强烈的、爆发式的情绪状态，如狂喜、愤怒，持续时间短；应激是出乎意料的紧张情况下产生的情绪状态，如考试紧张、突发事件中的惊慌。"],
+  ["能力的种类","能力按不同标准分为：一般能力，如观察力、记忆力、思维力，是完成各种活动都需要的；特殊能力，如音乐能力、绘画能力，是完成某种专业活动需要的；模仿能力，仿效他人的言行；创造能力，产生新思想、创造新产品的能力。"],
+  ["性格的结构","性格的结构包括四个方面：态度特征，对现实的态度，如勤奋、懒惰；意志特征，对行为的调节控制，如果断、优柔寡断；情绪特征，情绪活动的强度和稳定性；理智特征，认知活动中的特点，如独立思考、善于分析。"],
+  ["自尊与自信","自尊是个体对自己价值的评价和体验，自信是个体对自己能力的确信。自尊心强的学生学习积极性高、抗挫折能力强；自尊心过强或过弱都不利于发展。教师要保护学生的自尊心，培养学生的自信心，多鼓励、少批评。"],
+  ["团体辅导","团体辅导是在团体情境下进行的心理辅导，通过团体成员的互动、分享和支持，促进个体的成长。团体辅导的优点有：效率高，一次辅导多人；成员之间相互学习；提供真实的社交情境。学校心理辅导常用团体辅导形式。"],
+  ["记忆的策略","提高记忆效果的策略有：明确记忆目的，提高记忆自觉性；理解记忆材料，在理解基础上记忆；运用多种感官参与记忆；及时复习，防止遗忘；分散复习与集中复习结合；运用记忆术，如联想、谐音、位置记忆法等。"],
+  ["幻想","幻想是与个人愿望相联系并指向未来的想象，分为积极幻想和消极幻想。积极幻想能激励人努力奋斗，如理想、梦想；消极幻想使人脱离现实、空想度日。教师要引导学生树立远大理想，把幻想转化为奋斗的动力。"],
+  ["动机的种类","动机按不同标准分为：生理性动机和社会性动机；内部动机和外部动机；主导性动机和辅助性动机；近景性动机和远景性动机。学习动机是推动学生学习的内部动力，教师要激发和培养学生良好的学习动机。"],
+  ["兴趣的品质","兴趣的品质包括：兴趣的广度，兴趣范围的大小；兴趣的中心，兴趣集中的程度；兴趣的稳定性，兴趣持续时间的长短；兴趣的效能，兴趣对活动推动作用的大小。教师要培养学生广泛而稳定的学习兴趣。"],
+  ["学业不良的原因","学生学业不良的原因有：智力因素，智力发展迟缓；非智力因素，学习动机不足、意志薄弱；家庭因素，家庭环境不良、教育方式不当；学校因素，教学方法不适、师生关系紧张；社会因素，不良社会风气的影响。要综合分析、对症下药。"],
+  ["感觉的种类","感觉分为外部感觉和内部感觉：外部感觉接受外部刺激，包括视觉、听觉、嗅觉、味觉、皮肤觉；内部感觉接受内部刺激，包括运动觉、平衡觉、机体觉。感觉是认识的起点，是一切复杂心理活动的基础。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=12, TOTAL_BATCHES=12;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
