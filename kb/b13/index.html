@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-17 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"二十五、教育学 · 第十三批必背", items:[
+  ["教育的政治功能","教育的政治功能表现在：教育培养政治人才，为社会输送各级管理人才；教育传播政治思想，维护社会政治稳定；教育促进政治民主化，提高公民的政治素养；教育通过培养人来影响政治。教育与政治相互影响、相互制约。"],
+  ["我国现行学制","我国现行学制包括：幼儿教育，幼儿园三年；初等教育，小学六年；中等教育，初中三年、高中三年；高等教育，大学本科四年等。我国实行九年义务教育，包括小学和初中。学制是学校教育制度的核心，体现国家的教育方针。"],
+  ["国家课程、地方课程与校本课程","我国实行国家、地方、学校三级课程管理：国家课程由国家统一制定，保证教育的基本质量；地方课程由地方根据本地实际开发；校本课程由学校根据办学特色和学生需要开发。三级课程相互补充，共同促进学生发展。"],
+  ["讨论法与谈话法","讨论法是学生在教师指导下，围绕问题各抒己见、相互交流的教学方法，能培养学生的思维和表达能力。谈话法是教师通过问答引导学生思考、获得知识的方法，分为启发性谈话和复习性谈话。两种方法都要注意问题设计和课堂组织。"],
+  ["练习法与实验法","练习法是学生在教师指导下，通过反复练习形成技能技巧的方法，如书写练习、计算练习。实验法是学生通过实验操作获得知识、培养能力的方法。练习要目的明确、循序渐进；实验要准备充分、指导得当、注意安全。"],
+  ["陶冶教育法","陶冶教育法是通过创设良好的教育情境，潜移默化地影响学生的德育方法，包括人格感化、环境陶冶、艺术陶冶等。它的特点是寓教于境、润物无声。教师要优化校园环境，发挥自身人格魅力，用美的环境熏陶学生。"],
+  ["班集体的发展阶段","班集体的形成经历三个阶段：组建阶段，班级刚成立，学生彼此陌生，靠教师组织；核心初步形成阶段，班干部开始发挥作用，班级有了凝聚力；集体成熟阶段，班级形成共同目标和良好班风，学生能自我管理。"],
+  ["教师的人格魅力","教师的人格魅力是教师在品德、学识、情感等方面对学生产生的吸引力和影响力。具有人格魅力的教师热爱学生、学识渊博、言行一致、幽默风趣。教师的人格魅力是重要的教育力量，能潜移默化地影响学生的成长。"],
+  ["师生关系的模式","师生关系的模式主要有：专制型，教师权威至上，学生被动服从；放任型，教师不管不问，学生放任自流；民主型，师生平等交流，学生积极主动。民主型师生关系最有利于学生发展，教师要建立民主、平等、和谐的师生关系。"],
+  ["全面发展教育的组成","全面发展教育由德育、智育、体育、美育、劳动教育五部分组成。德育培养品德，智育传授知识，体育增强体质，美育陶冶情操，劳动教育培养劳动观念和技能。五育相互联系、相互促进，共同培养全面发展的人。"],
+  ["体育与美育","体育的任务是增强学生体质，传授体育知识技能，培养运动习惯和意志品质。美育的任务是培养学生的审美观念、审美能力和创造美的能力。体育和美育都是全面发展教育的重要组成部分，要开齐开足课程，促进学生身心健康。"],
+  ["心理健康教育的目标","心理健康教育的目标是提高全体学生的心理素质，培养他们积极乐观、健康向上的心理品质，充分开发心理潜能，促进学生身心和谐可持续发展。具体包括学会学习、学会生活、学会交往、学会做人等方面。"]
+ ]},
+ {sec:"二十六、教育心理学 · 第十三批必背", items:[
+  ["观察力的培养","观察力是有目的、有计划、比较持久的知觉能力。培养观察力要做到：明确观察目的和任务；做好观察准备，掌握观察方法；观察时认真细致、多感官参与；及时记录观察结果；引导学生比较、分析，提高观察的敏锐性。"],
+  ["表象","表象是头脑中出现的关于事物的形象，是感知过的事物在头脑中的再现。表象具有直观性和概括性，是从感知到思维的过渡环节。表象在记忆、想象和思维中起重要作用，教师要丰富学生的表象储备，促进知识理解。"],
+  ["想象的品质","想象的品质包括：想象的主动性，自觉进行想象；想象的丰富性，想象内容丰富多样；想象的生动性，想象形象鲜明逼真；想象的新颖性，想象独特有创造性。教师要通过阅读、观察、实践等活动培养学生的想象力。"],
+  ["情感的种类：道德感、理智感与美感","情感分为三种：道德感是根据道德标准评价自己或他人行为时产生的情感，如爱国感、责任感；理智感是在智力活动中产生的情感，如求知欲、好奇心；美感是根据审美标准评价事物时产生的情感，如欣赏自然美、艺术美。"],
+  ["自制力","自制力是善于控制和支配自己行动的意志品质，表现为能克制冲动、抵制诱惑、遵守纪律。培养自制力要做到：明确行为规范；从小事做起，严格要求自己；进行自我监督和自我评价；教师以身作则，树立榜样。"],
+  ["好奇心","好奇心是对新奇事物产生兴趣、想要探究的心理倾向，是学习的内在动力。好奇心强的学生求知欲旺盛、思维活跃。教师要保护学生的好奇心，创设问题情境，鼓励提问和探究，把好奇心转化为持久的学习兴趣。"],
+  ["气质与性格的关系","气质和性格都是人格的组成部分：气质受遗传影响大，表现早，变化慢，无好坏之分；性格受环境教育影响大，形成晚，可以改变，有好坏之分。气质影响性格的表现方式，性格可以掩盖和改造气质。教育要因材施教。"],
+  ["自我评价","自我评价是学生对自己的能力、品德、行为等方面的认识和判断。小学生自我评价的特点是：从具体到抽象，从外部行为到内心品质，从片面到全面。教师要引导学生正确评价自己，既看到优点，也认识不足。"],
+  ["归因的维度","归因理论把成败原因分为三个维度：内部与外部，如能力、努力是内部原因，运气、任务难度是外部原因；稳定与不稳定，如能力稳定，努力不稳定；可控与不可控，如努力可控，运气不可控。引导学生把成败归因于努力最有利于学习。"],
+  ["问题行为的矫正","矫正学生问题行为的方法有：行为矫正法，用强化塑造良好行为；认知矫正法，改变学生的错误认知；情绪疏导法，帮助学生宣泄不良情绪；环境改变法，消除引起问题行为的因素。矫正要耐心细致、持之以恒。"],
+  ["知觉的种类","知觉按主导感官分为视知觉、听知觉、触知觉等；按反映对象分为空间知觉、时间知觉、运动知觉。空间知觉反映物体的形状、大小、方位；时间知觉反映时间的长短和顺序；运动知觉反映物体的运动状态。"],
+  ["智力的结构","关于智力结构的理论有：斯皮尔曼的二因素说，认为智力由一般因素和特殊因素构成；瑟斯顿的群因素说，认为智力由七种基本能力构成；吉尔福特的三维结构模型；加德纳的多元智力理论；斯滕伯格的三元智力理论。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=13, TOTAL_BATCHES=13;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
