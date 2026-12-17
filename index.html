@@ -27,6 +27,8 @@ body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;backgr
 .logo{font-size:18px;font-weight:700;letter-spacing:1px;flex:1;color:var(--fg)}
 #themeBtn{font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 9px;line-height:1}
 #themeBtn:hover{border-color:var(--acc);color:var(--acc)}
+#padBtn{font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--acc);background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:4px 9px;line-height:1;text-decoration:none;white-space:nowrap}
+#padBtn:hover{background:var(--acc);color:var(--acc-fg)}
 .brand-sub{padding:0 14px 10px;font-size:12.5px;color:var(--fg2);border-bottom:1px solid var(--line);line-height:1.6}
 .searchbox{padding:12px 14px;border-bottom:1px solid var(--line)}
 .searchbox input{width:100%;height:36px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;outline:0}
@@ -150,7 +152,7 @@ body.resizing{cursor:col-resize;user-select:none}
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><div class="logo">洪老师的数学乐园</div><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
+  <div class="brand"><div class="logo">洪老师的数学乐园</div><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><a id="padBtn" href="http://192.168.123.38:5000/" title="切换到平板工作台">📱 平板</a><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
   <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
   <div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
   <nav class="cats" id="catMenu"></nav>
