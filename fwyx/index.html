@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分物游戏 · 平均分</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#fff3e0;color:#263238;text-align:center}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}h1{font-size:40px;margin:10px 0 4px}.sub{font-size:22px;color:#546e7a}
+.card{background:#fff;border-radius:24px;padding:28px 20px;margin:20px 0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.story{font-size:29px;line-height:1.5}.q{font-size:44px;font-weight:800;margin:16px 0;color:#e65100;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.opt{font-size:32px;font-weight:700;padding:22px 4px;border:4px solid #fb8c00;border-radius:18px;background:#fff;cursor:pointer}
+.opt.right{background:#ffe0b2;border-color:#e65100}.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.msg{font-size:25px;min-height:76px;margin-top:18px;line-height:1.5}.bar{font-size:24px;display:flex;justify-content:space-between}
+button.next{font-size:28px;padding:14px 42px;border:0;border-radius:999px;background:#fb8c00;color:#fff;cursor:pointer;display:none}
+.stars{font-size:44px}.emoji{font-size:64px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.q{font-size:34px}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<div class="emoji">🐵🍑</div><h1>分物游戏</h1><div class="sub">北师大版二年级上册 · 第4单元 乘法口诀（一）· 第5单元第1课时 分物游戏 · 平均分</div>
+<div class="bar"><span id="prog">第 1 / 10 题</span><span id="score">⭐ 得分：0</span></div>
+<div class="card"><div class="story" id="story"></div><div class="q" id="q"></div><div class="opts" id="opts"></div><div class="msg" id="msg">每份分得一样多，才是平均分！</div><button class="next" id="next">下一题 ➜</button></div>
+<div class="card" id="end" style="display:none"><div class="stars" id="stars"></div><div class="story" id="endtxt"></div><br><button class="next" style="display:inline-block" onclick="location.reload()">再玩一次 🔁</button></div>
+<script>
+let i=0,score=0,qs=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(let k=a.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function make(){
+ qs=[];
+ for(let n=0;n<10;n++){
+  let story,q,ansText,steps,opts,t=n%5;
+  if(t===0){let probs=[
+    ["把一些物品分成几份，每份分得的数量同样多，叫什么？","平均分","每份分得一样多，就是平均分，这样分最公平。",["平均分","随便分","不公平分"]],
+    ["两只猴子分4个桃，一只分1个，一只分3个，这是平均分吗？","不是","两只猴子分的数量不一样多，不是平均分；每只分2个才是平均分。",["不是","是","分完就行"]],
+    ["4支铅笔平均分给2个小朋友，每人分几支？","2支","每人分得一样多，2+2=4，每人2支。",["2支","1支","3支"]]];
+   let p=pick(probs);q=p[0];story="排排坐，吃果果，你一个，我一个。";steps=p[2];ansText=p[1];opts=shuffle([...p[3]]);}
+  else if(t===1){let per=pick([2,3,4,5]);let groups=pick([2,3]);let total=per*groups;
+   let items=pick([["骨头","小狗","根"],["胡萝卜","兔子","根"],["桃子","猴子","个"],["糖果","小朋友","颗"]]);
+   q=`${total}${items[2]}${items[0]}平均分给${groups}只${items[1]}，每只分到几${items[2]}？`;
+   story="每只分到的数量一样多，就是平均分。";
+   steps=`把${total}平均分成${groups}份，每份${per}，因为${groups}个${per}是${total}。`;
+   ansText=per+items[2];opts=shuffle([per+items[2],(per+1)+items[2],(per-1)+items[2]]);}
+  else if(t===2){let probs=[
+    ["15根胡萝卜，每个袋子装3根，需要几个袋子？","5个","3根装一袋，3、6、9、12、15，正好装5袋。",["5个","3个","4个"]],
+    ["15根胡萝卜，每个袋子装5根，需要几个袋子？","3个","5根装一袋，5、10、15，正好装3袋。",["3个","5个","2个"]],
+    ["12个蘑菇平均放在3个篮子里，每个篮子放几个？","4个","每篮一样多，4+4+4=12，每个篮子4个。",["4个","3个","6个"]]];
+   let p=pick(probs);q=p[0];story="用小棒摆一摆，分一分。";steps=p[2];ansText=p[1];opts=shuffle([...p[3]]);}
+  else if(t===3){let probs=[
+    ["平均分15根骨头给3只小狗，可以怎样分？","1根1根地分，也可以5根5根地分","可以1个1个地分、2个2个地分、3个3个地分，直到分完，每只都是5根。",["1根1根地分，也可以5根5根地分","全给一只小狗","谁抢到算谁的"]],
+    ["11个小朋友拔河，1人当裁判，其余分成2组，怎样分公平？","每组5人","11-1=10，把10个人平均分成2份，每份5人。",["每组5人","每组6人","一组4人一组6人"]],
+    ["三根小棒搭一个三角形，12根小棒能搭几个三角形？","4个","每3根搭一个，3、6、9、12，能搭4个。",["4个","3个","6个"]]];
+   let p=pick(probs);q=p[0];story="分一分，说一说你是怎样分的。";steps=p[2];ansText=p[1];opts=shuffle([...p[3]]);}
+  else{let per=pick([2,3,4]);let groups=pick([3,4]);let total=per*groups;
+   q=`把${total}个苹果平均分成${groups}份，每份几个？`;
+   story="就是把总数平均分成几份，求每份是多少。";
+   steps=`${groups}份每份${per}个，${groups}个${per}相加是${total}，所以每份${per}个。`;
+   ansText=per+"个";opts=shuffle([per+"个",(per+2)+"个",(per+1)+"个"]);}
+  qs.push({story,q,ansText,steps,opts});
+ }
+ window.__qs=qs;
+}
+function show(){
+ let q=qs[i];document.getElementById("prog").textContent=`第 ${i+1} / 10 题`;
+ document.getElementById("story").textContent=q.story;document.getElementById("q").textContent=q.q;
+ let box=document.getElementById("opts");box.innerHTML="";document.getElementById("msg").textContent="每份分得一样多，才是平均分！";document.getElementById("next").style.display="none";
+ q.opts.forEach(v=>{let btn=document.createElement("button");btn.className="opt";btn.textContent=v;btn.onclick=()=>check(btn,v,q);box.appendChild(btn)});
+}
+function check(btn,v,q){
+ if(v===q.ansText){btn.classList.add("right");score++;document.getElementById("score").textContent=`⭐ 得分：${score}`;document.getElementById("msg").innerHTML=`🎉 答对啦，你真棒！<br>${q.steps}`;}
+ else{btn.classList.add("wrong");document.getElementById("msg").innerHTML=`💗 没关系，再想一想。<br>${q.steps}<br>正确答案是 ${q.ansText}。`;}
+ [...document.querySelectorAll(".opt")].forEach(b=>b.disabled=true);document.getElementById("next").style.display="inline-block";
+}
+document.getElementById("next").onclick=()=>{i++;if(i<10){show()}else{document.getElementById("end").style.display="block";let s=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";document.getElementById("stars").textContent=s;document.getElementById("endtxt").textContent=`你答对了 ${score} 题！`+(score>=7?"太厉害啦，平均分你学会啦！":"多摆几次筷子数一数：1双2根，2双4根！");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}};
+make();show();
+</script></div><!-- ===== 四人PK模式（2026-12-14 模板，照乘除法竞速赛 cfjs 四人同屏） ===== -->
+<style>
+#pkBar{margin:14px 0}
+#pkBar button{font-size:24px;padding:12px 30px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin:0 6px}
+#pkBar button.off{background:#e1bee7;color:#6a1b9a}
+#pk{display:none;max-width:1280px;margin:0 auto;padding:0 10px 30px}
+.pk-top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800;margin:8px 4px}
+.pk-tracks{display:grid;gap:6px;margin-bottom:12px}
+.pk-track{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.65);border-radius:12px;padding:4px 10px;overflow:hidden;font-size:20px;font-weight:700}
+.pk-road{flex:1;position:relative;height:34px}
+.pk-road::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#9e9e9e 0 14px,transparent 14px 24px)}
+.pk-car{position:absolute;top:0;font-size:28px;transition:left .5s}
+.pk-boards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pk-board{border-radius:20px;padding:16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:center}
+.pk-head{font-size:26px;font-weight:800}
+.pk-score{font-size:20px;font-weight:700;margin:2px 0 8px}
+.pk-story{font-size:17px;min-height:44px;line-height:1.4}
+.pk-q{font-size:30px;font-weight:800;margin:8px 0;line-height:1.3;min-height:78px}
+.pk-opts{display:grid;gap:10px}
+.pk-opt{font-size:26px;font-weight:700;padding:16px 4px;border-radius:14px;background:#fff;cursor:pointer}
+.pk-opt.right{background:#c8e6c9!important}
+.pk-opt.wrong{background:#ffcdd2!important}
+.pk-msg{font-size:17px;min-height:66px;margin-top:10px;line-height:1.45}
+.pk-done{font-size:30px;font-weight:800;padding:30px 0}
+#pkModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center}
+#pkModal .box{background:#fff;border-radius:24px;padding:30px 36px;text-align:center;max-width:520px;width:92%}
+#pkModal .rank{font-size:28px;font-weight:800;line-height:1.7;text-align:left}
+#pkModal button{font-size:26px;padding:12px 36px;border:0;border-radius:999px;background:#6a1b9a;color:#fff;cursor:pointer;margin-top:14px}
+@media(max-width:900px){.pk-boards{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="pkBar"><button id="btnSingle">👤 单人练习</button><button id="btnPK" class="off">🏁 四人PK</button></div>
+<div id="pk">
+  <div class="pk-top"><span>🏁 四人PK · 每人10题，谁先冲线谁赢</span><span id="pkClock">00:00</span></div>
+  <div class="pk-tracks" id="pkTracks"></div>
+  <div class="pk-boards" id="pkBoards"></div>
+</div>
+<div id="pkModal"><div class="box"><div style="font-size:40px;font-weight:800">🏆 比赛结束</div><div class="rank" id="pkRank"></div><button onclick="pkStart()">再比一次 🔁</button></div></div>
+<script>
+(function(){
+const PLAYERS=[
+ {name:'小兔',face:'🐰',car:'🚗',bg:'#ffebee',c:'#e53935'},
+ {name:'公鸡',face:'🐔',car:'🏍️',bg:'#e3f2fd',c:'#1e88e5'},
+ {name:'熊猫',face:'🐼',car:'🚙',bg:'#e8f5e9',c:'#43a047'},
+ {name:'小虎',face:'🐯',car:'🏎️',bg:'#fff3e0',c:'#fb8c00'}];
+let P=[],t0=0,timer=null,finished=0;
+const $=id=>document.getElementById(id);
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+window.pkStart=function(){
+  clearInterval(timer);finished=0;$('pkModal').style.display='none';
+  P=PLAYERS.map((p,i)=>{make();const set=JSON.parse(JSON.stringify(window.__qs));return{...p,i,qs:set,idx:0,score:0,done:false,ms:null,lock:false};});
+  t0=Date.now();
+  timer=setInterval(()=>{$('pkClock').textContent=fmt(Date.now()-t0);},500);
+  build();renderTracks();
+};
+function build(){
+  $('pkBoards').innerHTML=P.map(p=>`
+   <div class="pk-board" style="background:${p.bg};border:4px solid ${p.c}">
+    <div class="pk-head">${p.face} ${p.name}</div>
+    <div class="pk-score" id="pkScore${p.i}">⭐ 0 分 · 第 1/10 题</div>
+    <div id="pkBody${p.i}"></div>
+   </div>`).join('');
+  P.forEach(p=>showQ(p));
+}
+function renderTracks(){
+  $('pkTracks').innerHTML=P.map(p=>`
+   <div class="pk-track"><span>${p.face}${p.name}</span>
+    <div class="pk-road"><span class="pk-car" style="left:${Math.min(92,p.idx*10)}%">${p.car}</span></div>
+    <span>🏁</span><span>${p.score}分</span></div>`).join('');
+}
+function showQ(p){
+  const body=$('pkBody'+p.i);
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  if(p.done){body.innerHTML=`<div class="pk-done">${finished===1?'🏆 冠军！':'✅ 完成啦'}<br>${p.score} 分<br>${fmt(p.ms)}</div>`;return;}
+  const q=p.qs[p.idx];
+  body.innerHTML=`<div class="pk-story">${q.story}</div><div class="pk-q">${q.q}</div>
+   <div class="pk-opts">${q.opts.map((v,j)=>`<button class="pk-opt" style="border:3.5px solid ${p.c}" data-p="${p.i}" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="pk-msg" id="pkMsg${p.i}"></div>`;
+  body.querySelectorAll('.pk-opt').forEach(btn=>btn.onclick=()=>answer(p,btn));
+}
+function answer(p,btn){
+  if(p.lock||p.done)return;p.lock=true;
+  const q=p.qs[p.idx];const ok=btn.dataset.v===q.ansText;
+  btn.classList.add(ok?'right':'wrong');
+  if(ok)p.score++;
+  $('pkMsg'+p.i).innerHTML=(ok?'🎉 答对啦！':'💗 正确答案是 '+q.ansText+'。')+'<br>'+q.steps;
+  $('pkScore'+p.i).textContent=`⭐ ${p.score} 分 · 第 ${Math.min(p.idx+1,10)}/10 题`;
+  setTimeout(()=>{
+    p.idx++;p.lock=false;
+    if(p.idx>=10){p.done=true;p.ms=Date.now()-t0;finished++;}
+    renderTracks();showQ(p);
+    if(finished>=4){clearInterval(timer);showRank();}
+  },ok?900:2600);
+}
+function showRank(){
+  const sorted=[...P].sort((a,b)=>b.score-a.score||a.ms-b.ms);
+  const medal=['🥇','🥈','🥉','4️⃣'];
+  $('pkRank').innerHTML=sorted.map((p,j)=>`${medal[j]} ${p.face} ${p.name} — ${p.score} 分（${fmt(p.ms)}）`).join('<br>');
+  $('pkModal').style.display='flex';
+}
+function setMode(pk){
+  document.querySelector('.wrap').style.display=pk?'none':'';
+  $('pk').style.display=pk?'block':'none';
+  $('btnPK').classList.toggle('off',!pk);
+  $('btnSingle').classList.toggle('off',pk);
+  if(pk)window.pkStart();else{clearInterval(timer);make();i=0;score=0;document.getElementById('score').textContent='⭐ 得分：0';show();}
+}
+$('btnPK').onclick=()=>setMode(true);
+$('btnSingle').onclick=()=>setMode(false);
+})();
+</script>
+</body></html>
