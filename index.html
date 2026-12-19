@@ -29,6 +29,8 @@ body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;backgr
 #themeBtn:hover{border-color:var(--acc);color:var(--acc)}
 #padBtn{font-size:15px;cursor:pointer;border:1px solid #e5484d;background:#e5484d;color:#fff;border-radius:6px;padding:4px 9px;line-height:1;text-decoration:none;white-space:nowrap}
 #padBtn:hover{background:#c93c40;border-color:#c93c40}
+#lanBtn{font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;padding:4px 7px;line-height:1;text-decoration:none;white-space:nowrap}
+#lanBtn:hover{border-color:var(--acc);color:var(--acc)}
 .brand-sub{padding:0 14px 10px;font-size:12.5px;color:var(--fg2);border-bottom:1px solid var(--line);line-height:1.6}
 .searchbox{padding:12px 14px;border-bottom:1px solid var(--line)}
 .searchbox input{width:100%;height:36px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;outline:0}
@@ -152,7 +154,7 @@ body.resizing{cursor:col-resize;user-select:none}
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><div class="logo">插件工作台</div><a id="padBtn" href="http://192.168.123.38:5000/" title="切换到平板工作台">📱 平板</a><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
+  <div class="brand"><div class="logo">插件工作台</div><a id="padBtn" href="http://hlh66.fucku.top/" title="切换到平板工作台（公网域名·外网可用）">📱 平板</a><a id="lanBtn" href="http://192.168.123.38:5000/" title="平板工作台 · 局域网直连（仅在家/同一 WiFi，速度更快）">🏠</a><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
   <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
   <div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
   <nav class="cats" id="catMenu"></nav>
@@ -168,7 +170,7 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/fsg/" target="_blank" rel="noopener">
       <span class="r-icon">🍎</span>
       <div class="r-name">分水果 · 平均分两种情况</div>
-      <div class="r-desc">第2单元 · 平均分两种情况</div>
+      <div class="r-desc"></div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/fwyx/" target="_blank" rel="noopener">
       <span class="r-icon">🐵</span>
@@ -223,127 +225,127 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/cfjs/" target="_blank" rel="noopener">
       <span class="r-icon">🏎️</span>
       <div class="r-name">乘除法竞速赛 · 四人同屏</div>
-      <div class="r-desc">4人同屏抢答 · 小车冲线谁先到乘法口诀＋表内除法</div>
+      <div class="r-desc">4人同屏抢答 · 小车冲线谁先到乘法口诀＋表内除法 · 每人6题希沃大屏多人同时按 · 2026-12</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kldw/" target="_blank" rel="noopener">
       <span class="r-icon">🦆</span>
       <div class="r-name">快乐的动物</div>
-      <div class="r-desc">第3单元第5课时 · 10道题鹅是猴子的几倍</div>
+      <div class="r-desc">第3单元数一数与乘法第5课时 · 10道题鹅是猴子的几倍 · 圈一圈认一认求一个数的几倍是多少</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/dwjh/" target="_blank" rel="noopener">
       <span class="r-icon">🦆</span>
       <div class="r-name">动物聚会</div>
-      <div class="r-desc">第3单元第4课时 · 10道题兔猴鸟松鼠</div>
+      <div class="r-desc">第3单元数一数与乘法第4课时 · 10道题兔猴鸟松鼠 · 说清几个几同一算式两种意义</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/js/" target="_blank" rel="noopener">
       <span class="r-icon">🧮</span>
       <div class="r-name">每日计算</div>
-      <div class="r-desc">每天8道计算＋4道易错小关乘法除法竖式</div>
+      <div class="r-desc">每天8道计算＋4道易错小关乘法除法竖式 · 答错讲方法每天更新一点点</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zsd/" target="_blank" rel="noopener">
       <span class="r-icon">🔊</span>
       <div class="r-name">知识点朗读</div>
-      <div class="r-desc">大字逐字高亮跟读 · 点一句读一句</div>
+      <div class="r-desc">大字逐字高亮跟读 · 点一句读一句口诀读作算式分得清打开回到上次读到的地方</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/st/" target="_blank" rel="noopener">
       <span class="r-icon">📝</span>
       <div class="r-name">数学刷题</div>
-      <div class="r-desc">加与减 · 购物 · 数一数与乘法朗读念题</div>
+      <div class="r-desc">加与减 · 购物 · 数一数与乘法朗读念题 · 答错讲方法打开回到上次做的题</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/pk/" target="_blank" rel="noopener">
       <span class="r-icon">⚔️</span>
       <div class="r-name">PK对战</div>
-      <div class="r-desc">左右红蓝两队同题抢答 · 共10轮课堂分组比赛</div>
+      <div class="r-desc">左右红蓝两队同题抢答先答对得分 · 共10轮课堂分组比赛用</div>
     </a>
     <a class="res-card" href="https://share.feijipan.com/s/hgeqIxCy" target="_blank" rel="noopener">
       <span class="r-icon">💾</span>
       <div class="r-name">驱动教程包（小飞机网盘）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">完整教程 .7z 约498MBWin7 需装驱动 · Win8/10/11 免驱动附360压缩软件与解压教程图</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/dzt/" target="_blank" rel="noopener">
       <span class="r-icon">🔢</span>
       <div class="r-name">点子图中的乘法</div>
-      <div class="r-desc">第3单元第3课时 · 看点子图列乘法</div>
+      <div class="r-desc">第3单元数一数与乘法第3课时 · 10道题看点子图列乘法 · 一图两算式一个算式两种摆法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/note.html" target="_blank" rel="noopener">
       <span class="r-icon">📓</span>
       <div class="r-name">记事本</div>
-      <div class="r-desc">随手记 · Markdown 排版</div>
+      <div class="r-desc"></div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/etly/" target="_blank" rel="noopener">
       <span class="r-icon">🎠</span>
       <div class="r-name">儿童乐园 · 乘法</div>
-      <div class="r-desc">第3单元第2课 · 乘法是相同加数和的</div>
+      <div class="r-desc">第3单元数一数与乘法第2课时 · 10道题乘法是相同加数和的简便运算加法改乘法 · 乘数和积</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/xxqd/" target="_blank" rel="noopener">
       <span class="r-icon">🔍</span>
       <div class="r-name">小小清点员 · 数一数</div>
-      <div class="r-desc">第3单元第1课 · 横着竖着数</div>
+      <div class="r-desc">第3单元数一数与乘法第1课时 · 10道题横着竖着数 · 几个几相加相同数连加 · 答错讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/mwj/" target="_blank" rel="noopener">
       <span class="r-icon">✏️</span>
       <div class="r-name">买文具 · 人民币</div>
-      <div class="r-desc">第2单元第1课 · 1元=10角 · 凑钱和找钱</div>
+      <div class="r-desc">第2单元购物第1课时 · 10道题1元=10角 · 凑钱和找回答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/myf/" target="_blank" rel="noopener">
       <span class="r-icon">👕</span>
       <div class="r-name">买衣服 · 大面额付钱</div>
-      <div class="r-desc">第2单元第2课 · 认识100/50/20/10</div>
+      <div class="r-desc">第2单元购物第2课时 · 10道题认识100/50/20/10元 · 换钱付钱两件总价 · 优惠减法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/xxsd/" target="_blank" rel="noopener">
       <span class="r-icon">🏪</span>
       <div class="r-name">小小商店 · 购物</div>
-      <div class="r-desc">第2单元第3课 · 一共多少钱 · 找回多少钱</div>
+      <div class="r-desc">第2单元购物第3课时 · 10道题一共多少钱 · 找回多少钱比贵多少 · 元角一起算</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/ts/" target="_blank" rel="noopener">
       <span class="r-icon">🪢</span>
       <div class="r-name">跳绳 · 比多少</div>
-      <div class="r-desc">第1单元第5课时 · 退位减法比多少</div>
+      <div class="r-desc">第1单元第5课时 · 10道退位减法题跳绳比赛比多少 · 40-28=12答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/sym/" target="_blank" rel="noopener">
       <span class="r-icon">🌽</span>
       <div class="r-name">收玉米 · 退位减法</div>
-      <div class="r-desc">第1单元第4课 · 退位减法 退1当10</div>
+      <div class="r-desc">第1单元第4课时 · 10道退位减法题个位不够减 · 退1当10答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kd/" target="_blank" rel="noopener">
       <span class="r-icon">📖</span>
       <div class="r-name">二年级数学课本跟读</div>
-      <div class="r-desc">5的口诀 · 2的口诀 · 概念句逐字跟读</div>
+      <div class="r-desc">5的口诀 · 2的口诀 · 概念句逐字跟读 · 读到哪字哪字变黄放大适合投大屏带学生读</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kb/" target="_blank" rel="noopener">
       <span class="r-icon">📢</span>
       <div class="r-name">考编知识点播报</div>
-      <div class="r-desc">第一批24条 · 教育学+教育心理学朗读</div>
+      <div class="r-desc">第一批24条 · 教育学+教育心理学浏览器朗读 · 读到哪高亮哪点哪条从哪条读</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/tsj/" target="_blank" rel="noopener">
       <span class="r-icon">📚</span>
       <div class="r-name">图书角 · 连加</div>
-      <div class="r-desc">第1单元第1课 · 10道连加题</div>
+      <div class="r-desc">第1单元第1课时 · 10道连加题三层书架数一数答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zpg/" target="_blank" rel="noopener">
       <span class="r-icon">🍎</span>
       <div class="r-name">摘苹果 · 连减</div>
-      <div class="r-desc">第1单元第2课 · 10道连减题</div>
+      <div class="r-desc">第1单元第2课时 · 10道连减题摘了又摘还剩几个从左往右一步一步算</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jyts/" target="_blank" rel="noopener">
       <span class="r-icon">📖</span>
       <div class="r-name">借阅图书 · 加减混合</div>
-      <div class="r-desc">第1单元第3课 · 加减混合题</div>
+      <div class="r-desc">第1单元第3课时 · 10道混合题借走又还回答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/pyxz/" target="_blank" rel="noopener">
       <span class="r-icon">🔄</span>
       <div class="r-name">平移还是旋转？小挑战</div>
-      <div class="r-desc">华容道公开课配套 · 10道生活题判断平移或旋转</div>
+      <div class="r-desc">华容道公开课配套 · 10道生活题点按钮判断平移或旋转答对图会动 · 星星评价</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/2s/" target="_blank" rel="noopener">
       <span class="r-icon">🎡</span>
       <div class="r-name">二年级数学乐园</div>
-      <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏</div>
+      <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏动画演示 · 练习试卷</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zd/" target="_blank" rel="noopener">
       <span class="r-icon">🌅</span>
       <div class="r-name">早读视频导航</div>
-      <div class="r-desc">北师大版二上 · 全册8单元46个早读视频</div>
+      <div class="r-desc">北师大版二上 · 全册8单元46个早读视频 · 口诀背诵/换算速记</div>
     </a>
   </div>
 </div>
@@ -358,7 +360,7 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/fsg/" target="_blank" rel="noopener">
       <span class="r-icon">🍎</span>
       <div class="r-name">分水果 · 平均分两种情况</div>
-      <div class="r-desc">第2单元 · 平均分两种情况</div>
+      <div class="r-desc"></div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/fwyx/" target="_blank" rel="noopener">
       <span class="r-icon">🐵</span>
@@ -393,97 +395,97 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/cfjs/" target="_blank" rel="noopener">
       <span class="r-icon">🏎️</span>
       <div class="r-name">乘除法竞速赛 · 四人同屏</div>
-      <div class="r-desc">4人同屏抢答 · 小车冲线谁先到乘法口诀＋表内除法</div>
+      <div class="r-desc">4人同屏抢答 · 小车冲线谁先到乘法口诀＋表内除法 · 每人6题希沃大屏多人同时按 · 2026-12</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kldw/" target="_blank" rel="noopener">
       <span class="r-icon">🦆</span>
       <div class="r-name">快乐的动物</div>
-      <div class="r-desc">第3单元第5课时 · 10道题鹅是猴子的几倍</div>
+      <div class="r-desc">第3单元数一数与乘法第5课时 · 10道题鹅是猴子的几倍 · 圈一圈认一认求一个数的几倍是多少</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/dwjh/" target="_blank" rel="noopener">
       <span class="r-icon">🦆</span>
       <div class="r-name">动物聚会</div>
-      <div class="r-desc">第3单元第4课时 · 10道题兔猴鸟松鼠</div>
+      <div class="r-desc">第3单元数一数与乘法第4课时 · 10道题兔猴鸟松鼠 · 说清几个几同一算式两种意义</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/dzt/" target="_blank" rel="noopener">
       <span class="r-icon">🔢</span>
       <div class="r-name">点子图中的乘法</div>
-      <div class="r-desc">第3单元第3课时 · 看点子图列乘法</div>
+      <div class="r-desc">第3单元数一数与乘法第3课时 · 10道题看点子图列乘法 · 一图两算式一个算式两种摆法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/etly/" target="_blank" rel="noopener">
       <span class="r-icon">🎠</span>
       <div class="r-name">儿童乐园 · 乘法</div>
-      <div class="r-desc">第3单元第2课 · 乘法是相同加数和的</div>
+      <div class="r-desc">第3单元数一数与乘法第2课时 · 10道题乘法是相同加数和的简便运算加法改乘法 · 乘数和积</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/xxqd/" target="_blank" rel="noopener">
       <span class="r-icon">🔍</span>
       <div class="r-name">小小清点员 · 数一数</div>
-      <div class="r-desc">第3单元第1课 · 横着竖着数</div>
+      <div class="r-desc">第3单元数一数与乘法第1课时 · 10道题横着竖着数 · 几个几相加相同数连加 · 答错讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/mwj/" target="_blank" rel="noopener">
       <span class="r-icon">✏️</span>
       <div class="r-name">买文具 · 人民币</div>
-      <div class="r-desc">第2单元第1课 · 1元=10角 · 凑钱和找钱</div>
+      <div class="r-desc">第2单元购物第1课时 · 10道题1元=10角 · 凑钱和找回答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/myf/" target="_blank" rel="noopener">
       <span class="r-icon">👕</span>
       <div class="r-name">买衣服 · 大面额付钱</div>
-      <div class="r-desc">第2单元第2课 · 认识100/50/20/10</div>
+      <div class="r-desc">第2单元购物第2课时 · 10道题认识100/50/20/10元 · 换钱付钱两件总价 · 优惠减法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/xxsd/" target="_blank" rel="noopener">
       <span class="r-icon">🏪</span>
       <div class="r-name">小小商店 · 购物</div>
-      <div class="r-desc">第2单元第3课 · 一共多少钱 · 找回多少钱</div>
+      <div class="r-desc">第2单元购物第3课时 · 10道题一共多少钱 · 找回多少钱比贵多少 · 元角一起算</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/ts/" target="_blank" rel="noopener">
       <span class="r-icon">🪢</span>
       <div class="r-name">跳绳 · 比多少</div>
-      <div class="r-desc">第1单元第5课时 · 退位减法比多少</div>
+      <div class="r-desc">第1单元第5课时 · 10道退位减法题跳绳比赛比多少 · 40-28=12答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/sym/" target="_blank" rel="noopener">
       <span class="r-icon">🌽</span>
       <div class="r-name">收玉米 · 退位减法</div>
-      <div class="r-desc">第1单元第4课 · 退位减法 退1当10</div>
+      <div class="r-desc">第1单元第4课时 · 10道退位减法题个位不够减 · 退1当10答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/tsj/" target="_blank" rel="noopener">
       <span class="r-icon">📚</span>
       <div class="r-name">图书角 · 连加</div>
-      <div class="r-desc">第1单元第1课 · 10道连加题</div>
+      <div class="r-desc">第1单元第1课时 · 10道连加题三层书架数一数答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zpg/" target="_blank" rel="noopener">
       <span class="r-icon">🍎</span>
       <div class="r-name">摘苹果 · 连减</div>
-      <div class="r-desc">第1单元第2课 · 10道连减题</div>
+      <div class="r-desc">第1单元第2课时 · 10道连减题摘了又摘还剩几个从左往右一步一步算</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jyts/" target="_blank" rel="noopener">
       <span class="r-icon">📖</span>
       <div class="r-name">借阅图书 · 加减混合</div>
-      <div class="r-desc">第1单元第3课 · 加减混合题</div>
+      <div class="r-desc">第1单元第3课时 · 10道混合题借走又还回答对有鼓励 · 错了讲方法</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/pyxz/" target="_blank" rel="noopener">
       <span class="r-icon">🔄</span>
       <div class="r-name">平移还是旋转？小挑战</div>
-      <div class="r-desc">华容道公开课配套 · 10道生活题判断平移或旋转</div>
+      <div class="r-desc">华容道公开课配套 · 10道生活题点按钮判断平移或旋转答对图会动 · 星星评价</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/bb/" target="_blank" rel="noopener">
       <span class="r-icon">📢</span>
       <div class="r-name">华容道诸葛亮播报</div>
-      <div class="r-desc">公开课练讲 · 27页连续播报录音</div>
+      <div class="r-desc">公开课练讲 · 27页连续播报录音+高亮 · 能拖进度点哪页从哪页播</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/hrd1119/" target="_blank" rel="noopener">
       <span class="r-icon">🧩</span>
       <div class="r-name">华容道关卡卡</div>
-      <div class="r-desc">数学文化节 · 华容道专场15块+24块</div>
+      <div class="r-desc">数学文化节 · 华容道专场15块全员版 + 24块进阶版四关摆法 · A4直接打印</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jineng/" target="_blank" rel="noopener">
       <span class="r-icon">🃏</span>
       <div class="r-name">技能卡打印</div>
-      <div class="r-desc">棋盘游戏配套卡牌 · A4彩印</div>
+      <div class="r-desc">棋盘游戏配套卡牌 · A4彩印4种技能卡+3种即时卡 共14张尺寸与口诀卡一致 · 剪下即用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jxsz/" target="_blank" rel="noopener">
       <span class="r-icon">📋</span>
       <div class="r-name">教学设计·带批注版说明</div>
-      <div class="r-desc">二上数学二次备课教学设计说明</div>
+      <div class="r-desc">二上数学二次备课教学设计使用说明资料结构·批注样式·改署名方法可复制提示词·给Agent的操作指南</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jiaoan/" target="_blank" rel="noopener">
       <span class="r-icon">📋</span>
@@ -493,27 +495,27 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://musk-online.fbcontent.cn/pub-musk-ai-studio/workflow/file/document/RGepZady5qCGstFcchTpoA.html?watermarkTheme=main" target="_blank" rel="noopener">
       <span class="r-icon">💰</span>
       <div class="r-name">人民币（课件）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">人民币认识课件</div>
     </a>
     <a class="res-card" href="https://musk-online.fbcontent.cn/pub-musk-ai-studio/workflow/file/document/hwYuAdFafBx8DqnewmTcWB.html?v=2&amp;watermarkTheme=main" target="_blank" rel="noopener">
       <span class="r-icon">✖️</span>
       <div class="r-name">乘法口诀游戏（课件）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">乘法口诀小游戏</div>
     </a>
     <a class="res-card" href="https://grade2-midterm-quiz.app.workbuddy.host/?sharecode=UHLFIYZWKA" target="_blank" rel="noopener">
       <span class="r-icon">🧮</span>
       <div class="r-name">口算（WorkBuddy）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">口算练习</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/2s/" target="_blank" rel="noopener">
       <span class="r-icon">🎡</span>
       <div class="r-name">二年级数学乐园</div>
-      <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏</div>
+      <div class="r-desc">全册8个单元 · 视频课程 · 趣味游戏动画演示 · 练习试卷</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zd/" target="_blank" rel="noopener">
       <span class="r-icon">🌅</span>
       <div class="r-name">早读视频导航</div>
-      <div class="r-desc">北师大版二上 · 全册8单元46个早读视频</div>
+      <div class="r-desc">北师大版二上 · 全册8单元46个早读视频 · 口诀背诵/换算速记</div>
     </a>
   </div>
 </div>
@@ -523,62 +525,62 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/js/" target="_blank" rel="noopener">
       <span class="r-icon">🧮</span>
       <div class="r-name">每日计算</div>
-      <div class="r-desc">每天8道计算＋4道易错小关乘法除法竖式</div>
+      <div class="r-desc">每天8道计算＋4道易错小关乘法除法竖式 · 答错讲方法每天更新一点点</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zsd/" target="_blank" rel="noopener">
       <span class="r-icon">🔊</span>
       <div class="r-name">知识点朗读</div>
-      <div class="r-desc">大字逐字高亮跟读 · 点一句读一句</div>
+      <div class="r-desc">大字逐字高亮跟读 · 点一句读一句口诀读作算式分得清打开回到上次读到的地方</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/st/" target="_blank" rel="noopener">
       <span class="r-icon">📝</span>
       <div class="r-name">数学刷题</div>
-      <div class="r-desc">加与减 · 购物 · 数一数与乘法朗读念题</div>
+      <div class="r-desc">加与减 · 购物 · 数一数与乘法朗读念题 · 答错讲方法打开回到上次做的题</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/pk/" target="_blank" rel="noopener">
       <span class="r-icon">⚔️</span>
       <div class="r-name">PK对战</div>
-      <div class="r-desc">左右红蓝两队同题抢答 · 共10轮课堂分组比赛</div>
+      <div class="r-desc">左右红蓝两队同题抢答先答对得分 · 共10轮课堂分组比赛用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kd/" target="_blank" rel="noopener">
       <span class="r-icon">📖</span>
       <div class="r-name">二年级数学课本跟读</div>
-      <div class="r-desc">5的口诀 · 2的口诀 · 概念句逐字跟读</div>
+      <div class="r-desc">5的口诀 · 2的口诀 · 概念句逐字跟读 · 读到哪字哪字变黄放大适合投大屏带学生读</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/mrti/" target="_blank" rel="noopener">
       <span class="r-icon">❓</span>
       <div class="r-name">每日一题</div>
-      <div class="r-desc">每天3道 · 基础→提升→挑战</div>
+      <div class="r-desc">每天 3 道 · 基础→提升→挑战同一天全班同一套题 · 自动判对错附提示和解析 · 连续打卡记录</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kousuan/" target="_blank" rel="noopener">
       <span class="r-icon">✏️</span>
       <div class="r-name">口诀 60 秒挑战</div>
-      <div class="r-desc">限时60秒 · 2~5/6~9/全部</div>
+      <div class="r-desc">限时 60 秒 · 2~5/6~9/全部答对越多越好 · 连对加分自动记错题本 · 九九口诀表</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/cf/" target="_blank" rel="noopener">
       <span class="r-icon">✖️</span>
       <div class="r-name">乘法口诀桌游</div>
-      <div class="r-desc">12个网页游戏 · 闪卡/填空/抽奖/赛跑</div>
+      <div class="r-desc">12个网页游戏 · 完整玩法说明闪卡/填空/抽奖/赛跑/UNO/剧本杀等大字体·触屏友好·投影适用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/qipan/" target="_blank" rel="noopener">
       <span class="r-icon">♟️</span>
       <div class="r-name">棋盘飞行游戏</div>
-      <div class="r-desc">乘法口诀魔法大冒险 · 2-4人对战</div>
+      <div class="r-desc">乘法口诀魔法大冒险 · 2-4人对战找朋友/吃卡片/找几口诀 真人对决技能卡 · 悬停说明 · 投影大屏适用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zyzuo/" target="_blank" rel="noopener">
       <span class="r-icon">🏆</span>
       <div class="r-name">卓越作业展示</div>
-      <div class="r-desc">7种线下+12种在线游戏三层递进</div>
+      <div class="r-desc">7种线下游戏 + 12种在线游戏三层递进：基础→提升→挑战可打印卡牌 · 一站式导航</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/zuoye/" target="_blank" rel="noopener">
       <span class="r-icon">📝</span>
       <div class="r-name">作业布置导航</div>
-      <div class="r-desc">8个单元 · 每单元4项任务</div>
+      <div class="r-desc">8 个单元 · 每单元 4 项任务基础必做/提升选做/动手实践打勾记进度 · 下次打开还在</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/mrzy/" target="_blank" rel="noopener">
       <span class="r-icon">📝</span>
       <div class="r-name">每日作业</div>
-      <div class="r-desc">每天作业记录 · 今天的置顶高亮</div>
+      <div class="r-desc">每天作业记录 · 今天的置顶高亮简易版/详细版 一键切换以前的自动折叠 · 点开可查看</div>
     </a>
   </div>
 </div>
@@ -593,12 +595,12 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/week/" target="_blank" rel="noopener">
       <span class="r-icon">📅</span>
       <div class="r-name">每周工作安排</div>
-      <div class="r-desc">每周工作安排表</div>
+      <div class="r-desc">每周工作安排表教师自用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/todo/" target="_blank" rel="noopener">
       <span class="r-icon">✅</span>
       <div class="r-name">待办清单</div>
-      <div class="r-desc">要做的事记在这里</div>
+      <div class="r-desc">要做的事记在这里教师自用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/calendar.html" target="_blank" rel="noopener">
       <span class="r-icon">📅</span>
@@ -618,32 +620,32 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://basic.smartedu.cn/" target="_blank" rel="noopener">
       <span class="r-icon">🏛️</span>
       <div class="r-name">国家中小学智慧教育平台</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">国家中小学智慧教育平台</div>
     </a>
     <a class="res-card" href="https://web.seewo.com/" target="_blank" rel="noopener">
       <span class="r-icon">🖥️</span>
       <div class="r-name">希沃白板</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">希沃白板网页版</div>
     </a>
     <a class="res-card" href="https://www.zxxk.com/" target="_blank" rel="noopener">
       <span class="r-icon">📚</span>
       <div class="r-name">学科网</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">学科网 · 找课件试题</div>
     </a>
     <a class="res-card" href="https://www.canva.cn/" target="_blank" rel="noopener">
       <span class="r-icon">🎨</span>
       <div class="r-name">Canva可画</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">在线做图做课件</div>
     </a>
     <a class="res-card" href="https://www.feixianglaoshi.com/" target="_blank" rel="noopener">
       <span class="r-icon">🐘</span>
       <div class="r-name">飞象</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">飞象老师 · 教学工具</div>
     </a>
     <a class="res-card" href="https://class-seat-chart-37012.app.workbuddy.host/?sharecode=XMZAKOWW2C" target="_blank" rel="noopener">
       <span class="r-icon">💡</span>
       <div class="r-name">AI指令库</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">AI 指令收藏 · 教师自用</div>
     </a>
   </div>
 </div>
@@ -653,27 +655,27 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://basic.smartedu.cn/" target="_blank" rel="noopener">
       <span class="r-icon">🏛️</span>
       <div class="r-name">国家中小学智慧教育平台</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">国家中小学智慧教育平台</div>
     </a>
     <a class="res-card" href="https://www.cdstm.cn/" target="_blank" rel="noopener">
       <span class="r-icon">🔬</span>
       <div class="r-name">中国数字科技馆</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">中国数字科技馆</div>
     </a>
     <a class="res-card" href="https://www.xuexi.cn/" target="_blank" rel="noopener">
       <span class="r-icon">🇨🇳</span>
       <div class="r-name">学习强国</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">学习强国</div>
     </a>
     <a class="res-card" href="https://www.centv.cn/" target="_blank" rel="noopener">
       <span class="r-icon">📺</span>
       <div class="r-name">中国教育电视台</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">中国教育电视台</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jzyd/" target="_blank" rel="noopener">
       <span class="r-icon">👨‍👩‍👧</span>
       <div class="r-name">家长园地</div>
-      <div class="r-desc">写给家长的说明 · 本周学什么</div>
+      <div class="r-desc">写给家长的说明 · 本周学什么6个在家小工具 · 可打印资料清单每天十分钟 · 常见问题解答</div>
     </a>
   </div>
 </div>
@@ -683,62 +685,62 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://share.feijipan.com/s/hgeqIxCy" target="_blank" rel="noopener">
       <span class="r-icon">💾</span>
       <div class="r-name">驱动教程包（小飞机网盘）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">完整教程 .7z 约498MBWin7 需装驱动 · Win8/10/11 免驱动附360压缩软件与解压教程图</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/xiaozhi/" target="_blank" rel="noopener">
       <span class="r-icon">🎙️</span>
       <div class="r-name">小智AI语音助手</div>
-      <div class="r-desc">STT语音识别 · TTS语音合成 · 智能对话</div>
+      <div class="r-desc">STT语音识别 · TTS语音合成智能对话聊天 · 表情反馈 · 实时音量</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kongzhi/" target="_blank" rel="noopener">
       <span class="r-icon">🎛️</span>
       <div class="r-name">多端控制台使用指南</div>
-      <div class="r-desc">怎么连接 · 怎么用 · 命令速查</div>
+      <div class="r-desc">怎么连接 · 怎么用在线控制台手机直开命令速查 · 常见问题</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/download/" target="_blank" rel="noopener">
       <span class="r-icon">🎛️</span>
       <div class="r-name">多端控制台下载</div>
-      <div class="r-desc">被控端 v12 部署包</div>
+      <div class="r-desc">被控端 v12 部署包装完自动上线 · 开箱即用给同事电脑安装用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/apps/" target="_blank" rel="noopener">
       <span class="r-icon">⬇️</span>
       <div class="r-name">AI 操控软件下载</div>
-      <div class="r-desc">MIKA APK · DSH 一键安装脚本</div>
+      <div class="r-desc">MIKA APK · DSH 一键安装脚本平板 / 手机重装不迷路一条 curl 搞定</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/btamp/" target="_blank" rel="noopener">
       <span class="r-icon">⬇️</span>
       <div class="r-name">蓝牙扩音器下载</div>
-      <div class="r-desc">C 语言小巧版 · 自动连蓝牙麦克风</div>
+      <div class="r-desc">C 语言小巧版 · 50KB 单文件自动连蓝牙麦克风 → 音箱扩音没有内置蓝牙的电脑也能用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/mic1115/" target="_blank" rel="noopener">
       <span class="r-icon">⬇️</span>
       <div class="r-name">ESP32 收音软件下载</div>
-      <div class="r-desc">窗口版 55KB · USB/WiFi 两用</div>
+      <div class="r-desc">窗口版 55KB · 免安装双击即用USB / WiFi 两种连法 · 自选放音设备降噪 · 防啸叫 · 实时电平</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/tools/phone-server-guide.html" target="_blank" rel="noopener">
       <span class="r-icon">🔗</span>
       <div class="r-name">手机服务器连接指南</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">一加6 Kali 服务器MQTT / SSH / 文件终端启动命令 · 故障排查 · 随处可查</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/console/" target="_blank" rel="noopener">
       <span class="r-icon">🎛️</span>
       <div class="r-name">多端控制台</div>
-      <div class="r-desc">所有机器人和任务的实时进展</div>
+      <div class="r-desc">所有机器人和任务的实时进展点进去就能看 · 能交互GitHub 上的副本</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/jindu.html" target="_blank" rel="noopener">
       <span class="r-icon">🛠️</span>
       <div class="r-name">任务进展 · 平板反馈页</div>
-      <div class="r-desc">Muse 进度反馈 · 每分钟自动刷新</div>
+      <div class="r-desc"></div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/note.html" target="_blank" rel="noopener">
       <span class="r-icon">📓</span>
       <div class="r-name">记事本</div>
-      <div class="r-desc">随手记 · Markdown 排版</div>
+      <div class="r-desc"></div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/kb/" target="_blank" rel="noopener">
       <span class="r-icon">📢</span>
       <div class="r-name">考编知识点播报</div>
-      <div class="r-desc">第一批24条 · 教育学+教育心理学朗读</div>
+      <div class="r-desc">第一批24条 · 教育学+教育心理学浏览器朗读 · 读到哪高亮哪点哪条从哪条读</div>
     </a>
   </div>
 </div>
@@ -748,22 +750,22 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/l/" target="_blank" rel="noopener">
       <span class="r-icon">🧭</span>
       <div class="r-name">个人导航</div>
-      <div class="r-desc">教师自用入口</div>
+      <div class="r-desc">教师自用入口学生学习区不展示</div>
     </a>
     <a class="res-card" href="https://class-seat-chart-37012.app.workbuddy.host/?sharecode=XMZAKOWW2C" target="_blank" rel="noopener">
       <span class="r-icon">🪑</span>
       <div class="r-name">班级座位表</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">AI 指令收藏 · 教师自用</div>
     </a>
     <a class="res-card" href="https://multi-teacher-desk.app.workbuddy.host/?sharecode=L3ECGXWHOD" target="_blank" rel="noopener">
       <span class="r-icon">👩‍🏫</span>
       <div class="r-name">多端教师工作台</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">多端教师工作台 · 教师自用</div>
     </a>
     <a class="res-card" href="https://xichou-week-plan.app.workbuddy.host/?sharecode=W6SMDCYJ3K" target="_blank" rel="noopener">
       <span class="r-icon">🏫</span>
       <div class="r-name">周工作安排（WorkBuddy）</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">周工作安排 · 教师自用</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/notes.html" target="_blank" rel="noopener">
       <span class="r-icon">📓</span>
@@ -778,7 +780,7 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://workbuddy.homes/bluebook/" target="_blank" rel="noopener">
       <span class="r-icon">📖</span>
       <div class="r-name">workbuddy教程</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">WorkBuddy 使用教程</div>
     </a>
     <a class="res-card" href="https://www.workbuddy.cn/space/d/dAPcCBJc2kAttDlPC5dHi9" target="_blank" rel="noopener">
       <span class="r-icon">📊</span>
@@ -834,12 +836,6 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
   </div>
 </div>
-
-
-
-
-
-
 </div>
 </main>
 </div>
