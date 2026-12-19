@@ -49,9 +49,35 @@
   .legend{color:#808080;font-size:13px;margin:10px 0 4px}
   .legend .g{color:#4ec9b0}
   .note{color:#808080;font-size:13px}
+
+  /* ===== 并排看两班（2026-12-20） ===== */
+  .navbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#252526;border:1px solid #3c3c3c;border-left:4px solid #d62f37;border-radius:10px;padding:9px 14px;margin-bottom:14px}
+  .navbar .home{color:#4fc1ff;text-decoration:none;font-size:14px;font-weight:bold}
+  .navbar .home:hover{text-decoration:underline}
+  .navbar .crumb{color:#808080;font-size:13px}
+  .navbar .sp{flex:1}
+  .navbar button{background:#333;border:1px solid #555;color:#dcdcaa;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .navbar button:hover{background:#444;border-color:#d62f37}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .pair.single{grid-template-columns:1fr}
+  @media(max-width:900px){.pair{grid-template-columns:1fr}}
+  .pair-col{background:#202020;border:1px solid #3c3c3c;border-radius:12px;padding:12px;min-width:0}
+  .pair-col h2{margin:0 0 8px;font-size:17px;border-bottom:1px dashed #3c3c3c;padding-bottom:6px}
+  .pair-col.b1{border-top:3px solid #c586c0}
+  .pair-col.b4{border-top:3px solid #9cdcfe}
+  .pair-col table{font-size:12px;table-layout:fixed}
+  .pair-col th,.pair-col td{padding:5px 2px;overflow:hidden;text-overflow:ellipsis}
+  .pair-col td .t{font-size:10px}
+  .pair-hint{color:#808080;font-size:13px;margin:0 0 8px}
 </style>
 </head>
 <body>
+<div class="navbar">
+  <a class="home" href="https://hlh66.github.io/">← 返回导航</a>
+  <span class="crumb">/ 时间与安排 / 现在上什么课</span>
+  <span class="sp"></span>
+  <button id="pairBtn" onclick="togglePair()">⇅ 改成上下看</button>
+</div>
 <h1>// 现在上什么课</h1>
 <div class="sub">二1班 · 二4班 · <span style="color:#4ec9b0">绿色＝Lin（洪林华）的课</span>，方便看占课 · 数据：二年级总课程表2026秋 + 学校作息</div>
 <div class="top">
@@ -172,10 +198,10 @@ function render(){
     occ+=any?'</table>':'</table><div class="note">今天的课都上完了。</div>';
   }
   document.getElementById('occupy').innerHTML=occ;
-  /* 全周总览 */
-  var w='';
-  Object.keys(DATA).forEach(function(cls){
-    w+='<h2>// '+cls+' · 全周课表</h2><table><tr><th>节次</th>';
+  /* 全周总览（并排两班） */
+  var w='<div class="pair-hint">👇 左右两栏节次行对齐，同一节课一眼对比两个班</div><div class="pair" id="pairBox">';
+  Object.keys(DATA).forEach(function(cls,ci){
+    w+='<div class="pair-col '+(ci===0?'b1':'b4')+'"><h2>// '+cls+' · 全周课表</h2><table><tr><th>节次</th>';
     for(var d=0;d<5;d++)w+='<th class="'+(!weekend&&d===dayIdx?'today':'')+'">周'+'一二三四五'[d]+'</th>';
     w+='</tr>';
     for(var p=0;p<6;p++){var per=perOf(p);
@@ -185,8 +211,9 @@ function render(){
         w+='<td class="'+c2+'">'+esc(l2.sub)+'<span class="t">'+esc(l2.tea)+'</span></td>';}
       w+='</tr>';
     }
-    w+='</table>';
+    w+='</table></div>';
   });
+  w+='</div>';
   document.getElementById('week').innerHTML=w;
   /* 作息表 */
   var sc='<table><tr><th>时段</th><th>时间</th><th>时长</th></tr>';
@@ -194,6 +221,11 @@ function render(){
     sc+='<tr class="'+((!weekend&&i===curIdx)?'currow':((!weekend&&m>=toMin(per.e))?'past':''))+'"><td>'+per.n+'</td><td>'+per.s+' - '+per.e+'</td><td>'+(toMin(per.e)-toMin(per.s))+' 分钟</td></tr>';
   });
   document.getElementById('sched').innerHTML=sc+'</table>';
+}
+function togglePair(){
+  var el=document.getElementById('pairBox'); if(!el) return;
+  var single=el.classList.toggle('single');
+  document.getElementById('pairBtn').textContent=single?'⇄ 并排看两班':'⇅ 改成上下看';
 }
 render();setInterval(render,1000);
 </script>
