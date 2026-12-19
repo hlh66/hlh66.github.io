@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-19 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"二十九、教育学 · 第十五批必背", items:[
+  ["遗传素质在人的发展中的作用","遗传素质是人的发展的物质前提，为人的发展提供可能性。遗传素质的差异影响人身心发展的个别差异，遗传素质的成熟程度制约人的发展阶段。但遗传素质不能决定人的发展，环境和教育对人的发展起重要作用。"],
+  ["掌握知识与发展智力相统一","教学过程中掌握知识与发展智力相互统一：掌握知识是发展智力的基础，智力发展是掌握知识的条件。教学既要传授知识，又要重视发展学生的智力，培养学生的思维能力，避免只重知识灌输、忽视能力培养。"],
+  ["教师主导与学生主体相统一","教学过程中教师起主导作用，学生是学习的主体，两者相互统一。教师的主导作用表现在组织、引导、启发学生学习；学生的主体地位表现在主动参与、积极思考。教学要充分发挥教师主导作用，调动学生学习主动性。"],
+  ["直接经验与间接经验相统一","教学以间接经验为主，学生主要学习书本知识；同时要重视直接经验，联系学生生活实际。直接经验与间接经验相统一，学生才能真正理解和掌握知识。教学要防止只重书本脱离实际，或只重活动忽视系统知识两种倾向。"],
+  ["实习作业法","实习作业法是学生在教师指导下，运用所学知识在实际操作中完成作业的教学方法，如实验实习、生产实习、社会实践等。它能培养学生运用知识解决实际问题的能力，加深对知识的理解，适用于技能性较强的学科。"],
+  ["实际锻炼法","实际锻炼法是组织学生参加各种实践活动，在活动中形成优良品德和行为习惯的德育方法，包括学习活动、劳动活动、社会活动等。运用实际锻炼法要目的明确、计划周密、持之以恒，并及时检查总结，使学生在实践中受到教育。"],
+  ["奖励与惩罚","奖励是对学生良好行为的肯定和鼓励，惩罚是对学生不良行为的否定和制止。运用奖惩要做到：目的明确，公正合理；以奖励为主，惩罚为辅；奖惩及时，注重效果；尊重学生人格，不体罚和变相体罚，保护学生自尊心。"],
+  ["后进生的转化","转化后进生要做到：关心爱护，消除对立情绪；了解原因，对症下药；发掘闪光点，增强自信心；创造成功机会，体验成功喜悦；耐心细致，持之以恒；家校配合，形成教育合力。后进生转化是班主任工作的重要任务。"],
+  ["优等生的培养","培养优等生要做到：严格要求，防止骄傲自满；拓宽知识面，培养创新能力；发挥榜样作用，带动全班进步；关注心理健康，培养良好品格；因材施教，提供更高层次的学习任务，促进优等生全面发展，成长为优秀人才。"],
+  ["教师的专业发展阶段","教师专业发展经历三个阶段：关注生存阶段，新教师关注课堂管理和学生评价；关注情境阶段，教师关注教学情境和教学效果；关注学生阶段，教师关注学生的学习和发展。教师要不断学习反思，促进专业成长。"],
+  ["现代教学手段的运用","现代教学手段包括多媒体、网络、智能设备等。运用现代教学手段能创设生动情境，激发学习兴趣，提高教学效率。教师要合理选择、适度运用现代教学手段，与传统教学相结合，不能为用而用、喧宾夺主。"],
+  ["校园文化的建设","校园文化包括物质文化、制度文化和精神文化。建设校园文化要做到：优化校园环境，发挥环境育人作用；完善规章制度，形成良好校风；开展丰富多彩的文化活动；培育学校精神，增强师生凝聚力，营造育人氛围。"]
+ ]},
+ {sec:"三十、教育心理学 · 第十五批必背", items:[
+  ["注意的稳定性","注意的稳定性是注意在同一对象上保持的时间长短。注意稳定性受对象特点、活动性质、个人状态影响。培养注意稳定性要做到：明确学习目的；合理安排活动，动静结合；创设良好环境，减少干扰；培养意志力。"],
+  ["复习的方法","科学复习的方法有：及时复习，学完后尽快复习；分散复习，不要集中突击；反复复习，多次重复；尝试回忆，边复习边自测；多种感官参与，眼看、耳听、口读、手写相结合。遵循遗忘规律复习，效果最好。"],
+  ["想象的培养","培养学生想象力要做到：丰富学生的表象储备，多观察、多阅读；创设想象情境，鼓励大胆想象；开展创造性活动，如绘画、写作、手工制作；保护学生的好奇心和求知欲；引导学生把想象与现实结合起来。"],
+  ["情感的培养","培养学生积极情感要做到：创设良好情境，激发积极情感；发挥教师情感感染作用；组织实践活动，在活动中体验情感；加强道德感、理智感、美感的培养；引导学生学会调节不良情绪，保持心理健康，形成积极向上的情感品质。"],
+  ["挫折教育","挫折教育是培养学生承受挫折、战胜困难能力的教育。开展挫折教育要做到：正确认识挫折，挫折是成长的一部分；创设适度困难情境，锻炼意志；教给应对挫折的方法；及时给予鼓励和支持，增强抗挫能力。"],
+  ["爱好的形成","爱好是人对某种活动长期稳定的兴趣倾向。爱好形成受家庭环境、学校教育、个人经历影响。教师要发现和培养学生的爱好，组织兴趣小组活动，为学生发展特长创造条件，促进学生全面而有个性的发展。"],
+  ["性格的类型","性格按心理机能分为理智型、情绪型、意志型；按心理活动倾向分为内向型和外向型；按独立性分为独立型和顺从型。了解学生性格类型，教师可以因材施教，针对不同性格学生采取不同的教育方法，促进学生健康发展。"],
+  ["学习信心的培养","培养学习信心要做到：创造成功机会，让学生体验成功；及时肯定表扬，增强自信心；引导学生正确归因，把成功归于努力；树立榜样，激发进取心；帮助学生制定合理目标，循序渐进，不断进步，逐步建立学习信心。"],
+  ["合作学习的心理基础","合作学习以社会互赖理论为基础，学生在小组中相互依赖、共同完成任务。合作学习能提高学习成绩，培养合作意识和交往能力。组织合作学习要合理分组、明确分工、建立评价机制，保证每个学生都参与。"],
+  ["小学生常见的心理问题","小学生常见的心理问题有：学习困难、注意力不集中、考试焦虑、人际交往困难、情绪不稳定、行为问题等。教师要及时发现学生的心理问题，给予关心和辅导，严重时转介专业心理机构，促进学生健康成长。"],
+  ["思维的深刻性","思维的深刻性是思维品质之一，表现为善于深入思考、抓住事物本质和规律。培养思维深刻性要引导学生多问为什么，分析比较，归纳概括，从具体到抽象，提高思维的深度和逻辑性，避免停留在表面现象，提高分析问题的能力。"],
+  ["能力的测验","能力测验是测量人的能力水平的心理测验，包括智力测验、特殊能力测验等。能力测验要标准化、科学化，结果解释要谨慎。教师要正确看待测验结果，不能用一次测验给学生贴标签，要结合平时表现全面评价。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=15, TOTAL_BATCHES=15;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
