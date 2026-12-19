@@ -69,6 +69,22 @@
   .pair-col th,.pair-col td{padding:5px 2px;overflow:hidden;text-overflow:ellipsis}
   .pair-col td .t{font-size:10px}
   .pair-hint{color:#808080;font-size:13px;margin:0 0 8px}
+
+  /* ===== 按天并排对比（2026-12-20） ===== */
+  .daytabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .daytabs button{background:#252526;border:1px solid #3c3c3c;color:#d4d4d4;border-radius:9px;padding:7px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+  .daytabs button:hover{border-color:#4fc1ff}
+  .daytabs button.on{background:#3a2a2c;border-color:#d62f37;color:#f48771;font-weight:bold}
+  .daytabs button.today::after{content:'·今';color:#4ec9b0;font-size:11px;margin-left:4px}
+  #todayTable table{table-layout:fixed}
+  #todayTable th:nth-child(2){color:#c586c0}
+  #todayTable th:nth-child(3){color:#9cdcfe}
+  #todayTable td .t{font-size:11px}
+  .fold{margin-top:10px}
+  .fold>summary{cursor:pointer;color:#808080;font-size:14px;list-style:none;padding:6px 0}
+  .fold>summary::-webkit-details-marker{display:none}
+  .fold>summary::before{content:'▸ ';color:#4fc1ff}
+  .fold[open]>summary::before{content:'▾ '}
 </style>
 </head>
 <body>
@@ -90,14 +106,15 @@
 <div class="stats" id="stats"></div>
 <div class="note" id="linToday" style="margin-top:8px"></div>
 
-<h2>// 今天两班全天时间轴</h2>
+<h2>// 两班并排对比 · 选一天，同一节课对齐看</h2>
+<div class="daytabs" id="dayTabs"></div>
 <div id="todayTable"></div>
 
 <h2>// 占课参考（只按课表事实）</h2>
 <div class="note">下面列今天还没上的节次：两班各是什么课、哪位老师，Lin 当时有没有自己的课。是否商量占课由 Lin 判断，这里只呈现课表事实。</div>
 <div id="occupy" style="margin-top:8px"></div>
 
-<div id="week"></div>
+<details class="fold"><summary>全周总览（点开看两个班各自整周课表 · 次要参考）</summary><div id="week"></div></details>
 
 <h2>// 学校作息时间表</h2>
 <div id="sched"></div>
@@ -118,12 +135,17 @@ function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1])}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
 function lesson(cls,dayIdx,p){var c=DATA[cls][p][dayIdx];return{sub:c[0],tea:c[1],mine:c[1]==='洪林华'}}
 function perOf(p){return PERIODS.filter(function(x){return x.p===p})[0]}
+var selDay=(function(){var d=new Date().getDay();return (d>=1&&d<=5)?d-1:0})();
+function pickDay(i){selDay=i;render();}
 function render(){
   var now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes();
   var pad=function(x){return(x<10?'0':'')+x};
   document.getElementById('clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
   document.getElementById('dateLine').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+DAYS[day];
   var weekend=(day===0||day===6),dayIdx=day-1,curIdx=-1;
+  var dt='';
+  for(var di=0;di<5;di++)dt+='<button class="'+(di===selDay?'on ':'')+(!weekend&&di===dayIdx?'today':'')+'" onclick="pickDay('+di+')">周'+'一二三四五'[di]+'</button>';
+  document.getElementById('dayTabs').innerHTML=dt;
   PERIODS.forEach(function(p,i){if(m>=toMin(p.s)&&m<toMin(p.e))curIdx=i});
   /* 倒计时 */
   var cp=document.getElementById('curPeriod'),cd=document.getElementById('countdown');
@@ -167,16 +189,19 @@ function render(){
     '<div class="stat"><div class="v">'+weekMine+'</div><div class="k">Lin 本周课节数（两班）</div></div>'+
     '<div class="stat"><div class="v">'+(weekend?'周末':'周'+'一二三四五'[dayIdx])+'</div><div class="k">今天</div></div>';
   document.getElementById('linToday').textContent=weekend?'周末无课。':('Lin 今天的课：'+(todayList.length?todayList.join('；'):'今天两班都没有 Lin 的课'));
-  /* 今天时间轴 */
-  var tt='<table><tr><th>时段</th><th>时间</th><th>二1班</th><th>二4班</th></tr>';
+  /* 选中的那一天：抽出这一列，两个班按节次并排对比 */
+  var isToday=(!weekend&&selDay===dayIdx), dw='一二三四五'[selDay];
+  var tt='<table><tr><th>节次 / 时间</th><th>二1班 · 周'+dw+'</th><th>二4班 · 周'+dw+'</th><th>Lin 当时</th></tr>';
   PERIODS.forEach(function(per,i){
-    var rowCls=(!weekend&&i===curIdx)?'currow':((!weekend&&m>=toMin(per.e))?'past':'');
-    tt+='<tr class="'+rowCls+'"><td>'+per.n+'</td><td>'+per.s+'-'+per.e+'</td>';
-    Object.keys(DATA).forEach(function(cls){
-      if(weekend||per.p===undefined)tt+='<td>'+(per.p===undefined?per.n:'—')+'</td>';
-      else{var l3=lesson(cls,dayIdx,per.p);
-        tt+='<td class="'+(l3.mine?'mine':'')+'">'+esc(l3.sub)+'<span class="t">'+esc(l3.tea)+'</span></td>'}
-    });
+    var rowCls=(isToday&&i===curIdx)?'currow':((isToday&&m>=toMin(per.e))?'past':'');
+    tt+='<tr class="'+rowCls+'"><td>'+per.n+'<span class="t">'+per.s+'-'+per.e+'</span></td>';
+    if(per.p===undefined){tt+='<td>'+per.n+'</td><td>'+per.n+'</td><td>—</td>';}
+    else{
+      var a=lesson('二1班',selDay,per.p), b=lesson('二4班',selDay,per.p);
+      tt+='<td class="'+(a.mine?'mine':'')+'">'+esc(a.sub)+'<span class="t">'+esc(a.tea)+'</span></td>';
+      tt+='<td class="'+(b.mine?'mine':'')+'">'+esc(b.sub)+'<span class="t">'+esc(b.tea)+'</span></td>';
+      tt+='<td>'+((a.mine||b.mine)?'<span class="tag busy">Lin 有课</span>':'<span class="tag free">Lin 无课</span>')+'</td>';
+    }
     tt+='</tr>';
   });
   document.getElementById('todayTable').innerHTML=tt+'</table>';
@@ -199,7 +224,7 @@ function render(){
   }
   document.getElementById('occupy').innerHTML=occ;
   /* 全周总览（并排两班） */
-  var w='<div class="pair-hint">👇 左右两栏节次行对齐，同一节课一眼对比两个班</div><div class="pair" id="pairBox">';
+  var w='<div class="pair-hint">全周速查 · 两个班各自整周课表</div><div class="pair" id="pairBox">';
   Object.keys(DATA).forEach(function(cls,ci){
     w+='<div class="pair-col '+(ci===0?'b1':'b4')+'"><h2>// '+cls+' · 全周课表</h2><table><tr><th>节次</th>';
     for(var d=0;d<5;d++)w+='<th class="'+(!weekend&&d===dayIdx?'today':'')+'">周'+'一二三四五'[d]+'</th>';
