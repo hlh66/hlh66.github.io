@@ -144,6 +144,54 @@ document.getElementById('lineNew').onclick=function(){i=(i+1)%lines.length;show(
 document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(lines[i]);u.lang='zh-CN';speechSynthesis.speak(u)}catch(e){}};
 })();
 </script>
+<!-- 学生积分：座位式点名加分，本机保存，名字自己改只存本机 -->
+<style>
+#pointsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.stu{background:#2d2d30;border:1px solid #3c3c3c;border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;color:#d4d4d4}
+.stu:hover{border-color:#4ec9b0}.stu .nm{font-size:15px}.stu .pt{font-size:24px;color:#4ec9b0;font-weight:bold}
+.stu.top{border-color:#dcdcaa;background:#33301f}
+</style>
+<div class="bcast" style="border-left-color:#4ec9b0">
+  <div class="bt" style="color:#4ec9b0">🏆 学生积分（点学生加分）</div>
+  <div style="margin-top:8px">
+    <button class="btn" id="ptCls1">二1班</button>
+    <button class="btn gray" id="ptCls4">二4班</button>
+    <button class="btn gray" id="ptMode">模式：+1</button>
+    <button class="btn gray" id="ptEdit">改名字</button>
+    <span id="ptRank" style="color:#dcdcaa;margin-left:8px"></span>
+  </div>
+  <div id="pointsGrid"></div>
+  <div class="note" style="margin-top:8px">积分和名字只存在这台设备的浏览器里。点学生加分，模式可切 -1；改名字后点学生改名。</div>
+</div>
+<script>
+(function(){
+var cls='1',mode=1,editing=false;
+function load(){try{return JSON.parse(localStorage.getItem('moren_points_'+cls)||'null')}catch(e){return null}}
+function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d))}
+function data(){var d=load();var n=cls==='1'?46:45;
+  if(!d||d.length!==n){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0});save(d)}return d}
+function render(){
+  var d=data(),max=Math.max.apply(null,d.map(function(x){return x.pt}));
+  document.getElementById('pointsGrid').innerHTML=d.map(function(x,i){
+    return '<div class="stu'+(x.pt===max&&max>0?' top':'')+'" data-i="'+i+'"><div class="nm">'+x.name.replace(/</g,'&lt;')+'</div><div class="pt">'+x.pt+'</div></div>'}).join('');
+  var sorted=d.slice().sort(function(a,b){return b.pt-a.pt}).slice(0,3);
+  document.getElementById('ptRank').textContent=max>0?('🏆 '+sorted.map(function(x){return x.name+' '+x.pt}).join(' · ')):'';
+  document.querySelectorAll('.stu').forEach(function(el){el.onclick=function(){
+    var i=+el.getAttribute('data-i'),dd=data();
+    if(editing){var nm=prompt('学生名字',dd[i].name);if(nm)dd[i].name=nm.trim()}
+    else dd[i].pt=Math.max(0,dd[i].pt+mode);
+    save(dd);render();
+  }});
+  document.getElementById('ptCls1').className='btn'+(cls==='1'?'':' gray');
+  document.getElementById('ptCls4').className='btn'+(cls==='4'?'':' gray');
+}
+document.getElementById('ptCls1').onclick=function(){cls='1';render()};
+document.getElementById('ptCls4').onclick=function(){cls='4';render()};
+document.getElementById('ptMode').onclick=function(){mode=mode===1?-1:1;this.textContent='模式：'+(mode===1?'+1':'-1')};
+document.getElementById('ptEdit').onclick=function(){editing=!editing;this.textContent=editing?'改完点我':'改名字'};
+render();
+})();
+</script>
 <h2>// Lin 今天与本周</h2>
 <div class="stats" id="stats"></div>
 <div class="note" id="linToday" style="margin-top:8px"></div>
