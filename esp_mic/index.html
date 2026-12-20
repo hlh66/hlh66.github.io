@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小蜜蜂扩音连接思路</title>
+<style>body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:0;padding:24px;line-height:1.7}h1{color:#7ee787}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;margin:16px 0}h2{color:#79c0ff;margin-top:0}.tag{color:#ffa657}li{margin:6px 0}</style></head>
+<body><h1>// 小蜜蜂扩音连接思路</h1><p>Lin 2026-12-20 凌晨口述记录，最新想法在最上面。</p>
+<div class="card"><h2>方法一：手机蓝牙连电脑</h2><p>通过手机连接电脑蓝牙，实现扩音。手机当麦克风，电脑音响播放。</p><ul><li>优点：不用买硬件，手机现成</li><li>卡点：蓝牙延迟、连接稳定性、开机自启动</li></ul></div>
+<div class="card"><h2>方法二：USB Wi-Fi + ESP32-C3 Mini <span class="tag">已做便携包</span></h2><p>ESP32-C3 发热点，电脑插 USB 无线网卡连接，桌面双击一键收音，自动连接加放音。便携包在 D:\Desktop\ESP\ESP麦克风_便携包_1219。</p><ul><li>优点：无线自由，换电脑拷文件夹就能用</li><li>卡点：单网卡连热点会断外网，啸叫，断连重连</li></ul></div>
+<div class="card"><h2>方法三：两个 ESP32，一个收音一个接收</h2><p>一个 ESP 负责收音发射，另一个 ESP 负责接收播放，点对点连接，不依赖电脑。Lin 觉得这种更好，好在不用配连接；USB Wi-Fi 那种还要带脚本去连接。</p><ul><li>优点：不占电脑，专机专用</li><li>卡点：接收端要接音响供电，延迟和降噪</li></ul></div>
+<div class="card"><h2>方法四：买现成设备 <span class="tag">已买，可能退货</span></h2><p>买一个设备，插上就连扩音。Lin 已买，可能要退货。好在不用配连接，插完就能用。</p></div><div class="card"><h2>下一步</h2><ul><li>实测延迟和啸叫</li><li>断连自动重连</li><li>降噪</li><li>开机自启动防啸叫</li></ul></div>
+</body></html>
