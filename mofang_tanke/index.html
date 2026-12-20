@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔方坦克公式·顶层棱块归位动态图解</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:"Microsoft YaHei",sans-serif;margin:0;padding:16px;text-align:center}
+h1{font-size:34px;color:#ffd33d;margin:6px}
+.sub{font-size:19px;color:#9fb3c8;line-height:1.6}
+button{font-size:22px;padding:12px 26px;margin:6px;border-radius:14px;border:2px solid #30363d;background:#161b22;color:#e6edf3;cursor:pointer}
+button.on{background:#b62324;border-color:#ff7b72;color:#fff;font-weight:bold}
+button.big{background:#1f6feb;color:#fff;font-weight:bold}
+canvas{background:#161b22;border-radius:18px;max-width:96vw}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px auto;max-width:900px}
+.chip{font-size:25px;font-weight:bold;padding:12px 16px;border-radius:14px;background:#21262d;border:3px solid #30363d}
+.chip small{display:block;font-size:15px;color:#9fb3c8;font-weight:normal}
+.chip.act{background:#ffd33d;color:#111;border-color:#fff;transform:scale(1.15)}
+.chip.act small{color:#333}
+.chip.done{background:#238636;color:#fff}
+#msg{font-size:26px;min-height:40px;color:#7ee787;font-weight:bold}
+.card{display:inline-block;background:#161b22;border:2px solid #30363d;border-radius:16px;padding:14px 22px;margin:8px;font-size:20px;vertical-align:top;line-height:1.7}
+b.r{color:#ff7b72}b.y{color:#ffd33d}b.g{color:#7ee787}
+.face{display:inline-block;width:118px;padding:10px 4px;margin:5px;border-radius:12px;font-size:19px;font-weight:bold;color:#111;vertical-align:middle}
+</style></head><body>
+<h1>🛡️ 坦克公式 · 顶层棱块归位</h1>
+<div class="sub">顶面已经<b class="y">全黄</b>、四个角也对好了，只剩顶层中间的棱块没对上，就用这一步收尾。</div>
+<div class="card" style="text-align:left;max-width:860px">
+<b class="y" style="font-size:24px">第一步：找对好的面，放后面</b><br>
+转着看四个侧面，找<b class="g">顶层三块颜色全一样</b>的那一面（已经对好的一面），<b class="r">把它转到后面</b>，朝着远处，不要对着自己。<br>
+然后看<b>正面中间那一块</b>的颜色：<br>
+• 它是<b>右面</b>的颜色（应该去右边）→ 用<b>「往右送」</b><br>
+• 它是<b>左面</b>的颜色（应该去左边）→ 用<b>「往左送」</b><br>
+<span style="color:#9fb3c8">找不到完全对好的一面？随便选一面放后面，先做一次「往右送」，再重新找对好的面。</span>
+</div>
+<div>
+<button id="btnA" class="on" onclick="setMode('A')">➡️ 往右送</button>
+<button id="btnB" onclick="setMode('B')">⬅️ 往左送</button>
+</div>
+<div id="diagram"></div>
+<canvas id="cv" width="640" height="520"></canvas>
+<div id="msg"></div>
+<div class="chips" id="chips"></div>
+<div>
+<button class="big" id="playBtn" onclick="togglePlay()">▶ 播放</button>
+<button onclick="stepOnce()">⏭ 单步</button>
+<button onclick="reset()">↺ 重来</button>
+<button onclick="speak()">🔊 读口诀</button>
+</div>
+<div class="card" style="text-align:left;max-width:860px">
+<b class="y" style="font-size:24px">做完检查 ✅</b><br>
+• 四个侧面顶层三块都同色 → <b class="g">魔方还原啦！</b>🎉<br>
+• 还有三块棱没对上 → 把对好的面再放后面，<b>再做一次</b>（方向选反了，再做一次就对了）。<br>
+• 做公式时<b class="r">不要换方向拿魔方</b>，对好的面一直朝后，中途乱了就从头再来。<br>
+<span style="color:#9fb3c8">提醒：四个角还没对好时（每面顶层两个角颜色不一样），先做顶角归位，再回来做这一步。</span>
+</div>
+<script>
+const COL={Y:'#ffd33d',W:'#f0f0f0',G:'#2ea043',B:'#1f6feb',R:'#da3633',O:'#f0883e'};
+const FORM={
+ A:{name:'往右送',desc:'正面中间块是右面的颜色 → 往右送',
+    moves:[["R","右上"],["U'","上回"],["R","右上"],["U","上勾"],["R","右上"],["U","上勾"],["R","右上"],["U'","上回"],["R'","右下"],["U'","上回"],["R2","右转两下"]],
+    inv:"R2 U R U R' U' R' U' R' U R'",
+    faces:[['后面 ✓对好','#1f6feb','#fff'],['左面中间','#2ea043','#fff'],['正面中间→去右边','#da3633','#fff'],['右面中间','#f0883e','#111']]},
+ B:{name:'往左送',desc:'正面中间块是左面的颜色 → 往左送',
+    moves:[["R2","右转两下"],["U","上勾"],["R","右上"],["U","上勾"],["R'","右下"],["U'","上回"],["R'","右下"],["U'","上回"],["R'","右下"],["U","上勾"],["R'","右下"]],
+    inv:"R U' R U R U R U' R' U' R2",
+    faces:[['后面 ✓对好','#1f6feb','#fff'],['左面中间','#da3633','#fff'],['正面中间→去左边','#f0883e','#111'],['右面中间','#2ea043','#fff']]}
+};
+let mode='A',cubies=[],step=0,playing=false,anim=null,timer=null;
+function solved(){cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;
+ let st={};if(y==1)st['0,1,0']='Y';if(y==-1)st['0,-1,0']='W';if(z==1)st['0,0,1']='G';if(z==-1)st['0,0,-1']='B';if(x==1)st['1,0,0']='R';if(x==-1)st['-1,0,0']='O';
+ cubies.push({p:[x,y,z],st});}}
+function rv(v,axis,d){let[a,b,c]=v;if(axis=='x')return[a,d*c,-d*b];if(axis=='y')return[d*c,b,-d*a];return[-d*b,d*a,c];}
+const CONF={R:['x',1,1],L:['x',-1,-1],U:['y',1,-1],D:['y',-1,1],F:['z',1,-1],B:['z',-1,1]};
+function applyMove(tok){let[axis,layer,d]=CONF[tok[0]];if(tok.includes("'"))d=-d;let times=tok.includes('2')?2:1;
+ for(let i=0;i<times;i++)cubies.forEach(c=>{let idx={x:0,y:1,z:2}[axis];if(c.p[idx]!=layer)return;
+  c.p=rv(c.p,axis,d);let ns={};for(let k in c.st)ns[rv(k.split(',').map(Number),axis,d).join(',')]=c.st[k];c.st=ns;});}
+function reset(){stopPlay();solved();FORM[mode].inv.split(' ').forEach(applyMove);step=0;anim=null;render();ui();
+ document.getElementById('msg').textContent='对好的面在后面，'+FORM[mode].desc+'，点播放 👇';}
+function setMode(m){mode=m;document.getElementById('btnA').className=m=='A'?'on':'';document.getElementById('btnB').className=m=='B'?'on':'';
+ let f=FORM[m].faces.map(x=>`<span class="face" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`).join('');
+ document.getElementById('diagram').innerHTML=`<div class="card">例子（颜色只是例子，看位置）：<br>${f}<br><b class="r">${FORM[m].desc}</b></div>`;
+ reset();}
+function ui(){let mv=FORM[mode].moves;
+ document.getElementById('chips').innerHTML=mv.map((m,i)=>`<div class="chip ${anim&&anim.i==i?'act':i<step?'done':''}">${m[1]}<small>${m[0]}</small></div>`).join('');}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function proj(v){let[x,y,z]=v;let a=-0.62,b=0.55;
+ let x1=x*Math.cos(a)-z*Math.sin(a),z1=x*Math.sin(a)+z*Math.cos(a);
+ let y2=y*Math.cos(b)-z1*Math.sin(b),z2=y*Math.sin(b)+z1*Math.cos(b);
+ return[320+x1*95,275-y2*95,z2];}
+function rotAxis(v,axis,ang){let[x,y,z]=v,c=Math.cos(ang),s=Math.sin(ang);
+ if(axis=='x')return[x,y*c-z*s,y*s+z*c];if(axis=='y')return[x*c+z*s,y,-x*s+z*c];return[x*c-y*s,x*s+y*c,z];}
+function render(){ctx.clearRect(0,0,640,520);let polys=[];
+ cubies.forEach(c=>{let p=c.p.slice(),inAnim=false;
+  if(anim){let[axis,layer]=CONF[anim.tok[0]];if(c.p[{x:0,y:1,z:2}[axis]]==layer){inAnim=true;p=rotAxis(p,axis,anim.ang);}}
+  for(let k in c.st){let n=k.split(',').map(Number);
+   if(inAnim)n=rotAxis(n,CONF[anim.tok[0]][0],anim.ang);
+   let axes=[0,1,2].filter(i=>n[i]==0),corners=[];
+   for(let s1 of[-1,1])for(let s2 of[-1,1]){let v=[0,0,0];for(let i=0;i<3;i++)v[i]=p[i]+n[i]*0.5;v[axes[0]]+=s1*0.46;v[axes[1]]+=s2*0.46;corners.push(v);}
+   corners=[corners[0],corners[1],corners[3],corners[2]];
+   let pts=corners.map(proj),depth=pts.reduce((s,q)=>s+q[2],0)/4;
+   polys.push({pts,depth,col:COL[c.st[k]]});}});
+ polys.sort((a,b)=>a.depth-b.depth);
+ polys.forEach(q=>{ctx.beginPath();q.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  ctx.fillStyle=q.col;ctx.fill();ctx.strokeStyle='#0d1117';ctx.lineWidth=4;ctx.stroke();});
+ ctx.fillStyle='#9fb3c8';ctx.font='20px sans-serif';ctx.fillText('前面朝自己 ↓（对好的面在后面）',190,505);}
+function animateMove(i,done){let tok=FORM[mode].moves[i][0];let[axis,layer,d]=CONF[tok[0]];
+ let total=(tok.includes('2')?Math.PI:Math.PI/2);
+ let sign=(axis=='x'?-d:d); if(tok.includes("'"))sign=-sign;
+ let t0=performance.now(),dur=tok.includes('2')?900:650;
+ anim={i,tok,ang:0};ui();
+ function frame(t){let k=Math.min(1,(t-t0)/dur);anim.ang=sign*total*(k*k*(3-2*k));render();
+  if(k<1)requestAnimationFrame(frame);else{applyMove(tok);anim=null;step=i+1;render();ui();done&&done();}}
+ requestAnimationFrame(frame);
+ document.getElementById('msg').textContent='第 '+(i+1)+' 步：'+FORM[mode].moves[i][1]+'（'+tok+'）';}
+function finished(){document.getElementById('msg').textContent='🎉 四面都对齐了，魔方还原！';}
+function stepOnce(){if(anim)return;if(step>=FORM[mode].moves.length){reset();return;}
+ animateMove(step,()=>{if(step>=FORM[mode].moves.length)finished();});}
+function togglePlay(){playing?stopPlay():startPlay();}
+function startPlay(){if(step>=FORM[mode].moves.length)reset();playing=true;document.getElementById('playBtn').textContent='⏸ 暂停';
+ (function next(){if(!playing)return;if(step>=FORM[mode].moves.length){stopPlay();finished();return;}
+  animateMove(step,()=>{timer=setTimeout(next,450);});})();}
+function stopPlay(){playing=false;clearTimeout(timer);document.getElementById('playBtn').textContent='▶ 播放';}
+function speak(){let t=FORM[mode].name+'口诀：'+FORM[mode].moves.map(m=>m[1]).join('，');
+ let u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}
+setMode('A');
+</script></body></html>
