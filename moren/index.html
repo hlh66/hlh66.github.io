@@ -588,7 +588,10 @@ function pollAlert(url){
   fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
     if(!d||!d.alerts||!d.alerts.length)return;
     var latest=d.alerts[d.alerts.length-1];
-    if(lastAlertId===null){lastAlertId=latest.id;return}
+    if(lastAlertId===null){lastAlertId=latest.id;
+      var age=Date.now()-new Date(String(latest.time).replace(' ','T')).getTime();
+      if(age>=0&&age<10*60*1000&&window.speak)speak(latest.text);
+      return}
     if(latest.id!==lastAlertId){lastAlertId=latest.id;if(window.speak)speak(latest.text)}
   }).catch(function(){});
 }
