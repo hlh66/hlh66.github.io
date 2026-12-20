@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔方小鱼公式动态图解</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:"Microsoft YaHei",sans-serif;margin:0;padding:16px;text-align:center}
+h1{font-size:34px;color:#ffd33d;margin:6px}
+.sub{font-size:19px;color:#9fb3c8}
+button{font-size:22px;padding:12px 26px;margin:6px;border-radius:14px;border:2px solid #30363d;background:#161b22;color:#e6edf3;cursor:pointer}
+button.on{background:#b62324;border-color:#ff7b72;color:#fff;font-weight:bold}
+button.big{background:#1f6feb;color:#fff;font-weight:bold}
+canvas{background:#161b22;border-radius:18px;max-width:96vw}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px auto;max-width:900px}
+.chip{font-size:26px;font-weight:bold;padding:12px 18px;border-radius:14px;background:#21262d;border:3px solid #30363d}
+.chip small{display:block;font-size:16px;color:#9fb3c8;font-weight:normal}
+.chip.act{background:#ffd33d;color:#111;border-color:#fff;transform:scale(1.15)}
+.chip.act small{color:#333}
+.chip.done{background:#238636;color:#fff}
+#msg{font-size:26px;min-height:40px;color:#7ee787;font-weight:bold}
+.grid{display:inline-grid;grid-template-columns:repeat(3,54px);gap:5px;vertical-align:middle;margin:8px}
+.cell{width:54px;height:54px;border-radius:9px;background:#30363d;border:2px solid #555}
+.cell.y{background:#ffd33d}.cell.head{background:#ffd33d;outline:5px solid #ff7b72}
+.card{display:inline-block;background:#161b22;border:2px solid #30363d;border-radius:16px;padding:12px 20px;margin:8px;font-size:20px;vertical-align:top}
+b.r{color:#ff7b72}
+</style></head><body>
+<h1>🐟 魔方小鱼公式</h1>
+<div class="sub">顶面十字做好后，只剩一个角是黄色（小鱼），就用小鱼公式把顶面全变黄。</div>
+<div>
+<button id="btnR" class="on" onclick="setMode('R')">右手小鱼</button>
+<button id="btnL" onclick="setMode('L')">左手小鱼</button>
+</div>
+<div id="fish"></div>
+<canvas id="cv" width="640" height="520"></canvas>
+<div id="msg"></div>
+<div class="chips" id="chips"></div>
+<div>
+<button class="big" id="playBtn" onclick="togglePlay()">▶ 播放</button>
+<button onclick="stepOnce()">⏭ 单步</button>
+<button onclick="reset()">↺ 重来</button>
+<button onclick="speak()">🔊 读口诀</button>
+</div>
+<div class="card" style="text-align:left;max-width:860px">
+<b style="color:#ffd33d;font-size:24px">怎么认鱼头？</b><br>
+顶面十字 + 只有 <b class="r">1 个角</b> 是黄色，这个黄角就是<b class="r">鱼头</b>。<br>
+• 鱼头在<b>左下角</b>（靠自己左边）→ 用<b>右手小鱼</b><br>
+• 鱼头在<b>右下角</b>（靠自己右边）→ 用<b>左手小鱼</b><br>
+口诀记法：<b>上勾下回</b>——右手上、顶层勾、右手下、顶层回……左手镜像反着来。
+</div>
+<script>
+const COL={Y:'#ffd33d',W:'#f0f0f0',G:'#2ea043',B:'#1f6feb',R:'#da3633',O:'#f0883e'};
+const FORM={
+ R:{name:'右手小鱼',head:'左下角',moves:[["R","右上"],["U","上勾"],["R'","右下"],["U","上勾"],["R","右上"],["U2","上勾勾"],["R'","右下"]],
+    inv:"R U2 R' U' R U' R'",grid:[0,1,0,1,1,1,2,1,0]},
+ L:{name:'左手小鱼',head:'右下角',moves:[["L'","左上"],["U'","上回"],["L","左下"],["U'","上回"],["L'","左上"],["U2","上回回"],["L","左下"]],
+    inv:"L' U2 L U L' U L",grid:[0,1,0,1,1,1,0,1,2]}
+};
+let mode='R',cubies=[],step=0,playing=false,anim=null,timer=null;
+function solved(){cubies=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;
+ let st={};if(y==1)st['0,1,0']='Y';if(y==-1)st['0,-1,0']='W';if(z==1)st['0,0,1']='G';if(z==-1)st['0,0,-1']='B';if(x==1)st['1,0,0']='R';if(x==-1)st['-1,0,0']='O';
+ cubies.push({p:[x,y,z],st});}}
+function rv(v,axis,d){let[a,b,c]=v;if(axis=='x')return[a,d*c,-d*b];if(axis=='y')return[d*c,b,-d*a];return[-d*b,d*a,c];}
+const CONF={R:['x',1,1],L:['x',-1,-1],U:['y',1,-1],D:['y',-1,1],F:['z',1,-1],B:['z',-1,1]};
+function applyMove(tok){let[axis,layer,d]=CONF[tok[0]];if(tok.includes("'"))d=-d;let times=tok.includes('2')?2:1;
+ for(let i=0;i<times;i++)cubies.forEach(c=>{let idx={x:0,y:1,z:2}[axis];if(c.p[idx]!=layer)return;
+  c.p=rv(c.p,axis,d);let ns={};for(let k in c.st)ns[rv(k.split(',').map(Number),axis,d).join(',')]=c.st[k];c.st=ns;});}
+function reset(){stopPlay();solved();FORM[mode].inv.split(' ').forEach(applyMove);step=0;anim=null;render();ui();
+ document.getElementById('msg').textContent='鱼头在'+FORM[mode].head+'，点播放一步一步看 👇';}
+function setMode(m){mode=m;document.getElementById('btnR').className=m=='R'?'on':'';document.getElementById('btnL').className=m=='L'?'on':'';
+ let g=FORM[m].grid.map(v=>`<div class="cell ${v==1?'y':v==2?'head':''}"></div>`).join('');
+ document.getElementById('fish').innerHTML=`<div class="card">顶面样子（上边是远处，下边靠自己）<br><div class="grid">${g}</div><br><b class="r">红圈 = 鱼头，在${FORM[m].head}</b></div>`;
+ reset();}
+function ui(){let mv=FORM[mode].moves;
+ document.getElementById('chips').innerHTML=mv.map((m,i)=>`<div class="chip ${anim&&anim.i==i?'act':i<step?'done':''}">${m[1]}<small>${m[0]}</small></div>`).join('');}
+// 3D render
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function proj(v){let[x,y,z]=v;let a=-0.62,b=0.55; // yaw,pitch
+ let x1=x*Math.cos(a)-z*Math.sin(a),z1=x*Math.sin(a)+z*Math.cos(a);
+ let y2=y*Math.cos(b)-z1*Math.sin(b),z2=y*Math.sin(b)+z1*Math.cos(b);
+ return[320+x1*95,275-y2*95,z2];}
+function rotAxis(v,axis,ang){let[x,y,z]=v,c=Math.cos(ang),s=Math.sin(ang);
+ if(axis=='x')return[x,y*c-z*s,y*s+z*c];if(axis=='y')return[x*c+z*s,y,-x*s+z*c];return[x*c-y*s,x*s+y*c,z];}
+function render(){ctx.clearRect(0,0,640,520);let polys=[];
+ cubies.forEach(c=>{let p=c.p.slice(),inAnim=false;
+  if(anim){let[axis,layer]=CONF[anim.tok[0]];if(c.p[{x:0,y:1,z:2}[axis]]==layer){inAnim=true;p=rotAxis(p,axis,anim.ang);}}
+  for(let k in c.st){let n=k.split(',').map(Number);
+   if(inAnim)n=rotAxis(n,CONF[anim.tok[0]][0],anim.ang);
+   // face quad corners
+   let axes=[0,1,2].filter(i=>n[i]==0),corners=[];
+   for(let s1 of[-1,1])for(let s2 of[-1,1]){let v=[0,0,0];for(let i=0;i<3;i++)v[i]=p[i]+n[i]*0.5;v[axes[0]]+=s1*0.46;v[axes[1]]+=s2*0.46;corners.push(v);}
+   corners=[corners[0],corners[1],corners[3],corners[2]];
+   let pts=corners.map(proj),depth=pts.reduce((s,q)=>s+q[2],0)/4;
+   // only front-facing-ish: normal toward viewer approx
+   let nv=proj([n[0]*3,n[1]*3,n[2]*3]);
+   polys.push({pts,depth,col:COL[c.st[k]]});}});
+ polys.sort((a,b)=>a.depth-b.depth);
+ polys.forEach(q=>{ctx.beginPath();q.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  ctx.fillStyle=q.col;ctx.fill();ctx.strokeStyle='#0d1117';ctx.lineWidth=4;ctx.stroke();});
+ ctx.fillStyle='#9fb3c8';ctx.font='20px sans-serif';ctx.fillText('前面朝自己 ↓',255,505);}
+function animateMove(i,done){let tok=FORM[mode].moves[i][0];let[axis,layer,d]=CONF[tok[0]];
+ let total=(tok.includes('2')?Math.PI:Math.PI/2);
+ // rotation sign matching rv(): rv is rotation by -d*90deg in right-hand coords? verify visually via end state snap
+ let sign=(axis=='y'?d:-d); // empirical mapping to rotAxis
+ // Actually derive: rv for axis x,d=1: y-> -z ... rotation about x by -90 (right hand: y->z for +90) so ang=-d*90 for x. y: d=1: z->x? rv y d=1: (z, y,-x): x->-z, that's +90 about y? right-hand +90 y: z->x, x->-z yes ang=+d*90. z d=1: (-y,x): x->y = +90 z, ang=+d*90.
+ sign=(axis=='x'?-d:d); if(tok.includes("'"))sign=-sign;
+ let t0=performance.now(),dur=tok.includes('2')?900:650;
+ anim={i,tok,ang:0};ui();
+ function frame(t){let k=Math.min(1,(t-t0)/dur);anim.ang=sign*total*(k*k*(3-2*k));render();
+  if(k<1)requestAnimationFrame(frame);else{applyMove(tok);anim=null;step=i+1;render();ui();done&&done();}}
+ requestAnimationFrame(frame);
+ document.getElementById('msg').textContent='第 '+(i+1)+' 步：'+FORM[mode].moves[i][1]+'（'+tok+'）';}
+function stepOnce(){if(anim)return;if(step>=7){reset();return;}
+ animateMove(step,()=>{if(step>=7)document.getElementById('msg').textContent='🎉 顶面全黄了！小鱼公式完成';});}
+function togglePlay(){playing?stopPlay():startPlay();}
+function startPlay(){if(step>=7)reset();playing=true;document.getElementById('playBtn').textContent='⏸ 暂停';
+ (function next(){if(!playing)return;if(step>=7){stopPlay();document.getElementById('msg').textContent='🎉 顶面全黄了！小鱼公式完成';return;}
+  animateMove(step,()=>{timer=setTimeout(next,450);});})();}
+function stopPlay(){playing=false;clearTimeout(timer);document.getElementById('playBtn').textContent='▶ 播放';}
+function speak(){let t=FORM[mode].name+'口诀：'+FORM[mode].moves.map(m=>m[1]).join('，');
+ let u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}
+setMode('R');
+</script></body></html>
