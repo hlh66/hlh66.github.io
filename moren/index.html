@@ -151,7 +151,7 @@ document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel
 .stu:hover{border-color:#4ec9b0}.stu .nm{font-size:15px}.stu .pt{font-size:24px;color:#4ec9b0;font-weight:bold}
 .stu.top{border-color:#dcdcaa;background:#33301f}
 </style>
-<div class="bcast" style="border-left-color:#4ec9b0">
+<div class="bcast" id="pointsPanel" style="border-left-color:#4ec9b0">
   <div class="bt" style="color:#4ec9b0">🏆 学生积分（点学生加分）</div>
   <div style="margin-top:8px">
     <button class="btn" id="ptCls1">二1班</button>
@@ -570,6 +570,14 @@ setInterval(function(){
   pollAlert('http://hlh66.fucku.top/tools/alert_data.json');
 },3000);
 })();
+</script>
+<script>
+/* 积分放侧边：宽屏移到左栏，窄屏留在中间 */
+(function(){function place(){var panel=document.getElementById('pointsPanel'),side=document.querySelector('.sideL');
+if(!panel||!side)return;
+if(window.innerWidth>=1280){side.appendChild(panel);panel.style.padding='10px'}
+else if(panel.parentNode===side){var anchor=document.querySelector('h2');anchor.parentNode.insertBefore(panel,anchor);panel.style.padding=''}}
+place();window.addEventListener('resize',place)})();
 </script>
 </body>
 </html>
