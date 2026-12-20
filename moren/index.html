@@ -6,7 +6,7 @@
 <title>默认导航页 · 二1班 / 二4班</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#1e1e1e;color:#d4d4d4;font-family:"Cascadia Code",Consolas,"Microsoft YaHei",sans-serif;padding:16px;max-width:1100px;margin:0 auto}
+  body{margin:0;background:#1e1e1e;color:#d4d4d4;font-family:"Cascadia Code",Consolas,"Microsoft YaHei",sans-serif;padding:14px 18px;width:100%;margin:0}
   h1{color:#4fc1ff;font-size:24px;margin:0}
   .sub{color:#808080;font-size:13px;margin:2px 0 10px}
   .top{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:14px}
@@ -56,7 +56,7 @@
   .bcast input[type=text]{width:62%;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:8px;padding:9px;font-size:16px}
   .btn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer;margin:2px}
   .btn.gray{background:#3c3c3c}
-  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
   .panel{background:#252526;border:1px solid #3c3c3c;border-radius:12px;padding:16px}
   .panel h3{margin:0 0 10px;color:#c586c0;font-size:18px}
   .panel textarea{width:100%;min-height:74px;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:8px;padding:9px;font-size:16px}
@@ -111,6 +111,34 @@
     <div class="note" style="margin-top:8px">后期可继续添加模块。</div>
   </div>
 </div>
+<div class="grid3" style="margin-top:12px">
+  <div class="panel"><h3>📖 学习练习</h3><div class="links">
+    <a href="https://hlh66.github.io/zsd/" target="_blank">知识点朗读</a><a href="https://hlh66.github.io/st/" target="_blank">数学刷题</a>
+    <a href="https://hlh66.github.io/pk/" target="_blank">PK对战</a><a href="https://hlh66.github.io/kd/" target="_blank">课本跟读</a>
+    <a href="https://hlh66.github.io/js/" target="_blank">每日计算</a><a href="https://hlh66.github.io/mrti/" target="_blank">每日一题</a>
+    <a href="https://hlh66.github.io/erdh/" target="_blank">备课导航</a><a href="https://hlh66.github.io/2s/" target="_blank">数学乐园</a>
+    <a href="https://hlh66.github.io/zd/" target="_blank">早读视频</a><a href="https://hlh66.github.io/kb/" target="_blank">考编播报</a>
+  </div></div>
+  <div class="panel"><h3>🧰 常用工具</h3><div class="links">
+    <a href="https://hlh66.github.io/moren/" target="_blank">默认导航页</a><a href="https://hlh66.github.io/voicechat/" target="_blank">AI语音对话</a>
+    <a href="https://hlh66.github.io/" target="_blank">GitHub导航</a><a href="https://s0.v100.vip:10989/" target="_blank">平板工作台S0</a>
+    <a href="http://hlh66.fucku.top/tools/home.html" target="_blank">信息大屏</a><a href="http://hlh66.fucku.top/tools/progress.html" target="_blank">任务完成播报</a>
+    <a href="http://hlh66.fucku.top/tools/tasks.html" target="_blank">任务清单</a><a href="http://hlh66.fucku.top/tools/note.html" target="_blank">记事本</a>
+    <a href="https://hlh66.github.io/kebiao/" target="_blank">课表页</a><a href="https://hlh66.github.io/hym/" target="_blank">薅羊毛清单</a>
+  </div></div>
+  <div class="panel"><h3>⭐ 今日一句</h3>
+    <div class="bigq" id="todayLine" style="font-size:22px">—</div>
+    <div style="text-align:center"><button class="btn" id="lineSay">🔊 读一句</button> <button class="btn gray" id="lineNew">换一句</button></div>
+    <div class="note" style="margin-top:8px;text-align:center">乘法口诀 · 读作 · 算式，分清不混</div>
+  </div>
+</div>
+<script>
+(function(){var lines=['三四十二：3×4=12，读作三乘四等于十二','四五二十：4×5=20，4个5相加','六七四十二：6×7=42','平均分：每份一样多','剩余的个数，要少于分的份数','数目大的平均分，可以分几次完成','倍：一个数是另一个数的几倍，用除法','几个几相加，可以写成乘法'];var i=new Date().getDate()%lines.length;
+function show(){document.getElementById('todayLine').textContent=lines[i]}show();
+document.getElementById('lineNew').onclick=function(){i=(i+1)%lines.length;show()};
+document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(lines[i]);u.lang='zh-CN';speechSynthesis.speak(u)}catch(e){}};
+})();
+</script>
 <h2>// Lin 今天与本周</h2>
 <div class="stats" id="stats"></div>
 <div class="note" id="linToday" style="margin-top:8px"></div>
