@@ -32,6 +32,9 @@ body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;backgr
 #lanBtn{font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;padding:4px 5px;line-height:1;text-decoration:none;white-space:nowrap}
 #lanBtn:hover{border-color:var(--acc);color:var(--acc)}
 .brand-sub{padding:0 14px 10px;font-size:12.5px;color:var(--fg2);border-bottom:1px solid var(--line);line-height:1.6}
+.rolebar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rolebar button{flex:1;padding:8px 0;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;font-family:inherit}
+.rolebar button.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:bold}
 .searchbox{padding:12px 14px;border-bottom:1px solid var(--line)}
 .searchbox input{width:100%;height:36px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;outline:0}
 .searchbox input:focus{border-color:var(--acc)}
@@ -156,7 +159,8 @@ body.resizing{cursor:col-resize;user-select:none}
 <aside class="side">
   <div class="brand"><div class="logo">插件工作台</div><a id="padBtn" href="http://hlh66.fucku.top/" title="切换到平板工作台（公网域名·外网可用）">📱 平板</a><a id="lanBtn" href="http://192.168.123.38:5000/" title="平板工作台 · 局域网直连（仅在家/同一 WiFi，速度更快）">🏠</a><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
   <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
-  <div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
+  <div class="rolebar"><button data-role="teacher" class="on">👩‍🏫 教师端</button><button data-role="parent">👨‍👩‍👧 家长端</button><button data-role="student">🎒 学生端</button></div>
+<div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
   <nav class="cats" id="catMenu"></nav>
   <div class="side-foot">点下面的卡片就能打开想去的页面<br>最新添加的排在最前面</div>
 </aside><div class="resizer" id="sideResizer" title="拖动改侧栏宽度"></div>
@@ -787,17 +791,7 @@ body.resizing{cursor:col-resize;user-select:none}
       <div class="r-name">workbuddy教程</div>
       <div class="r-desc"></div>
     </a>
-    <a class="res-card" href="https://www.workbuddy.cn/space/d/dAPcCBJc2kAttDlPC5dHi9" target="_blank" rel="noopener">
-      <span class="r-icon">📊</span>
-      <div class="r-name">成绩</div>
-      <div class="r-desc"></div>
-    </a>
-    <a class="res-card" href="http://ltw.frp.one:54826/?token=dsh2026fixed" target="_blank" rel="noopener">
-      <span class="r-icon">💻</span>
-      <div class="r-name">DSH 平板终端</div>
-      <div class="r-desc"></div>
-    </a>
-  </div>
+    </div>
 </div>
 <div class="two-col aux-block">
   <!-- 原课程表 → 学生版学校作息表（无班级/教师信息、无左右导航） -->
@@ -841,8 +835,6 @@ body.resizing{cursor:col-resize;user-select:none}
     </div>
   </div>
 </div>
-
-
 
 
 
@@ -1215,5 +1207,34 @@ function filterCards(){
 })();
 </script>
 
+
+<script>
+(function(){
+  var SHOW={teacher:null,
+    parent:['课堂教学','学习练习','学生常用'],
+    student:['课堂教学','学习练习','学生常用']};
+  function apply(role){
+    document.querySelectorAll('.rolebar button').forEach(function(b){b.classList.toggle('on',b.dataset.role===role)});
+    var show=SHOW[role];
+    document.querySelectorAll('.section').forEach(function(sec){
+      var t=sec.querySelector('.section-title');
+      if(!t)return;
+      var name=t.textContent.replace(/^[^\u4e00-\u9fa5]+/,'').trim();
+      sec.style.display=(!show||show.indexOf(name)>=0)?'':'none';
+    });
+    document.querySelectorAll('.cats .cat').forEach(function(b){
+      var name=b.textContent.replace(/\d+\s*$/,'').replace(/^[^\u4e00-\u9fa5]+/,'').trim();
+      if(name==='全部'){b.style.display='';return}
+      b.style.display=(!show||show.indexOf(name)>=0)?'':'none';
+    });
+    try{localStorage.setItem('gh-role',role)}catch(e){}
+  }
+  document.querySelectorAll('.rolebar button').forEach(function(b){
+    b.addEventListener('click',function(){apply(b.dataset.role)});
+  });
+  var saved='teacher';try{saved=localStorage.getItem('gh-role')||'teacher'}catch(e){}
+  if(SHOW[saved]!==undefined)apply(saved);
+})();
+</script>
 </body>
 </html>
