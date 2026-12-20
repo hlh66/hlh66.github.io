@@ -192,6 +192,33 @@ document.getElementById('ptEdit').onclick=function(){editing=!editing;this.textC
 render();
 })();
 </script>
+<!-- 大屏合并区：大屏提醒历史+最近任务，数据来自大屏同源 -->
+<div class="grid3" style="margin-top:12px">
+  <div class="panel"><h3>🖥️ 大屏提醒（最近）</h3><div id="bigAlerts" style="font-size:15px;line-height:1.7">加载中…</div></div>
+  <div class="panel"><h3>📌 最近任务</h3><div id="bigTasks" style="font-size:15px;line-height:1.7">加载中…</div></div>
+  <div class="panel"><h3>🔗 大屏入口</h3><div class="links">
+    <a href="http://hlh66.fucku.top/tools/home.html" target="_blank">信息大屏</a>
+    <a href="https://s0.v100.vip:10989/tools/progress.html" target="_blank">任务完成播报</a>
+    <a href="https://s0.v100.vip:10989/j/llllll" target="_blank">六个L默认导航</a>
+  </div><div class="note" style="margin-top:8px">大屏推的提醒会在本页弹窗播报并记录。</div></div>
+</div>
+<script>
+(function(){
+function esc(s){return String(s||'').replace(/</g,'&lt;')}
+function load(){
+  fetch('https://s0.v100.vip:10989/tools/alert_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    var a=(d.alerts||[]).slice(-6).reverse();
+    document.getElementById('bigAlerts').innerHTML=a.map(function(x){return '<div style="border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+esc(x.time)+'</span> '+esc(x.text)+'</div>'}).join('')||'暂无';
+  }).catch(function(){document.getElementById('bigAlerts').textContent='大屏数据暂时连不上'});
+  fetch('https://s0.v100.vip:10989/tools/tasklist_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    var out=[];
+    (d||[]).forEach(function(g){(g.tasks||[]).forEach(function(t){if(!t.done&&out.length<8)out.push('<div style="border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+esc(g.group)+'</span> '+esc(t.title)+'</div>')})});
+    document.getElementById('bigTasks').innerHTML=out.join('')||'暂无未完成任务';
+  }).catch(function(){document.getElementById('bigTasks').textContent='任务数据暂时连不上'});
+}
+load();setInterval(load,30000);
+})();
+</script>
 <h2>// Lin 今天与本周</h2>
 <div class="stats" id="stats"></div>
 <div class="note" id="linToday" style="margin-top:8px"></div>
