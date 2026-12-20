@@ -371,7 +371,7 @@ function renderHistory(){
   el.innerHTML=h.map(function(x,i){return '<div style="cursor:pointer;border-bottom:1px dashed #3c3c3c;padding:4px 0" data-hist="'+i+'"><span style="color:#808080">'+x.time+'</span> '+x.text.replace(/</g,'&lt;')+'</div>'}).join('');
   el.querySelectorAll('[data-hist]').forEach(function(d){d.onclick=function(){speak(h[+d.getAttribute('data-hist')].text)}});
 }
-window.speak=function speak(text){
+window.speak=function speak(text){text=String(text||'');if(!text)return;
   document.getElementById('bcastText').textContent=text;recordHistory(text);if(window.showBcastPopup)showBcastPopup(text);
   if(!window.speechSynthesis)return;
   pendingSpeak=text;
@@ -383,9 +383,6 @@ window.speak=function speak(text){
   speechSynthesis.speak(u);
 }
 /* 默认能播：任意点击/按键/触摸自动解锁语音，解锁后补播待播内容；MultiDesk用Chrome打开可加 --autoplay-policy=no-user-gesture-required 实现真自动播 */
-(function(){function unlock(){if(pendingSpeak){var t=pendingSpeak;pendingSpeak='';speak(t)}}
-['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
-try{var u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}catch(e){}})();
 document.getElementById('bcastSay').onclick=function(){var t=document.getElementById('bcastInput').value.trim();if(t){soundOn=true;speak(t)}};
 document.getElementById('bcastStop').onclick=function(){document.getElementById('bcastLoop').checked=false;if(window.speechSynthesis)speechSynthesis.cancel()};
 renderHistory();document.getElementById('bcastHistoryClear').onclick=function(){localStorage.removeItem('moren_bcast_history');renderHistory()};
@@ -393,7 +390,7 @@ renderHistory();document.getElementById('bcastHistoryClear').onclick=function(){
 (function(){var q=new URLSearchParams(location.search).get('say');if(q)document.getElementById('bcastText').textContent=q;
 function pollBcast(url){fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
   if(d&&d.text&&d.id!==lastBcastId){lastBcastId=d.id;speak(d.text)}}).catch(function(){})}
-setInterval(function(){pollBcast('moren_broadcast.json');pollBcast('https://s0.v100.vip:10989/tools/moren/moren_broadcast.json')},5000)})();
+pollBcast('moren_broadcast.json');setInterval(function(){pollBcast('moren_broadcast.json');pollBcast('https://s0.v100.vip:10989/tools/moren/moren_broadcast.json')},3000)})();
 /* 作业自动保存（本机浏览器） */
 ['hw1','hw4'].forEach(function(id){var el=document.getElementById(id);
   el.value=localStorage.getItem('moren_'+id)||'';
@@ -608,6 +605,43 @@ if(!panel||!side)return;
 if(window.innerWidth>=900){side.appendChild(panel);panel.style.padding='10px'}
 else if(panel.parentNode===side){var anchor=document.querySelector('h2');anchor.parentNode.insertBefore(panel,anchor);panel.style.padding=''}}
 place();window.addEventListener('resize',place)})();
+</script>
+<script>
+/* 播报引擎v2：弹窗大字+语音+历史，轮询默认页与大屏两通道 */
+(function(){
+var seen={};
+function show(text){
+  text=String(text||'');if(!text||text.indexOf('function unlock')===0)return;
+  var bt=document.getElementById('bcastText');if(bt)bt.textContent=text;
+  var pop=document.getElementById('bcastPopup2');
+  if(!pop){pop=document.createElement('div');pop.id='bcastPopup2';
+    pop.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:99999;display:flex;align-items:center;justify-content:center';
+    pop.innerHTML='<div style="background:#252526;border:3px solid #4fc1ff;border-radius:18px;max-width:92vw;padding:32px;text-align:center"><div style="color:#4fc1ff;font-size:22px;font-weight:bold;margin-bottom:14px">📢 播报</div><div id="bcastPopup2Text" style="color:#dcdcaa;font-size:36px;line-height:1.5;font-weight:bold"></div><button id="bcastPopup2Ok" style="margin-top:22px;background:#0e639c;color:#fff;border:0;border-radius:10px;padding:14px 44px;font-size:20px">知道了</button></div>';
+    document.body.appendChild(pop);
+    document.getElementById('bcastPopup2Ok').onclick=function(){pop.style.display='none';try{speechSynthesis.cancel()}catch(e){}};
+  }
+  document.getElementById('bcastPopup2Text').textContent=text;
+  pop.style.display='flex';
+  try{var h=JSON.parse(localStorage.getItem('moren_bcast_history')||'[]');
+    if(!h.length||h[0].text!==text){h.unshift({time:new Date().toLocaleString('zh-CN',{hour12:false}),text:text});localStorage.setItem('moren_bcast_history',JSON.stringify(h.slice(0,100)))}
+    var el=document.getElementById('bcastHistory');
+    if(el)el.innerHTML=h.map(function(x){return '<div style="border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+x.time+'</span> '+String(x.text).replace(/</g,'&lt;')+'</div>'}).join('');
+  }catch(e){}
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}
+}
+window.speak=show;
+function poll(){
+  fetch('moren_broadcast.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.text&&!seen[d.id]){seen[d.id]=1;show(d.text)}
+  }).catch(function(){});
+  fetch('https://s0.v100.vip:10989/tools/alert_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    var a=d.alerts||[];if(!a.length)return;var last=a[a.length-1];
+    var age=Date.now()-new Date(String(last.time).replace(' ','T')).getTime();
+    if(age>=0&&age<10*60*1000&&!seen['alert'+last.id]){seen['alert'+last.id]=1;show(last.text)}
+  }).catch(function(){});
+}
+poll();setInterval(poll,3000);
+})();
 </script>
 </body>
 </html>
