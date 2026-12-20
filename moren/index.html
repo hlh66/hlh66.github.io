@@ -288,5 +288,102 @@ document.getElementById('qNew').onclick=function(){qSeed++;makeQ()};
 makeQ();
 
 </script>
+<!-- AI悬浮球：按一下说话，语音识别+语音回复；API入口自己加，key只存本机浏览器 -->
+<style>
+#aiBall{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#0e639c;color:#fff;font-size:30px;border:3px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999}
+#aiBall.listening{background:#c0392b;border-color:#ffb3ab}
+#aiPanel{position:fixed;right:18px;bottom:94px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
+#aiHead{background:#1e1e1e;padding:10px 14px;color:#4fc1ff;font-weight:bold;display:flex;justify-content:space-between}
+#aiLog{padding:12px;overflow-y:auto;font-size:16px;line-height:1.6;min-height:120px}
+#aiLog .me{color:#9cdcfe}#aiLog .ai{color:#b5cea8}
+#aiRow{display:flex;gap:6px;padding:10px;border-top:1px solid #3c3c3c}
+#aiText{flex:1;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:10px;font-size:16px}
+.aiBtn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer}
+#aiCfg{display:none;padding:10px;border-top:1px solid #3c3c3c;font-size:13px;color:#9a9a9a}
+#aiCfg input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0}
+</style>
+<button id="aiBall" title="AI对话：点开，再按麦克风说话">🎤</button>
+<div id="aiPanel">
+  <div id="aiHead"><span>🤖 AI对话</span><span><button class="aiBtn" id="aiCfgBtn">⚙ API</button> <button class="aiBtn" id="aiClose">✕</button></span></div>
+  <div id="aiLog"><div class="ai">AI：点下面麦克风说话，或打字发给我，我会语音回复。</div></div>
+  <div id="aiCfg">
+    不填也能用（免费通道）。要加自己的 API 就填这里，key 只存在这台设备的浏览器里，不上传：
+    <input id="aiEndpoint" placeholder="API地址，如 https://api.deepseek.com/v1/chat/completions">
+    <input id="aiKey" type="password" placeholder="API Key（自己填）">
+    <input id="aiModel" placeholder="模型名，如 deepseek-chat">
+    <button class="aiBtn" id="aiCfgSave">保存到本机</button>
+  </div>
+  <div id="aiRow">
+    <button class="aiBtn" id="aiMic">🎤 说话</button>
+    <input id="aiText" placeholder="打字也可以">
+    <button class="aiBtn" id="aiSend">发送</button>
+  </div>
+</div>
+<script>
+(function(){
+var panel=document.getElementById('aiPanel'),log=document.getElementById('aiLog'),ball=document.getElementById('aiBall');
+function add(cls,text){var d=document.createElement('div');d.className=cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ball.onclick=function(){panel.style.display=panel.style.display==='flex'?'none':'flex'};
+document.getElementById('aiClose').onclick=function(){panel.style.display='none'};
+var cfg=document.getElementById('aiCfg');
+document.getElementById('aiCfgBtn').onclick=function(){
+  cfg.style.display=cfg.style.display==='block'?'none':'block';
+  document.getElementById('aiEndpoint').value=localStorage.getItem('moren_ai_endpoint')||'';
+  document.getElementById('aiKey').value=localStorage.getItem('moren_ai_key')||'';
+  document.getElementById('aiModel').value=localStorage.getItem('moren_ai_model')||'';
+};
+document.getElementById('aiCfgSave').onclick=function(){
+  localStorage.setItem('moren_ai_endpoint',document.getElementById('aiEndpoint').value.trim());
+  localStorage.setItem('moren_ai_key',document.getElementById('aiKey').value.trim());
+  localStorage.setItem('moren_ai_model',document.getElementById('aiModel').value.trim());
+  add('ai','AI：API 已保存到本机。');
+};
+function speakAI(text){
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.98;
+  var v=speechSynthesis.getVoices().find(function(v){return /zh|Chinese|中文/i.test(v.lang+v.name)});if(v)u.voice=v;
+  speechSynthesis.speak(u)}catch(e){}
+}
+async function askAI(q){
+  add('me','我：'+q);add('ai','AI：想一想…');
+  var endpoint=localStorage.getItem('moren_ai_endpoint'),key=localStorage.getItem('moren_ai_key'),model=localStorage.getItem('moren_ai_model');
+  try{
+    var ans='';
+    if(endpoint&&key){
+      var r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body:JSON.stringify({model:model||'deepseek-chat',messages:[{role:'system',content:'你是Lin老师的AI助手，回答简短清楚，用中文。'},{role:'user',content:q}]})});
+      var j=await r.json();ans=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,300);
+    }else{
+      var prompt='你是Lin老师的AI助手，回答简短清楚，用中文。问题：'+q;
+      var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
+      ans=await r2.text();
+    }
+    log.lastChild.textContent='AI：'+ans;speakAI(ans);
+  }catch(e){log.lastChild.textContent='AI：没连上，再试一次，或在⚙API里加自己的API。'}
+}
+document.getElementById('aiSend').onclick=function(){var t=document.getElementById('aiText').value.trim();if(t){document.getElementById('aiText').value='';askAI(t)}};
+document.getElementById('aiText').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('aiSend').click()});
+/* 语音识别：点一下开始、再点停止发送；长按松开发送 */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,finalText='',pressT=0;
+var mic=document.getElementById('aiMic');
+function startRec(){
+  if(!SR){add('ai','AI：这个浏览器不支持语音识别，用 Chrome/Edge，或打字。');return}
+  rec=new SR();rec.lang='zh-CN';rec.interimResults=true;finalText='';
+  rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;finalText=s;document.getElementById('aiText').value=s};
+  rec.onend=function(){if(listening){try{rec.start()}catch(e){}}};
+  rec.onerror=function(){};
+  try{rec.start();listening=true;mic.textContent='⏹ 停止发送';ball.classList.add('listening')}catch(e){}
+}
+function stopRec(send){
+  listening=false;mic.textContent='🎤 说话';ball.classList.remove('listening');
+  if(rec){try{rec.stop()}catch(e){}rec=null}
+  var t=(finalText||document.getElementById('aiText').value).trim();
+  if(send&&t){document.getElementById('aiText').value='';setTimeout(function(){askAI(t)},300)}
+}
+mic.addEventListener('pointerdown',function(){pressT=Date.now();if(!listening)startRec()});
+mic.addEventListener('pointerup',function(){if(Date.now()-pressT>600&&listening)stopRec(true)});
+mic.addEventListener('click',function(){if(listening&&Date.now()-pressT<=600&&finalText)stopRec(true)});
+ball.addEventListener('dblclick',function(){panel.style.display='flex';if(!listening)startRec()});
+})();
+</script>
 </body>
 </html>
