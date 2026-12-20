@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-20 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"三十一、教育学 · 第十六批必背", items:[
+  ["教育的个体功能","教育的个体功能表现在：教育促进个体社会化，帮助个体适应社会生活；教育促进个体个性化，发展个体的兴趣特长；教育促进个体身心健康发展，提高个体素质。教育既要满足社会需要，也要尊重个体发展需要。"],
+  ["义务教育的发展","义务教育是国家统一实施、所有适龄儿童少年必须接受的教育，具有强制性、免费性、普及性。我国1986年颁布义务教育法，2006年修订后实行免费义务教育。义务教育的发展要促进均衡，提高质量，保障教育公平。"],
+  ["班风的建设","班风是班级的风气，是班集体成员共同的作风。建设良好班风要做到：树立明确的班级目标；培养班干部，发挥骨干作用；制定班级规章制度；开展丰富多彩的班级活动；教师以身作则，营造积极向上的班级氛围。"],
+  ["自我教育法","自我教育法是学生在教师指导下，自觉进行自我认识、自我监督、自我评价、自我完善的德育方法。运用自我教育法要培养学生的自我意识，教给自我教育的方法，创造自我教育的条件，促进学生品德发展。"],
+  ["班级规章制度的制定","制定班级规章制度要做到：符合学校规章制度和法律法规；结合班级实际，切实可行；发扬民主，师生共同制定；内容具体明确，便于执行；制定后严格执行，定期检查修订。规章制度是班级管理的重要依据。"],
+  ["儿童观的演变","儿童观经历了从把儿童看作小大人、到发现儿童、再到尊重儿童的发展过程。现代儿童观认为：儿童是独立的个体，具有自身价值；儿童是发展中的人，具有巨大潜力；儿童有受教育的权利，教育要尊重儿童天性。"],
+  ["课程标准的含义","课程标准是国家对各门课程的性质、目标、内容框架、教学和评价建议的规定，是教材编写、教学、评估和考试命题的依据。课程标准体现国家对学生学习的基本要求，教师教学要以课程标准为依据，落实课程目标。"],
+  ["行动研究","行动研究是教师在实际工作中发现问题、研究问题、解决问题的教育研究方法，具有实践性、合作性、反思性特点。行动研究的基本过程是计划、行动、观察、反思，循环往复，不断改进教育教学实践，提高教育质量。"],
+  ["家访","家访是教师到学生家中了解情况、与家长沟通的教育方式。家访要做到：目的明确，准备充分；态度诚恳，尊重家长；全面了解学生情况；与家长共同商量教育方法；家访后及时总结记录。家访是家校合作的重要形式。"],
+  ["讲授法","讲授法是教师通过口头语言向学生传授知识的教学方法，包括讲述、讲解、讲读、讲演等。讲授法能系统传授知识，效率较高。运用讲授法要做到：内容科学准确，语言生动形象，启发学生思维，避免满堂灌。"],
+  ["教学的意义","教学是学校工作的中心环节，是实现教育目的的基本途径。教学传授系统的科学文化知识，培养学生的能力和品德，促进学生全面发展。学校工作要以教学为主，全面安排，处理好教学与其他工作的关系。"],
+  ["教师的知识结构","教师的知识结构包括：本体性知识，即学科专业知识；条件性知识，即教育学心理学知识；实践性知识，即教学经验；文化知识，即广博的科学文化知识。教师要不断学习，完善知识结构，提高教学水平。"]
+ ]},
+ {sec:"三十二、教育心理学 · 第十六批必背", items:[
+  ["注意的广度","注意的广度是同一时间内能清楚把握的对象数量，也叫注意的范围。注意广度受对象特点、活动任务、个人经验影响。培养注意广度要扩大知识面，掌握观察方法，在阅读、计算等活动中进行专门训练，提高注意广度。"],
+  ["记忆的保持","记忆的保持是把识记的内容保存在头脑中的过程。保持是一个动态过程，内容会发生变化、遗忘。提高记忆保持效果要做到：理解识记材料，及时复习，运用多种记忆策略，避免干扰，保持积极情绪状态。"],
+  ["思维的独创性","思维的独创性是思维品质之一，表现为善于独立思考，提出新颖独特的见解，不人云亦云。培养思维独创性要鼓励学生大胆质疑，发表不同意见，开展创造性活动，保护学生的好奇心和求知欲，鼓励创新思维。"],
+  ["想象的种类","想象按有无目的分为无意想象和有意想象；有意想象又分为再造想象、创造想象和幻想。再造想象是根据描述在头脑中形成形象，创造想象是独立创造新形象。教学要培养学生的再造想象和创造想象，发展想象力。"],
+  ["情绪的表达","情绪的表达是通过面部表情、姿态、语调等方式表现情绪。恰当表达情绪有利于身心健康和人际交往。教师要引导学生认识自己的情绪，用适当方式表达情绪，避免情绪失控，学会调节不良情绪，保持积极健康的情绪状态。"],
+  ["意志的果断性","意志的果断性是善于明辨是非、迅速合理地作出决定并执行的意志品质。果断性不同于草率和优柔寡断。培养果断性要提高认识水平，积累经验，在实践中锻炼决策能力，克服犹豫不决的习惯，提高行动的果断性。"],
+  ["兴趣的形成","兴趣的形成经历有趣、乐趣、志趣三个阶段：有趣是被新奇事物吸引，乐趣是持续的愉快体验，志趣是与理想目标相联系的稳定兴趣。教师要引导学生把兴趣发展为志趣，与学习目标结合起来，形成持久的学习动力。"],
+  ["智力的差异","智力的个体差异表现在智力水平、智力结构、智力发展速度等方面。智力水平呈正态分布，多数人智力中等。教师要承认智力差异，因材施教，为不同智力水平学生提供适合的教育，促进每个学生在原有基础上得到充分发展。"],
+  ["气质的教育意义","气质无好坏之分，每种气质都有优点和缺点。教育的任务不是改变气质，而是根据气质特点因材施教：对胆汁质学生培养自制力，对多血质学生培养专注力，对黏液质学生培养灵活性，对抑郁质学生给予关怀鼓励。"],
+  ["学习策略的运用","运用学习策略要做到：根据学习任务选择合适策略；监控学习过程，及时调整策略；评价学习效果，总结经验。教师要教给学生学习策略，指导学生在实际学习中练习运用，提高自主学习能力，学会学习、善于学习。"],
+  ["同伴接纳","同伴接纳是学生被同伴群体接受和喜欢的程度，分为受欢迎、被拒绝、被忽视等类型。同伴接纳影响学生的自尊和心理健康。教师要营造友好班级氛围，帮助被拒绝和被忽视的学生改善同伴关系，融入集体。"],
+  ["感受性的变化","感受性会因各种因素发生变化：感觉适应使感受性降低或提高；感觉对比使感受性增强；感觉的相互作用中，弱刺激能提高其他感觉的感受性。教师要利用感受性变化规律，改善教学条件，提高教学效果。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=16, TOTAL_BATCHES=16;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
