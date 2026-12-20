@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI 语音对话</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:"PingFang SC","Microsoft YaHei",sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{padding:10px 20px 2px;text-align:center}
+h1{margin:0;font-size:30px;color:#58a6ff}
+.sub{color:#8b949e;font-size:15px;margin-top:4px;line-height:1.6}
+#log{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:14px 18px;border-radius:18px;font-size:22px;line-height:1.55;word-break:break-word}
+.me{align-self:flex-end;background:#1f6feb;color:#fff;border-bottom-right-radius:4px}
+.ai{align-self:flex-start;background:#161b22;border:1px solid #30363d;border-bottom-left-radius:4px}
+.sys{align-self:center;color:#d29922;font-size:17px;text-align:center}
+#status{text-align:center;font-size:19px;color:#3fb950;min-height:28px;padding:2px 10px}
+#talk{margin:8px 16px 10px;height:84px;border:none;border-radius:24px;background:linear-gradient(180deg,#238636,#196c2e);color:#fff;font-size:28px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 24px rgba(35,134,54,.45)}
+#talk.rec{background:linear-gradient(180deg,#da3633,#a40e26);transform:scale(.985)}
+#talk:disabled{opacity:.55}
+.opts{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 16px 10px;flex-wrap:wrap;font-size:16px;color:#8b949e}
+.opts select{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:10px;font-size:17px;padding:8px 10px}
+.row{display:flex;gap:10px;padding:0 16px 18px}
+#txt{flex:1;background:#161b22;border:1px solid #30363d;border-radius:14px;color:#e6edf3;font-size:19px;padding:13px 15px;outline:none;min-width:0}
+#send{background:#1f6feb;color:#fff;border:none;border-radius:14px;font-size:19px;padding:0 24px}
+#stop{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:14px;font-size:17px;padding:0 16px}
+</style></head><body>
+<header><h1>🎙️ AI 语音对话</h1>
+<div class="sub">三种说法都可以：<b>点一下开始、再点一下发送</b>；<b>长按说话、松开发送</b>；也可设定时自动停</div></header>
+<div id="log"><div class="msg ai">你好 Lin，点一下绿色按钮开始说话，说完再点一下就行；长按着说、松开也可以。</div></div>
+<div id="status"></div><div id="volWrap" style="display:none;margin:0 16px 6px;height:14px;background:#21262d;border-radius:8px;overflow:hidden"><div id="volFill" style="height:100%;width:0;background:linear-gradient(90deg,#3fb950,#d29922,#f85149);transition:width .08s"></div></div>
+<button id="talk">🎙️ 点一下开始说话</button>
+<div class="opts"><span>⏱️ 自动停止：</span>
+<select id="autoStop">
+<option value="0">不自动停（手动停）</option>
+<option value="5">5 秒</option>
+<option value="10">10 秒</option>
+<option value="15" selected>15 秒</option>
+<option value="30">30 秒</option>
+<option value="60">60 秒</option>
+</select><span>到时自动发送</span></div>
+<div class="row"><input id="txt" placeholder="也可以打字…"><button id="send">发送</button><button id="stop">停播</button></div>
+<script>
+const log=document.getElementById('log'),statusEl=document.getElementById('status'),talk=document.getElementById('talk'),autoSel=document.getElementById('autoStop');
+let history=[],busy=false;
+function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+function setStatus(t){statusEl.textContent=t;}
+function speak(text){
+  try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.02;
+  const v=speechSynthesis.getVoices().find(v=>/zh|Chinese|中文/i.test(v.lang+v.name));if(v)u.voice=v;
+  speechSynthesis.speak(u);}catch(e){}
+}
+document.getElementById('stop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
+async function askAI(q,retry){
+  retry=retry||0;
+  const ctx=history.slice(-4).map(h=>(h[0]==='me'?'用户：':'AI：')+h[1]).join('\n');
+  const prompt='用中文简短回答，不超过100字。\n'+(ctx?ctx+'\n':'')+'用户：'+q;
+  try{
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
+    const t=(await r.text()).trim();
+    if(/Free limit reached/i.test(t)){if(retry<2){setStatus('免费通道限速，等待重试…');await new Promise(s=>setTimeout(s,46000));return askAI(q,retry+1);}throw new Error('免费通道限速，请过一会儿再说');}
+    if(!r.ok||!t||t.startsWith('{'))throw new Error('bad');
+    return t.replace(/^AI[:：]\s*/,'');
+  }catch(e){
+    if(retry<2&&e.message==='bad'){setStatus('AI 通道忙，重试中…');await new Promise(s=>setTimeout(s,6000));return askAI(q,retry+1);}
+    if(e.message==='bad')throw new Error('AI 通道暂时没回话，再试一次');
+    throw e;
+  }
+}
+async function send(q){
+  q=(q||'').trim();if(!q||busy)return;busy=true;talk.disabled=true;
+  add('me',q);setStatus('AI 思考中…');
+  try{const a=await askAI(q);history.push(['me',q],['ai',a]);add('ai',a);setStatus('');speak(a);}
+  catch(e){add('sys',e.message);setStatus('');}
+  busy=false;talk.disabled=false;resetBtn();
+}
+document.getElementById('send').onclick=()=>{const i=document.getElementById('txt');send(i.value);i.value='';};
+document.getElementById('txt').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click();});
+
+
+let micStream=null,audioCtx=null,volTimer=null;
+async function startMeter(){
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const an=audioCtx.createAnalyser();an.fftSize=256;
+    audioCtx.createMediaStreamSource(micStream).connect(an);
+    const data=new Uint8Array(an.frequencyBinCount),wrap=document.getElementById('volWrap'),fill=document.getElementById('volFill');
+    wrap.style.display='block';
+    volTimer=setInterval(()=>{an.getByteTimeDomainData(data);let peak=0;for(const v of data)peak=Math.max(peak,Math.abs(v-128));fill.style.width=Math.min(100,peak*1.6)+'%';},80);
+  }catch(e){/* 音量条失败不影响识别 */}
+}
+function stopMeter(){
+  if(volTimer)clearInterval(volTimer);volTimer=null;
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  if(audioCtx)audioCtx.close().catch(()=>{});audioCtx=null;
+  const w=document.getElementById('volWrap');if(w)w.style.display='none';
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,finalText='',lastInterim='',wantListen=false,pressAt=0,pressStarted=false,ignoreUp=false;
+let autoTimer=null,countTimer=null,remain=0;
+function resetBtn(){talk.classList.remove('rec');talk.textContent='🎙️ 点一下开始说话';}
+function clearTimers(){if(autoTimer)clearTimeout(autoTimer);if(countTimer)clearInterval(countTimer);autoTimer=countTimer=null;}
+function updateBtn(){
+  if(!wantListen){resetBtn();return;}
+  talk.classList.add('rec');
+  talk.textContent='🔴 正在听…再点一下发送'+(remain>0?('（'+remain+'秒）'):'');
+}
+function startAuto(){
+  clearTimers();
+  const sec=parseInt(autoSel.value,10)||0;remain=sec;
+  if(sec>0){
+    countTimer=setInterval(()=>{remain--;updateBtn();if(remain<=0)clearInterval(countTimer);},1000);
+    autoTimer=setTimeout(()=>{if(wantListen)stopAndSend();},sec*1000);
+  }
+  updateBtn();
+}
+function makeRec(){
+  const r=new SR();r.lang='zh-CN';r.interimResults=true;r.continuous=true;
+  r.onresult=ev=>{
+    let interim='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const t=ev.results[i][0].transcript;
+      if(ev.results[i].isFinal){finalText+=t;lastInterim='';}else interim+=t;
+    }
+    if(interim)lastInterim=interim;
+    setStatus('🎧 '+(finalText+lastInterim));
+  };
+  r.onerror=ev=>{
+    if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){
+      wantListen=false;clearTimers();resetBtn();
+      setStatus('麦克风没授权，请允许麦克风（要用 https 打开）');
+    }
+    /* no-speech / aborted / network：不结束，onend 里自动续听 */
+  };
+  r.onend=()=>{
+    if(rec===r)rec=null;
+    if(wantListen){ /* 浏览器静默自动断开时续听，不丢已识别文字 */
+      setTimeout(()=>{if(wantListen&&!rec)startEngine();},250);
+    }
+  };
+  return r;
+}
+function startEngine(){
+  if(rec)return;
+  rec=makeRec();
+  try{rec.start();}catch(e){rec=null;setTimeout(()=>{if(wantListen&&!rec)startEngine();},400);}
+}
+function startListen(){
+  if(busy||wantListen)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  finalText='';lastInterim='';wantListen=true;
+  setStatus('正在听…说完再点一下按钮发送');
+  startEngine();startAuto();startMeter();
+}
+function stopAndSend(){
+  if(!wantListen)return;
+  wantListen=false;clearTimers();resetBtn();stopMeter();
+  const q=(finalText+lastInterim).trim();finalText='';lastInterim='';
+  if(rec){const r=rec;rec=null;try{r.onend=null;r.stop();}catch(e){}}
+  setStatus('');
+  if(q)send(q);else setStatus('没听清，再点一下说一次');
+}
+if(!SR){setStatus('这个浏览器不支持语音识别，请用 Chrome 打开，或打字发送');talk.disabled=true;}
+else{
+  talk.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(busy)return;
+    try{talk.setPointerCapture(e.pointerId);}catch(err){}
+    if(wantListen&&!pressStarted){
+      /* 点按模式：第二次按下 = 停止发送 */
+      ignoreUp=true;stopAndSend();return;
+    }
+    pressStarted=true;ignoreUp=false;pressAt=Date.now();
+    startListen();
+  });
+  talk.addEventListener('pointerup',e=>{
+    e.preventDefault();
+    if(ignoreUp){ignoreUp=false;pressStarted=false;return;}
+    if(!pressStarted)return;
+    pressStarted=false;
+    const held=Date.now()-pressAt;
+    if(held>=450){
+      /* 长按模式：松开发送 */
+      stopAndSend();
+    }else{
+      /* 点按模式：松手继续听，等再点一下 */
+      if(wantListen)setStatus('正在听…说完再点一下按钮发送');
+      updateBtn();
+    }
+  });
+  talk.addEventListener('pointercancel',e=>{
+    /* 取消只在长按时发送，点按模式不误停 */
+    if(pressStarted&&Date.now()-pressAt>=450)stopAndSend();
+    pressStarted=false;
+  });
+  talk.addEventListener('contextmenu',e=>e.preventDefault());
+  autoSel.addEventListener('change',()=>{if(wantListen)startAuto();});
+}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+const _q=new URLSearchParams(location.search).get('q');if(_q)setTimeout(()=>send(_q),600);
+</script></body></html>
