@@ -413,5 +413,54 @@ mic.addEventListener('click',function(){if(listening&&Date.now()-pressT<=600&&fi
 ball.addEventListener('dblclick',function(){panel.style.display='flex';if(!listening)startRec()});
 })();
 </script>
+<!-- 两侧利用：左栏学习、右栏工具，宽屏显示 -->
+<style>
+.sideL,.sideR{display:none}
+@media(min-width:1280px){
+  body{padding-left:262px;padding-right:262px}
+  .sideL,.sideR{display:block;position:fixed;top:0;bottom:0;width:244px;overflow-y:auto;background:#252526;border-right:1px solid #3c3c3c;padding:16px 14px;z-index:50}
+  .sideL{left:0}.sideR{right:0;border-right:0;border-left:1px solid #3c3c3c}
+  .sideL h3,.sideR h3{color:#c586c0;margin:14px 0 8px;font-size:17px}
+  .sideL h3:first-child,.sideR h3:first-child{margin-top:0;color:#4fc1ff}
+  .sideL a,.sideR a{display:block;background:#2d2d30;border:1px solid #3c3c3c;color:#9cdcfe;border-radius:10px;padding:10px 12px;margin:6px 0;text-decoration:none;font-size:15px}
+  .sideL a:hover,.sideR a:hover{border-color:#4fc1ff}
+  .sideNote{color:#808080;font-size:13px;line-height:1.6}
+}
+</style>
+<aside class="sideL">
+  <h3>📖 学习练习</h3>
+  <a href="https://hlh66.github.io/zsd/" target="_blank">知识点朗读</a>
+  <a href="https://hlh66.github.io/st/" target="_blank">数学刷题</a>
+  <a href="https://hlh66.github.io/pk/" target="_blank">PK对战</a>
+  <a href="https://hlh66.github.io/kd/" target="_blank">课本跟读</a>
+  <a href="https://hlh66.github.io/js/" target="_blank">每日计算</a>
+  <a href="https://hlh66.github.io/mrti/" target="_blank">每日一题</a>
+  <a href="https://hlh66.github.io/erdh/" target="_blank">备课导航·课时游戏</a>
+  <a href="https://hlh66.github.io/2s/" target="_blank">二年级数学乐园</a>
+  <a href="https://hlh66.github.io/zd/" target="_blank">早读视频</a>
+  <h3>⭐ 今日一句</h3>
+  <div class="sideNote" id="sideLine">三四十二：3×4=12</div>
+  <h3>📚 作业提醒</h3>
+  <div class="sideNote">二1、二4作业在中间「数学作业」里填，写了自动保存，下次打开还在。</div>
+</aside>
+<aside class="sideR">
+  <h3>🧰 常用工具</h3>
+  <a href="https://hlh66.github.io/" target="_blank">GitHub导航</a>
+  <a href="https://s0.v100.vip:10989/" target="_blank">平板工作台S0</a>
+  <a href="https://hlh66.github.io/voicechat/" target="_blank">AI语音对话</a>
+  <a href="https://hlh66.github.io/kebiao/" target="_blank">课表页</a>
+  <a href="http://hlh66.fucku.top/tools/home.html" target="_blank">信息大屏</a>
+  <a href="http://hlh66.fucku.top/tools/progress.html" target="_blank">任务完成播报</a>
+  <a href="http://hlh66.fucku.top/tools/tasks.html" target="_blank">任务清单</a>
+  <a href="http://hlh66.fucku.top/tools/note.html" target="_blank">记事本</a>
+  <a href="https://hlh66.github.io/kb/" target="_blank">考编播报</a>
+  <a href="https://hlh66.github.io/hym/" target="_blank">薅羊毛清单</a>
+  <h3>📢 播报</h3>
+  <div class="sideNote">中间播报区：先点「开启声音」，再填一句点播报；agent 和控制页也能播。右下角🎤是AI对话。</div>
+</aside>
+<script>
+(function(){var lines=['三四十二：3×4=12，读作三乘四等于十二','四五二十：4×5=20，4个5相加','六七四十二：6×7=42','平均分：每份一样多','剩余的个数，要少于分的份数','数目大的平均分，可以分几次完成'];
+var el=document.getElementById('sideLine');if(el)el.textContent=lines[new Date().getDate()%lines.length]})();
+</script>
 </body>
 </html>
