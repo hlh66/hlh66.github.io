@@ -296,7 +296,7 @@ function renderHistory(){
   el.innerHTML=h.map(function(x,i){return '<div style="cursor:pointer;border-bottom:1px dashed #3c3c3c;padding:4px 0" data-hist="'+i+'"><span style="color:#808080">'+x.time+'</span> '+x.text.replace(/</g,'&lt;')+'</div>'}).join('');
   el.querySelectorAll('[data-hist]').forEach(function(d){d.onclick=function(){speak(h[+d.getAttribute('data-hist')].text)}});
 }
-function speak(text){
+window.speak=function speak(text){
   document.getElementById('bcastText').textContent=text;recordHistory(text);if(window.showBcastPopup)showBcastPopup(text);
   if(!window.speechSynthesis)return;
   pendingSpeak=text;
@@ -504,6 +504,24 @@ document.getElementById('bcastPopupOk').onclick=function(){
   document.getElementById('bcastPopup').style.display='none';
   if(window.speechSynthesis)speechSynthesis.cancel();
 };
+</script>
+<!-- 大屏播报合并：轮询大屏 alert_data.json，新提醒在默认页弹窗+播报+记录 -->
+<script>
+(function(){
+var lastAlertId=null;
+function pollAlert(url){
+  fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.alerts||!d.alerts.length)return;
+    var latest=d.alerts[d.alerts.length-1];
+    if(lastAlertId===null){lastAlertId=latest.id;return}
+    if(latest.id!==lastAlertId){lastAlertId=latest.id;if(window.speak)speak(latest.text)}
+  }).catch(function(){});
+}
+setInterval(function(){
+  pollAlert('https://s0.v100.vip:10989/tools/alert_data.json');
+  pollAlert('http://hlh66.fucku.top/tools/alert_data.json');
+},3000);
+})();
 </script>
 </body>
 </html>
