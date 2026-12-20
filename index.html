@@ -1,174 +1,174 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>插件工作台</title>
-<style>
-:root{
-  --bg:#ffffff; --bg2:#fafafa; --bg3:#f2f3f5;
-  --line:#e3e3e3; --fg:#222222; --fg2:#666666; --fg3:#999999;
-  --acc:#d62f37; --acc-soft:#fbe9ea; --acc-fg:#ffffff;
-  --side-w:248px; --r:8px;
-}
-body.dark{
-  --bg:#151a22; --bg2:#1a2029; --bg3:#202834;
-  --line:#2a3341; --fg:#e6edf3; --fg2:#9aa7b8; --fg3:#6b7787;
-  --acc:#ff6b74; --acc-soft:#2a2128; --acc-fg:#151a22;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%}
-body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);color:var(--fg)}
-.app{display:flex;height:100vh}
-
-/* ---------- 侧栏 ---------- */
-.side{width:var(--side-w);flex:0 0 var(--side-w);display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--line);min-height:0}
-.brand{display:flex;align-items:center;gap:5px;padding:14px 10px 6px}
-.logo{font-size:17px;font-weight:700;letter-spacing:1px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
-#themeBtn{font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 9px;line-height:1}
-#themeBtn:hover{border-color:var(--acc);color:var(--acc)}
-#padBtn{font-size:15px;cursor:pointer;border:1px solid #e5484d;background:#e5484d;color:#fff;border-radius:6px;padding:4px 9px;line-height:1;text-decoration:none;white-space:nowrap}
-#padBtn:hover{background:#c93c40;border-color:#c93c40}
-#lanBtn{font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;padding:4px 5px;line-height:1;text-decoration:none;white-space:nowrap}
-#lanBtn:hover{border-color:var(--acc);color:var(--acc)}
-.brand-sub{padding:0 14px 10px;font-size:12.5px;color:var(--fg2);border-bottom:1px solid var(--line);line-height:1.6}
-.s0bar{padding:10px 14px 0}
-.s0bar a{display:block;text-align:center;padding:10px 0;font-size:15px;font-weight:bold;color:#fff;background:#2f9e44;border-radius:8px;text-decoration:none}
-.s0bar a:hover{background:#27853a}
-.rolebar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.rolebar button{flex:1;padding:8px 0;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;font-family:inherit}
-.rolebar button.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:bold}
-.searchbox{padding:12px 14px;border-bottom:1px solid var(--line)}
-.searchbox input{width:100%;height:36px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;outline:0}
-.searchbox input:focus{border-color:var(--acc)}
-.cats{flex:1;overflow-y:auto;padding:8px}
-.cats .cat{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:2px;cursor:pointer;font-size:15px;color:var(--fg2);background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;font-family:inherit}
-.cats .cat:hover{background:var(--bg3);color:var(--acc)}
-.cats .cat.active{background:var(--acc);color:#fff;font-weight:700}
-.cats .cat.active:hover{color:#fff}
-.side-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--fg3);line-height:1.6}
-
-/* ---------- 内容区 ---------- */
-.main{flex:1;min-width:0;overflow-y:auto;background:var(--bg)}
-.content{max-width:1020px;margin:0 auto;padding:20px 22px 8px}
-.datetime-bar{display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
-.dt-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px 20px;text-align:center;min-width:132px}
-.dt-card .dt-label{font-size:11px;color:var(--fg3);margin-bottom:2px}
-.dt-card .dt-value{font-size:22px;font-weight:bold;color:var(--acc);font-family:Consolas,monospace}
-.dt-card .dt-sub{font-size:12px;color:var(--fg3);margin-top:2px}
-.dt-card .dt-week{font-size:12px;color:var(--acc);margin-top:3px;font-weight:600}
-
-.section{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
-.section-title{font-size:1.05em;font-weight:bold;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--fg)}
-.section-title::before{content:'';width:4px;height:18px;background:var(--acc);border-radius:2px}
-.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.res-card{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:var(--r);padding:16px;text-align:center;text-decoration:none;color:inherit;transition:border-color .15s,background .15s;box-shadow:none}
-.res-card:hover{border-color:var(--acc)!important;background:var(--acc-soft)!important}
-.res-card .r-icon{font-size:2em;display:block;margin-bottom:8px}
-.res-card .r-name{font-size:1em;font-weight:600;color:var(--fg);margin-bottom:4px}
-.res-card .r-desc{font-size:.78em;color:var(--fg2);line-height:1.5}
-
-.sched-now{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--acc);color:var(--acc-fg);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
-.sched-now .label{font-size:.78em;opacity:.9}
-.sched-now .cur{font-size:1.05em;font-weight:bold;margin-top:2px}
-.sched-now .count{font-size:.82em;background:rgba(255,255,255,.22);padding:5px 10px;border-radius:16px;white-space:nowrap}
-.sched-bar{height:8px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:4px 0 12px}
-.sched-bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
-.sched-list{display:flex;flex-direction:column;gap:6px}
-.sched-row{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:6px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--line);font-size:.82em}
-.sched-row .t{font-variant-numeric:tabular-nums;color:var(--fg2);min-width:108px}
-.sched-row .n{font-weight:500;color:var(--fg);flex:1}
-.sched-row.active{background:var(--acc-soft);border-left-color:var(--acc)}
-.sched-row.active .n{color:var(--acc);font-weight:bold}
-.sched-row.past{opacity:.45}
-.sched-rest{text-align:center;color:var(--acc);font-size:1em;padding:20px 0}
-
-.progress-wrap{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0}
-.progress-item{margin-bottom:12px}
-.progress-item:last-child{margin-bottom:0}
-.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--fg2);margin-bottom:5px}
-.progress-label span:last-child{color:var(--fg3);font-size:12px}
-.progress-bar{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
-.progress-fill{height:100%;border-radius:5px;transition:width 1s ease}
-.progress-note{font-size:11px;color:var(--fg3);margin-top:6px}
-
-.daily-q{background:var(--acc-soft);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
-.daily-q .dq-label{font-size:12px;color:var(--acc);font-weight:600;margin-bottom:6px}
-.daily-q .dq-title{font-size:1em;line-height:1.7;color:var(--fg)}
-.dq-btns{display:flex;gap:10px;margin-top:10px}
-.daily-q .dq-answer{flex:1;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--acc);cursor:pointer;text-align:center}
-.daily-q .dq-answer:hover{border-color:var(--acc)}
-.daily-q .dq-next{padding:10px 18px;background:var(--acc);border:none;border-radius:6px;font-size:14px;color:var(--acc-fg);cursor:pointer;text-align:center;white-space:nowrap}
-
-.tip-card{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:0 var(--r) var(--r) 0;padding:14px 18px;margin-bottom:10px}
-.tip-card .tip-icon{font-size:1.3em;margin-bottom:4px}
-.tip-card .tip-text{font-size:.9em;line-height:1.65;color:var(--fg2)}
-.tip-card .tip-text strong{color:var(--acc)}
-
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-.two-col .section{margin-bottom:0}
-.search-none{text-align:center;color:var(--acc);background:var(--bg2);border:1px dashed var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;font-size:.95em}
-.footer{text-align:center;padding:20px;color:var(--fg3);font-size:.78em}
-
-/* ---------- 分类折叠 ---------- */
-.section-title{cursor:pointer;user-select:none}
-.section-title::after{content:'▾';margin-left:auto;color:var(--fg3);font-size:.9em}
-.section.folded .section-title{margin-bottom:0}
-.section.folded .section-title::after{content:'▸'}
-.section.folded > *:not(.section-title){display:none!important}
-#sideToggle{display:none}
-
-@media(max-width:720px){
-  .app{flex-direction:column;height:auto;min-height:100vh}
-  .side{width:100%;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)}
-  #sideToggle{display:block;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;line-height:1.2}
-  #sideToggle:hover{border-color:var(--acc);color:var(--acc)}
-  .cats{display:none}
-  body.side-open .cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px 8px;gap:4px}
-  body.side-open .cats .cat{width:auto;white-space:nowrap;margin-bottom:0;padding:8px 12px}
-  .side-foot{display:none}
-  .main{overflow-y:visible}
-  .two-col{grid-template-columns:1fr}
-  .two-col .section{margin-bottom:14px}
-  .res-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .res-card{padding:14px 10px;min-height:118px}
-  .res-card .r-icon{font-size:1.7em;margin-bottom:6px}
-  .res-card .r-name{font-size:.95em}
-  .res-card .r-desc{font-size:.72em}
-  .content{padding:16px 12px 4px}
-  .section{padding:14px}
-}
-
-/* ---------- 侧栏拉缩/收起（2026-12-13 照平板工作台） ---------- */
-.resizer{width:4px;flex:0 0 4px;cursor:col-resize;background:transparent;transition:.15s;z-index:5}
-.resizer:hover{background:var(--acc)}
-body.resizing{cursor:col-resize;user-select:none}
-#collapseBtn{display:block;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 9px;line-height:1}
-#collapseBtn:hover{border-color:var(--acc);color:var(--acc)}
-.cats .cat .ic{flex:0 0 auto}
-@media(min-width:721px){
-  body.collapsed .side{width:56px!important;flex-basis:56px!important}
-  body.collapsed .logo,body.collapsed .brand-sub,body.collapsed .searchbox,body.collapsed .side-foot{display:none}
-  body.collapsed .brand{flex-direction:column;padding:10px 4px;gap:6px}
-  body.collapsed .cats{padding:6px 0}
-  body.collapsed .cats .cat{justify-content:center;padding:11px 2px}
-  body.collapsed .cats .cat .lb{display:none}
-  body.collapsed .resizer{display:none}
-}
-</style>
-</head>
-<body>
-<div class="app">
-<aside class="side">
-  <div class="brand"><div class="logo">插件工作台</div><a id="padBtn" href="http://hlh66.fucku.top/" title="切换到平板工作台（公网域名·外网可用）">📱 平板</a><a id="lanBtn" href="http://192.168.123.38:5000/" title="平板工作台 · 局域网直连（仅在家/同一 WiFi，速度更快）">🏠</a><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
-  <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
-  <div class="s0bar"><a href="https://s0.v100.vip:10989/" title="S0线平板教师工作台（HTTPS，更快更稳）">🚀 S0 平板工作台（更快）</a></div>
-<div class="rolebar"><button data-role="teacher" class="on">👩‍🏫 教师端</button><button data-role="parent">👨‍👩‍👧 家长端</button><button data-role="student">🎒 学生端</button></div>
-<div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
-  <nav class="cats" id="catMenu"></nav>
-  <div class="side-foot">点下面的卡片就能打开想去的页面<br>最新添加的排在最前面</div>
-</aside><div class="resizer" id="sideResizer" title="拖动改侧栏宽度"></div>
-<main class="main">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>插件工作台</title>
+<style>
+:root{
+  --bg:#ffffff; --bg2:#fafafa; --bg3:#f2f3f5;
+  --line:#e3e3e3; --fg:#222222; --fg2:#666666; --fg3:#999999;
+  --acc:#d62f37; --acc-soft:#fbe9ea; --acc-fg:#ffffff;
+  --side-w:248px; --r:8px;
+}
+body.dark{
+  --bg:#151a22; --bg2:#1a2029; --bg3:#202834;
+  --line:#2a3341; --fg:#e6edf3; --fg2:#9aa7b8; --fg3:#6b7787;
+  --acc:#ff6b74; --acc-soft:#2a2128; --acc-fg:#151a22;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);color:var(--fg)}
+.app{display:flex;height:100vh}
+
+/* ---------- 侧栏 ---------- */
+.side{width:var(--side-w);flex:0 0 var(--side-w);display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--line);min-height:0}
+.brand{display:flex;align-items:center;gap:5px;padding:14px 10px 6px}
+.logo{font-size:17px;font-weight:700;letter-spacing:1px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+#themeBtn{font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 9px;line-height:1}
+#themeBtn:hover{border-color:var(--acc);color:var(--acc)}
+#padBtn{font-size:15px;cursor:pointer;border:1px solid #e5484d;background:#e5484d;color:#fff;border-radius:6px;padding:4px 9px;line-height:1;text-decoration:none;white-space:nowrap}
+#padBtn:hover{background:#c93c40;border-color:#c93c40}
+#lanBtn{font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;padding:4px 5px;line-height:1;text-decoration:none;white-space:nowrap}
+#lanBtn:hover{border-color:var(--acc);color:var(--acc)}
+.brand-sub{padding:0 14px 10px;font-size:12.5px;color:var(--fg2);border-bottom:1px solid var(--line);line-height:1.6}
+.s0bar{padding:10px 14px 0}
+.s0bar a{display:block;text-align:center;padding:10px 0;font-size:15px;font-weight:bold;color:#fff;background:#2f9e44;border-radius:8px;text-decoration:none}
+.s0bar a:hover{background:#27853a}
+.rolebar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rolebar button{flex:1;padding:8px 0;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg2);border-radius:6px;font-family:inherit}
+.rolebar button.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:bold}
+.searchbox{padding:12px 14px;border-bottom:1px solid var(--line)}
+.searchbox input{width:100%;height:36px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;outline:0}
+.searchbox input:focus{border-color:var(--acc)}
+.cats{flex:1;overflow-y:auto;padding:8px}
+.cats .cat{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:2px;cursor:pointer;font-size:15px;color:var(--fg2);background:transparent;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;font-family:inherit}
+.cats .cat:hover{background:var(--bg3);color:var(--acc)}
+.cats .cat.active{background:var(--acc);color:#fff;font-weight:700}
+.cats .cat.active:hover{color:#fff}
+.side-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--fg3);line-height:1.6}
+
+/* ---------- 内容区 ---------- */
+.main{flex:1;min-width:0;overflow-y:auto;background:var(--bg)}
+.content{max-width:1020px;margin:0 auto;padding:20px 22px 8px}
+.datetime-bar{display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+.dt-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px 20px;text-align:center;min-width:132px}
+.dt-card .dt-label{font-size:11px;color:var(--fg3);margin-bottom:2px}
+.dt-card .dt-value{font-size:22px;font-weight:bold;color:var(--acc);font-family:Consolas,monospace}
+.dt-card .dt-sub{font-size:12px;color:var(--fg3);margin-top:2px}
+.dt-card .dt-week{font-size:12px;color:var(--acc);margin-top:3px;font-weight:600}
+
+.section{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.section-title{font-size:1.05em;font-weight:bold;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--fg)}
+.section-title::before{content:'';width:4px;height:18px;background:var(--acc);border-radius:2px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.res-card{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:var(--r);padding:16px;text-align:center;text-decoration:none;color:inherit;transition:border-color .15s,background .15s;box-shadow:none}
+.res-card:hover{border-color:var(--acc)!important;background:var(--acc-soft)!important}
+.res-card .r-icon{font-size:2em;display:block;margin-bottom:8px}
+.res-card .r-name{font-size:1em;font-weight:600;color:var(--fg);margin-bottom:4px}
+.res-card .r-desc{font-size:.78em;color:var(--fg2);line-height:1.5}
+
+.sched-now{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--acc);color:var(--acc-fg);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.sched-now .label{font-size:.78em;opacity:.9}
+.sched-now .cur{font-size:1.05em;font-weight:bold;margin-top:2px}
+.sched-now .count{font-size:.82em;background:rgba(255,255,255,.22);padding:5px 10px;border-radius:16px;white-space:nowrap}
+.sched-bar{height:8px;background:var(--bg3);border-radius:5px;overflow:hidden;margin:4px 0 12px}
+.sched-bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
+.sched-list{display:flex;flex-direction:column;gap:6px}
+.sched-row{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:6px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--line);font-size:.82em}
+.sched-row .t{font-variant-numeric:tabular-nums;color:var(--fg2);min-width:108px}
+.sched-row .n{font-weight:500;color:var(--fg);flex:1}
+.sched-row.active{background:var(--acc-soft);border-left-color:var(--acc)}
+.sched-row.active .n{color:var(--acc);font-weight:bold}
+.sched-row.past{opacity:.45}
+.sched-rest{text-align:center;color:var(--acc);font-size:1em;padding:20px 0}
+
+.progress-wrap{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0}
+.progress-item{margin-bottom:12px}
+.progress-item:last-child{margin-bottom:0}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--fg2);margin-bottom:5px}
+.progress-label span:last-child{color:var(--fg3);font-size:12px}
+.progress-bar{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.progress-fill{height:100%;border-radius:5px;transition:width 1s ease}
+.progress-note{font-size:11px;color:var(--fg3);margin-top:6px}
+
+.daily-q{background:var(--acc-soft);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.daily-q .dq-label{font-size:12px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.daily-q .dq-title{font-size:1em;line-height:1.7;color:var(--fg)}
+.dq-btns{display:flex;gap:10px;margin-top:10px}
+.daily-q .dq-answer{flex:1;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--acc);cursor:pointer;text-align:center}
+.daily-q .dq-answer:hover{border-color:var(--acc)}
+.daily-q .dq-next{padding:10px 18px;background:var(--acc);border:none;border-radius:6px;font-size:14px;color:var(--acc-fg);cursor:pointer;text-align:center;white-space:nowrap}
+
+.tip-card{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:0 var(--r) var(--r) 0;padding:14px 18px;margin-bottom:10px}
+.tip-card .tip-icon{font-size:1.3em;margin-bottom:4px}
+.tip-card .tip-text{font-size:.9em;line-height:1.65;color:var(--fg2)}
+.tip-card .tip-text strong{color:var(--acc)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.two-col .section{margin-bottom:0}
+.search-none{text-align:center;color:var(--acc);background:var(--bg2);border:1px dashed var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;font-size:.95em}
+.footer{text-align:center;padding:20px;color:var(--fg3);font-size:.78em}
+
+/* ---------- 分类折叠 ---------- */
+.section-title{cursor:pointer;user-select:none}
+.section-title::after{content:'▾';margin-left:auto;color:var(--fg3);font-size:.9em}
+.section.folded .section-title{margin-bottom:0}
+.section.folded .section-title::after{content:'▸'}
+.section.folded > *:not(.section-title){display:none!important}
+#sideToggle{display:none}
+
+@media(max-width:720px){
+  .app{flex-direction:column;height:auto;min-height:100vh}
+  .side{width:100%;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line)}
+  #sideToggle{display:block;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 10px;line-height:1.2}
+  #sideToggle:hover{border-color:var(--acc);color:var(--acc)}
+  .cats{display:none}
+  body.side-open .cats{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px 8px;gap:4px}
+  body.side-open .cats .cat{width:auto;white-space:nowrap;margin-bottom:0;padding:8px 12px}
+  .side-foot{display:none}
+  .main{overflow-y:visible}
+  .two-col{grid-template-columns:1fr}
+  .two-col .section{margin-bottom:14px}
+  .res-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .res-card{padding:14px 10px;min-height:118px}
+  .res-card .r-icon{font-size:1.7em;margin-bottom:6px}
+  .res-card .r-name{font-size:.95em}
+  .res-card .r-desc{font-size:.72em}
+  .content{padding:16px 12px 4px}
+  .section{padding:14px}
+}
+
+/* ---------- 侧栏拉缩/收起（2026-12-13 照平板工作台） ---------- */
+.resizer{width:4px;flex:0 0 4px;cursor:col-resize;background:transparent;transition:.15s;z-index:5}
+.resizer:hover{background:var(--acc)}
+body.resizing{cursor:col-resize;user-select:none}
+#collapseBtn{display:block;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:4px 9px;line-height:1}
+#collapseBtn:hover{border-color:var(--acc);color:var(--acc)}
+.cats .cat .ic{flex:0 0 auto}
+@media(min-width:721px){
+  body.collapsed .side{width:56px!important;flex-basis:56px!important}
+  body.collapsed .logo,body.collapsed .brand-sub,body.collapsed .searchbox,body.collapsed .side-foot{display:none}
+  body.collapsed .brand{flex-direction:column;padding:10px 4px;gap:6px}
+  body.collapsed .cats{padding:6px 0}
+  body.collapsed .cats .cat{justify-content:center;padding:11px 2px}
+  body.collapsed .cats .cat .lb{display:none}
+  body.collapsed .resizer{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">插件工作台</div><a id="padBtn" href="http://hlh66.fucku.top/" title="切换到平板工作台（公网域名·外网可用）">📱 平板</a><a id="lanBtn" href="http://192.168.123.38:5000/" title="平板工作台 · 局域网直连（仅在家/同一 WiFi，速度更快）">🏠</a><button id="sideToggle" title="展开/收起分类菜单">☰ 分类</button><button id="collapseBtn" title="收起/展开侧栏">◀</button><button id="themeBtn" title="切换浅色/深色">🌙</button></div>
+  <div class="brand-sub">北师大版 · 二年级上册 · 让数学变得更有趣</div>
+  <div class="s0bar"><a href="https://s0.v100.vip:10989/" title="S0线平板教师工作台（HTTPS，更快更稳）">🚀 S0 平板工作台（更快）</a></div>
+<div class="rolebar"><button data-role="teacher" class="on">👩‍🏫 教师端</button><button data-role="parent">👨‍👩‍👧 家长端</button><button data-role="student">🎒 学生端</button></div>
+<div class="searchbox"><input id="navSearch" type="text" placeholder="🔍 输入关键字找页面，比如：口诀、华容道、作业…" oninput="filterCards()"></div>
+  <nav class="cats" id="catMenu"></nav>
+  <div class="side-foot">点下面的卡片就能打开想去的页面<br>最新添加的排在最前面</div>
+</aside><div class="resizer" id="sideResizer" title="拖动改侧栏宽度"></div>
+<main class="main">
 <div class="content">
 <div class="datetime-bar" id="dtBar"></div>
 <div class="search-none" id="searchNone" style="display:none">没找到这个页面，换个词试试～</div>
@@ -178,27 +178,27 @@ body.resizing{cursor:col-resize;user-select:none}
     <a class="res-card" href="https://hlh66.github.io/moren/" target="_blank" rel="noopener">
       <span class="r-icon">⭐</span>
       <div class="r-name">默认导航页 · 二1二4班</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">打开先看它：课表+播报+作业+数学小问题，平板与GitHub同一版</div>
     </a>
-    <a class="res-card" href="https://hlh66.github.io/voicechat.html" target="_blank" rel="noopener">
-      <span class="r-icon">🎙️</span>
+    <a class="res-card" href="https://hlh66.github.io/voicechat/" target="_blank" rel="noopener">
+      <span class="r-icon">⭐</span>
       <div class="r-name">AI语音对话</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">按住说话识别发送，AI回复播报</div>
     </a>
-    <a class="res-card" href="https://hlh66.github.io/mofang_xiaoyu.html" target="_blank" rel="noopener">
+    <a class="res-card" href="https://hlh66.github.io/mofang_xiaoyu/" target="_blank" rel="noopener">
       <span class="r-icon">⭐</span>
       <div class="r-name">魔方小鱼公式</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">动态立体演示，左右手切换</div>
     </a>
-    <a class="res-card" href="https://hlh66.github.io/mofang_tanke.html" target="_blank" rel="noopener">
+    <a class="res-card" href="https://hlh66.github.io/mofang_tanke/" target="_blank" rel="noopener">
       <span class="r-icon">⭐</span>
       <div class="r-name">魔方坦克公式</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">顶面调棱，动态立体演示</div>
     </a>
-    <a class="res-card" href="https://hlh66.github.io/esp_mic.html" target="_blank" rel="noopener">
+    <a class="res-card" href="https://hlh66.github.io/esp_mic/" target="_blank" rel="noopener">
       <span class="r-icon">⭐</span>
       <div class="r-name">ESP扩音思路</div>
-      <div class="r-desc"></div>
+      <div class="r-desc">扩音线路思路记录</div>
     </a>
     <a class="res-card" href="https://hlh66.github.io/ftg/" target="_blank" rel="noopener">
       <span class="r-icon">⭐</span>
@@ -842,483 +842,482 @@ body.resizing{cursor:col-resize;user-select:none}
     </a>
   </div>
 </div>
-<div class="two-col aux-block">
-  <!-- 原课程表 → 学生版学校作息表（无班级/教师信息、无左右导航） -->
-  <div class="section">
-    <div class="section-title">📅 今日学校作息</div>
-    <div class="sched-now">
-      <div><div class="label">当前时段</div><div class="cur" id="schedCur">--</div></div>
-      <div class="count" id="schedCount">--</div>
-    </div>
-    <div class="sched-bar"><i id="schedBar"></i></div>
-    <div class="sched-list" id="schedList"></div>
-  </div>
-  <div class="section">
-    <div class="section-title">学期进度</div>
-    <div class="progress-wrap">
-      <div class="progress-item">
-        <div class="progress-label"><span>第一单元 加与减</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#ef4444,#f97316)"></div></div>
-      </div>
-      <div class="progress-item">
-        <div class="progress-label"><span>第二单元 购物</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#eab308)"></div></div>
-      </div>
-      <div class="progress-item">
-        <div class="progress-label"><span>第三单元 数一数与乘法</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#22c55e,#14b8a6)"></div></div>
-      </div>
-      <div class="progress-item">
-        <div class="progress-label"><span>第五单元 2~5乘法口诀</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#06b6d4,#3b82f6)"></div></div>
-      </div>
-      <div class="progress-item">
-        <div class="progress-label"><span>第六单元 测量</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#8b5cf6,#a855f7)"></div></div>
-      </div>
-      <div class="progress-item">
-        <div class="progress-label"><span>第七单元 分一分与除法</span><span>待定</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#ec4899,#f43f5e)"></div></div>
-      </div>
-      <div class="progress-note">进度待定，确定后可随时更新</div>
-    </div>
-  </div>
-</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-</div>
-</main>
-</div>
-<script>
-// ========== 今日学校作息（学生版，无班级/教师信息）==========
-var periods=[
-  {s:'07:50',e:'08:05',n:'早读'},
-  {s:'08:05',e:'08:20',n:'休息·如厕整理'},
-  {s:'08:20',e:'09:00',n:'第1节'},
-  {s:'09:00',e:'09:15',n:'早上大课间'},
-  {s:'09:15',e:'09:55',n:'第2节'},
-  {s:'09:55',e:'10:10',n:'课间休息'},
-  {s:'10:10',e:'10:50',n:'第3节'},
-  {s:'10:50',e:'11:05',n:'课间休息'},
-  {s:'11:05',e:'11:45',n:'第4节'},
-  {s:'11:45',e:'12:30',n:'午餐'},
-  {s:'12:30',e:'13:30',n:'午休（午睡）'},
-  {s:'13:30',e:'14:00',n:'午读·自主阅读'},
-  {s:'14:00',e:'14:15',n:'课前准备'},
-  {s:'14:15',e:'14:55',n:'第5节'},
-  {s:'14:55',e:'15:10',n:'课间休息'},
-  {s:'15:10',e:'15:50',n:'第6节'},
-  {s:'15:50',e:'16:20',n:'下午大课间'},
-  {s:'16:20',e:'17:00',n:'托管'},
-  {s:'17:00',e:'17:15',n:'错峰放学'}
-];
-function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1]);}
-function renderSched(){
-  var now=new Date(), day=now.getDay();
-  var list=document.getElementById('schedList');
-  var curEl=document.getElementById('schedCur');
-  var cntEl=document.getElementById('schedCount');
-  var bar=document.getElementById('schedBar');
-  if(day===0||day===6){
-    list.innerHTML='';curEl.textContent='周末';cntEl.textContent='好好休息 🌿';bar.style.width='100%';
-    var r=document.createElement('div');r.className='sched-rest';
-    r.textContent='今天是周末，好好休息，周一见！';list.appendChild(r);return;
-  }
-  var m=now.getHours()*60+now.getMinutes();
-  var startDay=toMin(periods[0].s), endDay=toMin(periods[periods.length-1].e);
-  var html='', activeIdx=-1;
-  for(var i=0;i<periods.length;i++){
-    var ps=toMin(periods[i].s), pe=toMin(periods[i].e), cls='sched-row';
-    if(m>=ps&&m<pe){cls+=' active';activeIdx=i;}
-    else if(m>=pe){cls+=' past';}
-    html+='<div class="'+cls+'"><div class="t">'+periods[i].s+' - '+periods[i].e+'</div><div class="n">'+periods[i].n+'</div></div>';
-  }
-  list.innerHTML=html;
-  if(activeIdx>=0){
-    curEl.textContent=periods[activeIdx].n+'（'+periods[activeIdx].s+'）';
-    var pe=toMin(periods[activeIdx].e), ps=toMin(periods[activeIdx].s);
-    cntEl.textContent='还剩 '+ (pe-m) +' 分钟';
-    bar.style.width=Math.max(0,Math.min(100,((m-ps)/(pe-ps)*100)))+'%';
-  } else if(m<startDay){
-    curEl.textContent='未开始';cntEl.textContent='距早读 '+ (startDay-m) +' 分钟';bar.style.width='0%';
-  } else { curEl.textContent='今日结束';cntEl.textContent='已放学 🎉';bar.style.width='100%'; }
-}
-renderSched();setInterval(renderSched,30000);
-
-// ========== 原有功能 ==========
-function updateDateTime(){
-  var now=new Date();
-  var days=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-  var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
-  var h=String(now.getHours()).padStart(2,'0');
-  var mi=String(now.getMinutes()).padStart(2,'0');
-  var s=String(now.getSeconds()).padStart(2,'0');
-  var w=days[now.getDay()];
-  document.getElementById('dtBar').innerHTML=
-    '<div class="dt-card"><div class="dt-label">日期</div><div class="dt-value">'+y+'.'+m+'.'+d+'</div><div class="dt-week">'+w+'</div></div>'+
-    '<div class="dt-card"><div class="dt-label">时间</div><div class="dt-value">'+h+':'+mi+':'+s+'</div><div class="dt-sub">北京时间</div></div>';
-}
-updateDateTime();
-setInterval(updateDateTime,1000);
-
-var questions=[
-  {q:"小明有35颗糖，分给4个小朋友，每人分几颗？还剩几颗？",a:"35 ÷ 4 = 8（颗）……3（颗）<br>每人分8颗，还剩3颗"},
-  {q:"一根彩带长1米20厘米，剪去45厘米，还剩多少厘米？",a:"1米20厘米 = 120厘米<br>120 - 45 = 75（厘米）"},
-  {q:"小红买了3本笔记本，每本5元，付了20元，找回多少钱？",a:"3 × 5 = 15（元）<br>20 - 15 = 5（元）"},
-  {q:"操场上有24个小朋友在跳绳，每4人一组，可以分成几组？",a:"24 ÷ 4 = 6（组）"},
-  {q:"一个书包48元，一个文具盒12元，书包比文具盒贵多少元？",a:"48 - 12 = 36（元）"},
-  {q:"妈妈买了2千克苹果和3千克香蕉，一共买了多少千克水果？",a:"2 + 3 = 5（千克）"},
-  {q:"教室里有5排桌子，每排6张，一共有多少张桌子？",a:"5 × 6 = 30（张）"},
-  {q:"36个同学去划船，每条船坐6人，需要几条船？",a:"36 ÷ 6 = 6（条）"},
-  {q:"一本故事书80页，小明每天看9页，看了7天，看了多少页？还剩多少页？",a:"7 × 9 = 63（页）<br>80 - 63 = 17（页）"},
-  {q:"1支铅笔2元，买8支需要多少钱？如果付了20元，找回多少？",a:"2 × 8 = 16（元）<br>20 - 16 = 4（元）"},
-  {q:"二（1）班有42人，二（2）班有45人，两个班一共多少人？",a:"42 + 45 = 87（人）"},
-  {q:"一根绳子对折再对折后量了一下是3米，这根绳子原来有多长？",a:"对折两次 = 4段<br>3 × 4 = 12（米）"}
-];
-var dqIdx=new Date().getDate()%questions.length;
-var dqCount=1;
-var currentAnswer='';
-function loadDailyQ(){
-  var item=questions[dqIdx];
-  document.getElementById('dqTitle').innerHTML=item.q;
-  document.getElementById('dqNum').textContent=dqCount;
-  currentAnswer=item.a;
-  document.getElementById('dqAnswer').innerHTML='点击查看答案';
-  document.getElementById('dqAnswer').style.color='#0284c7';
-}
-function nextQuestion(){
-  dqIdx=(dqIdx+1)%questions.length;
-  dqCount++;
-  loadDailyQ();
-}
-function revealAnswer(){
-  var el=document.getElementById('dqAnswer');
-  if(el.innerHTML.indexOf('点击查看')>-1){
-    el.innerHTML=currentAnswer;
-    el.style.color='#4ade80';
-  }else{
-    el.innerHTML='点击查看答案';
-    el.style.color='#0284c7';
-  }
-}
-loadDailyQ();
-</script>
-<script>
-// ========== 导航搜索（本地过滤）==========
-function filterCards(){
-  var q=document.getElementById('navSearch').value.trim().toLowerCase();
-  var cards=document.querySelectorAll('.res-card');
-  var any=false;
-  cards.forEach(function(c){
-    var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;
-    c.style.display=hit?'':'none';
-    if(hit)any=true;
-  });
-  document.querySelectorAll('.section').forEach(function(s){
-    if(!s.querySelector('.res-card'))return;
-    var vis=false;
-    s.querySelectorAll('.res-card').forEach(function(c){if(c.style.display!=='none')vis=true;});
-    s.style.display=vis?'':'none';
-  });
-  document.querySelectorAll('.aux-block').forEach(function(b){b.style.display=q?'none':'';});
-  document.getElementById('searchNone').style.display=(q&&!any)?'':'none';
-}
-</script>
-
-
-<script>
-// ========== 侧栏分类 / 主题（改版新增） ==========
-(function(){
-  var content = document.querySelector('.content');
-  var blocks = [];
-  var cats = ['全部'];
-  var lastCat = '全部';
-  content.querySelectorAll(':scope > .section, :scope > .two-col, :scope > .daily-q, :scope > .tip-card').forEach(function(b){
-    var cat;
-    if (b.classList.contains('section')) {
-      var t = b.querySelector('.section-title');
-      cat = t ? t.textContent.trim() : '其他';
-      lastCat = cat;
-      if (cats.indexOf(cat) < 0) cats.push(cat);
-    } else { cat = lastCat; }
-    b.setAttribute('data-cat', cat);
-    blocks.push(b);
-  });
-  var menu = document.getElementById('catMenu');
-  cats.forEach(function(c){
-    var btn = document.createElement('button');
-    btn.className = 'cat' + (c === '全部' ? ' active' : '');
-    var sp=c.split(' '); btn.innerHTML='<span class="ic">'+(sp.length>1?sp[0]:'📁')+'</span><span class="lb">'+(sp.length>1?sp.slice(1).join(' '):c)+'</span>'; btn.title=c;
-    btn.addEventListener('click', function(){
-      document.getElementById('navSearch').value = '';
-      showCat(c);
-    });
-    menu.appendChild(btn);
-  });
-  function showCat(c){
-    blocks.forEach(function(b){ b.style.display = (c === '全部' || b.getAttribute('data-cat') === c) ? '' : 'none'; });
-    menu.querySelectorAll('.cat').forEach(function(x){ x.classList.toggle('active', x.title === c); });
-    document.querySelector('.main').scrollTop = 0;
-    // 点分类时把该分类的区展开，免得还要再点一次标题；点回“全部”恢复默认折叠（只展开最新添加）。
-    if (c !== '全部') blocks.forEach(function(b){ if (b.getAttribute('data-cat') === c && b.classList.contains('section')) b.classList.remove('folded'); });
-    else if (typeof applyDefaultFolds === 'function') applyDefaultFolds();
-  }
-  window.__showCat = showCat;
-  // ---------- 分类折叠：点标题折叠/展开；默认只展开「最新添加」 ----------
-  var allSections = content.querySelectorAll('.section');
-  function applyDefaultFolds(){
-    allSections.forEach(function(s){
-      var t = s.querySelector(':scope > .section-title');
-      var isNewest = t && t.textContent.indexOf('最新添加') > -1;
-      s.classList.toggle('folded', !isNewest);
-    });
-  }
-  allSections.forEach(function(s){
-    var t = s.querySelector(':scope > .section-title');
-    if (t) t.addEventListener('click', function(){ s.classList.toggle('folded'); });
-  });
-  applyDefaultFolds();
-  // 搜索时先回到“全部”并展开所有区（不然折起来的区里搜到也看不见），再交给原 filterCards 过滤；清空搜索恢复默认折叠。
-  document.getElementById('navSearch').addEventListener('input', function(){
-    var q = document.getElementById('navSearch').value.trim();
-    showCat('全部');
-    if (q) { allSections.forEach(function(s){ s.classList.remove('folded'); }); }
-    else { applyDefaultFolds(); }
-    filterCards();
-  });
-  // 手机上分类栏可收起：点「分类」按钮展开/收起菜单。
-  var sideToggle = document.getElementById('sideToggle');
-  if (sideToggle) sideToggle.addEventListener('click', function(){ document.body.classList.toggle('side-open'); });
-
-  // 侧栏收起/展开 + 拖拽改宽（照平板工作台，记住状态）
-  var collapseBtn = document.getElementById('collapseBtn');
-  function applyCollapsed(on){ document.body.classList.toggle('collapsed', on); collapseBtn.textContent = on ? '▶' : '◀'; }
-  var savedCol = null, savedW = null;
-  try { savedCol = localStorage.getItem('nav-collapsed'); savedW = localStorage.getItem('nav-side-w'); } catch(e) {}
-  if (savedW) { var sideEl=document.querySelector('.side'); sideEl.style.width=savedW+'px'; sideEl.style.flexBasis=savedW+'px'; }
-  applyCollapsed(savedCol === '1');
-  collapseBtn.addEventListener('click', function(){
-    var on = !document.body.classList.contains('collapsed');
-    applyCollapsed(on);
-    try { localStorage.setItem('nav-collapsed', on ? '1' : '0'); } catch(e) {}
-  });
-  var resizer = document.getElementById('sideResizer');
-  if (resizer) resizer.addEventListener('mousedown', function(ev){
-    ev.preventDefault(); document.body.classList.add('resizing');
-    var sideEl = document.querySelector('.side');
-    function move(e){ var w = Math.min(420, Math.max(170, e.clientX)); sideEl.style.width=w+'px'; sideEl.style.flexBasis=w+'px'; }
-    function up(){ document.body.classList.remove('resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
-      try { localStorage.setItem('nav-side-w', parseInt(sideEl.style.width)); } catch(e) {} }
-    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
-  });
-  // 主题切换（浅色/深色，记住选择）
-  var themeBtn = document.getElementById('themeBtn');
-  function applyTheme(dark){ document.body.classList.toggle('dark', dark); themeBtn.textContent = dark ? '☀️' : '🌙'; }
-  var saved = null;
-  try { saved = localStorage.getItem('nav-theme'); } catch(e) {}
-  applyTheme(saved === 'dark');
-  themeBtn.addEventListener('click', function(){
-    var dark = !document.body.classList.contains('dark');
-    applyTheme(dark);
-    try { localStorage.setItem('nav-theme', dark ? 'dark' : 'light'); } catch(e) {}
-  });
-})();
-</script>
-
-
-<script>
-(function(){
-  var SHOW={teacher:null,
-    parent:['课堂教学','学习练习','学生常用'],
-    student:['课堂教学','学习练习','学生常用']};
-  function apply(role){
-    document.querySelectorAll('.rolebar button').forEach(function(b){b.classList.toggle('on',b.dataset.role===role)});
-    var show=SHOW[role];
-    document.querySelectorAll('.section').forEach(function(sec){
-      var t=sec.querySelector('.section-title');
-      if(!t)return;
-      var name=t.textContent.replace(/^[^\u4e00-\u9fa5]+/,'').trim();
-      sec.style.display=(!show||show.indexOf(name)>=0)?'':'none';
-    });
-    document.querySelectorAll('.cats .cat').forEach(function(b){
-      var name=b.textContent.replace(/\d+\s*$/,'').replace(/^[^\u4e00-\u9fa5]+/,'').trim();
-      if(name==='全部'){b.style.display='';return}
-      b.style.display=(!show||show.indexOf(name)>=0)?'':'none';
-    });
-    try{localStorage.setItem('gh-role',role)}catch(e){}
-  }
-  document.querySelectorAll('.rolebar button').forEach(function(b){
-    b.addEventListener('click',function(){apply(b.dataset.role)});
-  });
-  var saved='teacher';try{saved=localStorage.getItem('gh-role')||'teacher'}catch(e){}
-  if(SHOW[saved]!==undefined)apply(saved);
-})();
-</script>
-</body>
-</html>
+<div class="two-col aux-block">
+  <!-- 原课程表 → 学生版学校作息表（无班级/教师信息、无左右导航） -->
+  <div class="section">
+    <div class="section-title">📅 今日学校作息</div>
+    <div class="sched-now">
+      <div><div class="label">当前时段</div><div class="cur" id="schedCur">--</div></div>
+      <div class="count" id="schedCount">--</div>
+    </div>
+    <div class="sched-bar"><i id="schedBar"></i></div>
+    <div class="sched-list" id="schedList"></div>
+  </div>
+  <div class="section">
+    <div class="section-title">学期进度</div>
+    <div class="progress-wrap">
+      <div class="progress-item">
+        <div class="progress-label"><span>第一单元 加与减</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#ef4444,#f97316)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>第二单元 购物</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#eab308)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>第三单元 数一数与乘法</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#22c55e,#14b8a6)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>第五单元 2~5乘法口诀</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#06b6d4,#3b82f6)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>第六单元 测量</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#8b5cf6,#a855f7)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>第七单元 分一分与除法</span><span>待定</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#ec4899,#f43f5e)"></div></div>
+      </div>
+      <div class="progress-note">进度待定，确定后可随时更新</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+</main>
+</div>
+<script>
+// ========== 今日学校作息（学生版，无班级/教师信息）==========
+var periods=[
+  {s:'07:50',e:'08:05',n:'早读'},
+  {s:'08:05',e:'08:20',n:'休息·如厕整理'},
+  {s:'08:20',e:'09:00',n:'第1节'},
+  {s:'09:00',e:'09:15',n:'早上大课间'},
+  {s:'09:15',e:'09:55',n:'第2节'},
+  {s:'09:55',e:'10:10',n:'课间休息'},
+  {s:'10:10',e:'10:50',n:'第3节'},
+  {s:'10:50',e:'11:05',n:'课间休息'},
+  {s:'11:05',e:'11:45',n:'第4节'},
+  {s:'11:45',e:'12:30',n:'午餐'},
+  {s:'12:30',e:'13:30',n:'午休（午睡）'},
+  {s:'13:30',e:'14:00',n:'午读·自主阅读'},
+  {s:'14:00',e:'14:15',n:'课前准备'},
+  {s:'14:15',e:'14:55',n:'第5节'},
+  {s:'14:55',e:'15:10',n:'课间休息'},
+  {s:'15:10',e:'15:50',n:'第6节'},
+  {s:'15:50',e:'16:20',n:'下午大课间'},
+  {s:'16:20',e:'17:00',n:'托管'},
+  {s:'17:00',e:'17:15',n:'错峰放学'}
+];
+function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1]);}
+function renderSched(){
+  var now=new Date(), day=now.getDay();
+  var list=document.getElementById('schedList');
+  var curEl=document.getElementById('schedCur');
+  var cntEl=document.getElementById('schedCount');
+  var bar=document.getElementById('schedBar');
+  if(day===0||day===6){
+    list.innerHTML='';curEl.textContent='周末';cntEl.textContent='好好休息 🌿';bar.style.width='100%';
+    var r=document.createElement('div');r.className='sched-rest';
+    r.textContent='今天是周末，好好休息，周一见！';list.appendChild(r);return;
+  }
+  var m=now.getHours()*60+now.getMinutes();
+  var startDay=toMin(periods[0].s), endDay=toMin(periods[periods.length-1].e);
+  var html='', activeIdx=-1;
+  for(var i=0;i<periods.length;i++){
+    var ps=toMin(periods[i].s), pe=toMin(periods[i].e), cls='sched-row';
+    if(m>=ps&&m<pe){cls+=' active';activeIdx=i;}
+    else if(m>=pe){cls+=' past';}
+    html+='<div class="'+cls+'"><div class="t">'+periods[i].s+' - '+periods[i].e+'</div><div class="n">'+periods[i].n+'</div></div>';
+  }
+  list.innerHTML=html;
+  if(activeIdx>=0){
+    curEl.textContent=periods[activeIdx].n+'（'+periods[activeIdx].s+'）';
+    var pe=toMin(periods[activeIdx].e), ps=toMin(periods[activeIdx].s);
+    cntEl.textContent='还剩 '+ (pe-m) +' 分钟';
+    bar.style.width=Math.max(0,Math.min(100,((m-ps)/(pe-ps)*100)))+'%';
+  } else if(m<startDay){
+    curEl.textContent='未开始';cntEl.textContent='距早读 '+ (startDay-m) +' 分钟';bar.style.width='0%';
+  } else { curEl.textContent='今日结束';cntEl.textContent='已放学 🎉';bar.style.width='100%'; }
+}
+renderSched();setInterval(renderSched,30000);
+
+// ========== 原有功能 ==========
+function updateDateTime(){
+  var now=new Date();
+  var days=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  var h=String(now.getHours()).padStart(2,'0');
+  var mi=String(now.getMinutes()).padStart(2,'0');
+  var s=String(now.getSeconds()).padStart(2,'0');
+  var w=days[now.getDay()];
+  document.getElementById('dtBar').innerHTML=
+    '<div class="dt-card"><div class="dt-label">日期</div><div class="dt-value">'+y+'.'+m+'.'+d+'</div><div class="dt-week">'+w+'</div></div>'+
+    '<div class="dt-card"><div class="dt-label">时间</div><div class="dt-value">'+h+':'+mi+':'+s+'</div><div class="dt-sub">北京时间</div></div>';
+}
+updateDateTime();
+setInterval(updateDateTime,1000);
+
+var questions=[
+  {q:"小明有35颗糖，分给4个小朋友，每人分几颗？还剩几颗？",a:"35 ÷ 4 = 8（颗）……3（颗）<br>每人分8颗，还剩3颗"},
+  {q:"一根彩带长1米20厘米，剪去45厘米，还剩多少厘米？",a:"1米20厘米 = 120厘米<br>120 - 45 = 75（厘米）"},
+  {q:"小红买了3本笔记本，每本5元，付了20元，找回多少钱？",a:"3 × 5 = 15（元）<br>20 - 15 = 5（元）"},
+  {q:"操场上有24个小朋友在跳绳，每4人一组，可以分成几组？",a:"24 ÷ 4 = 6（组）"},
+  {q:"一个书包48元，一个文具盒12元，书包比文具盒贵多少元？",a:"48 - 12 = 36（元）"},
+  {q:"妈妈买了2千克苹果和3千克香蕉，一共买了多少千克水果？",a:"2 + 3 = 5（千克）"},
+  {q:"教室里有5排桌子，每排6张，一共有多少张桌子？",a:"5 × 6 = 30（张）"},
+  {q:"36个同学去划船，每条船坐6人，需要几条船？",a:"36 ÷ 6 = 6（条）"},
+  {q:"一本故事书80页，小明每天看9页，看了7天，看了多少页？还剩多少页？",a:"7 × 9 = 63（页）<br>80 - 63 = 17（页）"},
+  {q:"1支铅笔2元，买8支需要多少钱？如果付了20元，找回多少？",a:"2 × 8 = 16（元）<br>20 - 16 = 4（元）"},
+  {q:"二（1）班有42人，二（2）班有45人，两个班一共多少人？",a:"42 + 45 = 87（人）"},
+  {q:"一根绳子对折再对折后量了一下是3米，这根绳子原来有多长？",a:"对折两次 = 4段<br>3 × 4 = 12（米）"}
+];
+var dqIdx=new Date().getDate()%questions.length;
+var dqCount=1;
+var currentAnswer='';
+function loadDailyQ(){
+  var item=questions[dqIdx];
+  document.getElementById('dqTitle').innerHTML=item.q;
+  document.getElementById('dqNum').textContent=dqCount;
+  currentAnswer=item.a;
+  document.getElementById('dqAnswer').innerHTML='点击查看答案';
+  document.getElementById('dqAnswer').style.color='#0284c7';
+}
+function nextQuestion(){
+  dqIdx=(dqIdx+1)%questions.length;
+  dqCount++;
+  loadDailyQ();
+}
+function revealAnswer(){
+  var el=document.getElementById('dqAnswer');
+  if(el.innerHTML.indexOf('点击查看')>-1){
+    el.innerHTML=currentAnswer;
+    el.style.color='#4ade80';
+  }else{
+    el.innerHTML='点击查看答案';
+    el.style.color='#0284c7';
+  }
+}
+loadDailyQ();
+</script>
+<script>
+// ========== 导航搜索（本地过滤）==========
+function filterCards(){
+  var q=document.getElementById('navSearch').value.trim().toLowerCase();
+  var cards=document.querySelectorAll('.res-card');
+  var any=false;
+  cards.forEach(function(c){
+    var hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;
+    c.style.display=hit?'':'none';
+    if(hit)any=true;
+  });
+  document.querySelectorAll('.section').forEach(function(s){
+    if(!s.querySelector('.res-card'))return;
+    var vis=false;
+    s.querySelectorAll('.res-card').forEach(function(c){if(c.style.display!=='none')vis=true;});
+    s.style.display=vis?'':'none';
+  });
+  document.querySelectorAll('.aux-block').forEach(function(b){b.style.display=q?'none':'';});
+  document.getElementById('searchNone').style.display=(q&&!any)?'':'none';
+}
+</script>
+
+
+<script>
+// ========== 侧栏分类 / 主题（改版新增） ==========
+(function(){
+  var content = document.querySelector('.content');
+  var blocks = [];
+  var cats = ['全部'];
+  var lastCat = '全部';
+  content.querySelectorAll(':scope > .section, :scope > .two-col, :scope > .daily-q, :scope > .tip-card').forEach(function(b){
+    var cat;
+    if (b.classList.contains('section')) {
+      var t = b.querySelector('.section-title');
+      cat = t ? t.textContent.trim() : '其他';
+      lastCat = cat;
+      if (cats.indexOf(cat) < 0) cats.push(cat);
+    } else { cat = lastCat; }
+    b.setAttribute('data-cat', cat);
+    blocks.push(b);
+  });
+  var menu = document.getElementById('catMenu');
+  cats.forEach(function(c){
+    var btn = document.createElement('button');
+    btn.className = 'cat' + (c === '全部' ? ' active' : '');
+    var sp=c.split(' '); btn.innerHTML='<span class="ic">'+(sp.length>1?sp[0]:'📁')+'</span><span class="lb">'+(sp.length>1?sp.slice(1).join(' '):c)+'</span>'; btn.title=c;
+    btn.addEventListener('click', function(){
+      document.getElementById('navSearch').value = '';
+      showCat(c);
+    });
+    menu.appendChild(btn);
+  });
+  function showCat(c){
+    blocks.forEach(function(b){ b.style.display = (c === '全部' || b.getAttribute('data-cat') === c) ? '' : 'none'; });
+    menu.querySelectorAll('.cat').forEach(function(x){ x.classList.toggle('active', x.title === c); });
+    document.querySelector('.main').scrollTop = 0;
+    // 点分类时把该分类的区展开，免得还要再点一次标题；点回“全部”恢复默认折叠（只展开最新添加）。
+    if (c !== '全部') blocks.forEach(function(b){ if (b.getAttribute('data-cat') === c && b.classList.contains('section')) b.classList.remove('folded'); });
+    else if (typeof applyDefaultFolds === 'function') applyDefaultFolds();
+  }
+  window.__showCat = showCat;
+  // ---------- 分类折叠：点标题折叠/展开；默认只展开「最新添加」 ----------
+  var allSections = content.querySelectorAll('.section');
+  function applyDefaultFolds(){
+    allSections.forEach(function(s){
+      var t = s.querySelector(':scope > .section-title');
+      var isNewest = t && t.textContent.indexOf('最新添加') > -1;
+      s.classList.toggle('folded', !isNewest);
+    });
+  }
+  allSections.forEach(function(s){
+    var t = s.querySelector(':scope > .section-title');
+    if (t) t.addEventListener('click', function(){ s.classList.toggle('folded'); });
+  });
+  applyDefaultFolds();
+  // 搜索时先回到“全部”并展开所有区（不然折起来的区里搜到也看不见），再交给原 filterCards 过滤；清空搜索恢复默认折叠。
+  document.getElementById('navSearch').addEventListener('input', function(){
+    var q = document.getElementById('navSearch').value.trim();
+    showCat('全部');
+    if (q) { allSections.forEach(function(s){ s.classList.remove('folded'); }); }
+    else { applyDefaultFolds(); }
+    filterCards();
+  });
+  // 手机上分类栏可收起：点「分类」按钮展开/收起菜单。
+  var sideToggle = document.getElementById('sideToggle');
+  if (sideToggle) sideToggle.addEventListener('click', function(){ document.body.classList.toggle('side-open'); });
+
+  // 侧栏收起/展开 + 拖拽改宽（照平板工作台，记住状态）
+  var collapseBtn = document.getElementById('collapseBtn');
+  function applyCollapsed(on){ document.body.classList.toggle('collapsed', on); collapseBtn.textContent = on ? '▶' : '◀'; }
+  var savedCol = null, savedW = null;
+  try { savedCol = localStorage.getItem('nav-collapsed'); savedW = localStorage.getItem('nav-side-w'); } catch(e) {}
+  if (savedW) { var sideEl=document.querySelector('.side'); sideEl.style.width=savedW+'px'; sideEl.style.flexBasis=savedW+'px'; }
+  applyCollapsed(savedCol === '1');
+  collapseBtn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('collapsed');
+    applyCollapsed(on);
+    try { localStorage.setItem('nav-collapsed', on ? '1' : '0'); } catch(e) {}
+  });
+  var resizer = document.getElementById('sideResizer');
+  if (resizer) resizer.addEventListener('mousedown', function(ev){
+    ev.preventDefault(); document.body.classList.add('resizing');
+    var sideEl = document.querySelector('.side');
+    function move(e){ var w = Math.min(420, Math.max(170, e.clientX)); sideEl.style.width=w+'px'; sideEl.style.flexBasis=w+'px'; }
+    function up(){ document.body.classList.remove('resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
+      try { localStorage.setItem('nav-side-w', parseInt(sideEl.style.width)); } catch(e) {} }
+    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+  });
+  // 主题切换（浅色/深色，记住选择）
+  var themeBtn = document.getElementById('themeBtn');
+  function applyTheme(dark){ document.body.classList.toggle('dark', dark); themeBtn.textContent = dark ? '☀️' : '🌙'; }
+  var saved = null;
+  try { saved = localStorage.getItem('nav-theme'); } catch(e) {}
+  applyTheme(saved === 'dark');
+  themeBtn.addEventListener('click', function(){
+    var dark = !document.body.classList.contains('dark');
+    applyTheme(dark);
+    try { localStorage.setItem('nav-theme', dark ? 'dark' : 'light'); } catch(e) {}
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  var SHOW={teacher:null,
+    parent:['课堂教学','学习练习','学生常用'],
+    student:['课堂教学','学习练习','学生常用']};
+  function apply(role){
+    document.querySelectorAll('.rolebar button').forEach(function(b){b.classList.toggle('on',b.dataset.role===role)});
+    var show=SHOW[role];
+    document.querySelectorAll('.section').forEach(function(sec){
+      var t=sec.querySelector('.section-title');
+      if(!t)return;
+      var name=t.textContent.replace(/^[^\u4e00-\u9fa5]+/,'').trim();
+      sec.style.display=(!show||show.indexOf(name)>=0)?'':'none';
+    });
+    document.querySelectorAll('.cats .cat').forEach(function(b){
+      var name=b.textContent.replace(/\d+\s*$/,'').replace(/^[^\u4e00-\u9fa5]+/,'').trim();
+      if(name==='全部'){b.style.display='';return}
+      b.style.display=(!show||show.indexOf(name)>=0)?'':'none';
+    });
+    try{localStorage.setItem('gh-role',role)}catch(e){}
+  }
+  document.querySelectorAll('.rolebar button').forEach(function(b){
+    b.addEventListener('click',function(){apply(b.dataset.role)});
+  });
+  var saved='teacher';try{saved=localStorage.getItem('gh-role')||'teacher'}catch(e){}
+  if(SHOW[saved]!==undefined)apply(saved);
+})();
+</script>
+</body>
+</html>
