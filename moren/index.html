@@ -77,11 +77,11 @@
 
 <div class="bcast">
   <div class="bt">📢 播报</div>
-  <div id="bcastText">点「开启声音」后，这里会播报提醒；也可以在下面填一句让我读。</div>
+  <div id="bcastText">这里会自动播报提醒；也可以在下面填一句让我读。</div>
   <input type="text" id="bcastInput" placeholder="手动填写播报内容，填好点播报">
   <button class="btn" id="bcastSay">播报</button>
   <button class="btn gray" id="bcastStop">停止</button>
-  <button class="btn gray" id="bcastSound">开启声音</button>
+  <span id="bcastSound" style="color:#6a9955;font-size:14px">🔊 默认播报</span>
   <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
 </div>
 <div class="grid3">
@@ -277,10 +277,11 @@ function render(){
 render();setInterval(render,1000);
 
 /* 默认页：播报 + 作业 + 小问题 */
-var soundOn=false,lastBcastId='';
+var soundOn=true,lastBcastId='',pendingSpeak='';
 function speak(text){
   document.getElementById('bcastText').textContent=text;
-  if(!soundOn||!window.speechSynthesis)return;
+  if(!window.speechSynthesis)return;
+  pendingSpeak=text;
   speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;
   var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf('zh')===0});
@@ -288,7 +289,10 @@ function speak(text){
   u.onend=function(){if(document.getElementById('bcastLoop').checked)setTimeout(function(){speak(text)},800)};
   speechSynthesis.speak(u);
 }
-document.getElementById('bcastSound').onclick=function(){soundOn=true;speak('声音已开启，默认导航页播报就绪')};
+/* 默认能播：任意点击/按键/触摸自动解锁语音，解锁后补播待播内容；MultiDesk用Chrome打开可加 --autoplay-policy=no-user-gesture-required 实现真自动播 */
+(function(){function unlock(){if(pendingSpeak){var t=pendingSpeak;pendingSpeak='';speak(t)}}
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
+try{var u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}catch(e){}})();
 document.getElementById('bcastSay').onclick=function(){var t=document.getElementById('bcastInput').value.trim();if(t){soundOn=true;speak(t)}};
 document.getElementById('bcastStop').onclick=function(){document.getElementById('bcastLoop').checked=false;if(window.speechSynthesis)speechSynthesis.cancel()};
 /* agent 控制：网址加 ?say=内容，或同目录 moren_broadcast.json {id,text} 轮询 */
