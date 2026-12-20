@@ -487,9 +487,9 @@ ball.addEventListener('dblclick',function(){panel.style.display='flex';if(!liste
 <!-- 两侧利用：左栏学习、右栏工具，宽屏显示 -->
 <style>
 .sideL,.sideR{display:none}
-@media(min-width:1280px){
-  body{padding-left:262px;padding-right:262px}
-  .sideL,.sideR{display:block;position:fixed;top:0;bottom:0;width:244px;overflow-y:auto;background:#252526;border-right:1px solid #3c3c3c;padding:16px 14px;z-index:50}
+@media(min-width:900px){
+  body{padding-left:222px;padding-right:222px}
+  .sideL,.sideR{display:block;position:fixed;top:0;bottom:0;width:206px;overflow-y:auto;background:#252526;border-right:1px solid #3c3c3c;padding:16px 14px;z-index:50}
   .sideL{left:0}.sideR{right:0;border-right:0;border-left:1px solid #3c3c3c}
   .sideL h3,.sideR h3{color:#c586c0;margin:14px 0 8px;font-size:17px}
   .sideL h3:first-child,.sideR h3:first-child{margin-top:0;color:#4fc1ff}
@@ -575,7 +575,7 @@ setInterval(function(){
 /* 积分放侧边：宽屏移到左栏，窄屏留在中间 */
 (function(){function place(){var panel=document.getElementById('pointsPanel'),side=document.querySelector('.sideL');
 if(!panel||!side)return;
-if(window.innerWidth>=1280){side.appendChild(panel);panel.style.padding='10px'}
+if(window.innerWidth>=900){side.appendChild(panel);panel.style.padding='10px'}
 else if(panel.parentNode===side){var anchor=document.querySelector('h2');anchor.parentNode.insertBefore(panel,anchor);panel.style.padding=''}}
 place();window.addEventListener('resize',place)})();
 </script>
