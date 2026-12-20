@@ -297,7 +297,7 @@ function renderHistory(){
   el.querySelectorAll('[data-hist]').forEach(function(d){d.onclick=function(){speak(h[+d.getAttribute('data-hist')].text)}});
 }
 function speak(text){
-  document.getElementById('bcastText').textContent=text;recordHistory(text);
+  document.getElementById('bcastText').textContent=text;recordHistory(text);if(window.showBcastPopup)showBcastPopup(text);
   if(!window.speechSynthesis)return;
   pendingSpeak=text;
   speechSynthesis.cancel();
@@ -484,6 +484,26 @@ ball.addEventListener('dblclick',function(){panel.style.display='flex';if(!liste
 <script>
 (function(){var lines=['三四十二：3×4=12，读作三乘四等于十二','四五二十：4×5=20，4个5相加','六七四十二：6×7=42','平均分：每份一样多','剩余的个数，要少于分的份数','数目大的平均分，可以分几次完成'];
 var el=document.getElementById('sideLine');if(el)el.textContent=lines[new Date().getDate()%lines.length]})();
+</script>
+<!-- 播报弹窗：推了就弹窗大字+播报+记录，点知道了停 -->
+<style>
+#bcastPopup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10000;align-items:center;justify-content:center}
+#bcastPopup .box{background:#252526;border:2px solid #4fc1ff;border-radius:18px;max-width:min(720px,92vw);padding:28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+#bcastPopup .pt{color:#4fc1ff;font-size:20px;font-weight:bold;margin-bottom:12px}
+#bcastPopupText{color:#dcdcaa;font-size:34px;line-height:1.5;font-weight:bold;word-break:break-word}
+#bcastPopup button{margin-top:20px;background:#0e639c;color:#fff;border:0;border-radius:10px;padding:14px 42px;font-size:20px;cursor:pointer}
+</style>
+<div id="bcastPopup"><div class="box"><div class="pt">📢 播报</div><div id="bcastPopupText"></div><button id="bcastPopupOk">知道了</button></div></div>
+<script>
+window.showBcastPopup=function(text){
+  var p=document.getElementById('bcastPopup');
+  document.getElementById('bcastPopupText').textContent=text;
+  p.style.display='flex';
+};
+document.getElementById('bcastPopupOk').onclick=function(){
+  document.getElementById('bcastPopup').style.display='none';
+  if(window.speechSynthesis)speechSynthesis.cancel();
+};
 </script>
 </body>
 </html>
