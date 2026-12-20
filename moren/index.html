@@ -643,5 +643,65 @@ function poll(){
 poll();setInterval(poll,3000);
 })();
 </script>
+<!-- 播报悬浮按钮(与AI球分开)+多API管理 -->
+<style>
+#bcastBall{position:fixed;right:18px;bottom:94px;width:64px;height:64px;border-radius:50%;background:#7a3a1f;color:#fff;font-size:28px;border:3px solid #ce9178;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999}
+#bcastPanel{position:fixed;right:18px;bottom:168px;width:min(380px,92vw);max-height:70vh;overflow-y:auto;display:none;background:#252526;color:#d4d4d4;border:1px solid #ce9178;border-radius:14px;z-index:9999;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#bcastPanel input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:10px;margin:6px 0;font-size:16px}
+.bpBtn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:3px}
+#apiList div{border:1px solid #3c3c3c;border-radius:8px;padding:8px;margin:6px 0}
+</style>
+<button id="bcastBall" title="播报">📢</button>
+<div id="bcastPanel">
+  <b style="color:#ce9178;font-size:18px">📢 播报</b>
+  <input id="bpInput" placeholder="填一句，点播报就弹窗大字+语音">
+  <button class="bpBtn" id="bpSay">播报</button>
+  <button class="bpBtn" id="bpStop">停止语音</button>
+  <button class="bpBtn" id="bpTest">测试播报</button>
+  <div style="margin-top:10px;color:#c586c0"><b>历史记录（点一条重播）</b></div>
+  <div id="bpHistory" style="font-size:14px;line-height:1.7"></div>
+</div>
+<script>
+(function(){
+var panel=document.getElementById('bcastPanel');
+function renderHist(){
+  var h=[];try{h=JSON.parse(localStorage.getItem('moren_bcast_history')||'[]')}catch(e){}
+  var el=document.getElementById('bpHistory');
+  el.innerHTML=h.length?h.map(function(x,i){return '<div data-i="'+i+'" style="cursor:pointer;border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+x.time+'</span> '+String(x.text).replace(/</g,'&lt;')+'</div>'}).join(''):'暂无记录';
+  el.querySelectorAll('[data-i]').forEach(function(d){d.onclick=function(){if(window.speak)speak(h[+d.getAttribute('data-i')].text)}});
+}
+document.getElementById('bcastBall').onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';renderHist()};
+document.getElementById('bpSay').onclick=function(){var t=document.getElementById('bpInput').value.trim();if(t&&window.speak){speak(t);setTimeout(renderHist,300)}};
+document.getElementById('bpStop').onclick=function(){try{speechSynthesis.cancel()}catch(e){}};
+document.getElementById('bpTest').onclick=function(){if(window.speak)speak('播报测试，弹窗大字，语音播报，历史有记录。');setTimeout(renderHist,300)};
+/* 多API管理：可填多条、切换、测试，key只存本机 */
+var cfg=document.getElementById('aiCfg');
+if(cfg){
+  var box=document.createElement('div');box.id='apiList';
+  cfg.appendChild(box);
+  var addBtn=document.createElement('button');addBtn.className='aiBtn';addBtn.textContent='＋ 把上面这条加入API列表';
+  cfg.appendChild(addBtn);
+  function getApis(){try{return JSON.parse(localStorage.getItem('moren_apis')||'[]')}catch(e){return[]}}
+  function setApis(a){localStorage.setItem('moren_apis',JSON.stringify(a))}
+  function renderApis(){
+    var a=getApis(),sel=+localStorage.getItem('moren_api_sel')||0;
+    box.innerHTML='<div style="margin-top:8px;color:#4fc1ff"><b>我的API列表（'+a.length+'条，点选用）</b></div>'+a.map(function(x,i){
+      return '<div>'+(i===sel?'✅ ':'')+'<b>'+String(x.name||x.model||'API').replace(/</g,'&lt;')+'</b><br><span style="color:#808080">'+String(x.endpoint).replace(/</g,'&lt;')+' · '+String(x.model||'').replace(/</g,'&lt;')+'</span><br><button class="aiBtn" data-use="'+i+'">选用</button> <button class="aiBtn" data-test="'+i+'">测试连通</button> <button class="aiBtn" data-del="'+i+'">删除</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){var x=getApis()[+b.getAttribute('data-use')];localStorage.setItem('moren_api_sel',b.getAttribute('data-use'));localStorage.setItem('moren_ai_endpoint',x.endpoint);localStorage.setItem('moren_ai_key',x.key);localStorage.setItem('moren_ai_model',x.model);renderApis();alert('已选用：'+(x.name||x.model))}});
+    box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=getApis();a.splice(+b.getAttribute('data-del'),1);setApis(a);renderApis()}});
+    box.querySelectorAll('[data-test]').forEach(function(b){b.onclick=async function(){var x=getApis()[+b.getAttribute('data-test')];b.textContent='测试中…';
+      try{var r=await fetch(x.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+x.key},body:JSON.stringify({model:x.model,messages:[{role:'user',content:'只回两个字：你好'}],max_tokens:20})});
+      var j=await r.json();b.textContent=(j.choices?'✅ 通了':'⚠ 有回复但格式不同')}catch(e){b.textContent='❌ 没连上'}}});
+  }
+  addBtn.onclick=function(){
+    var ep=document.getElementById('aiEndpoint').value.trim(),k=document.getElementById('aiKey').value.trim(),m=document.getElementById('aiModel').value.trim();
+    if(!ep||!k){alert('先填API地址和Key');return}
+    var a=getApis();a.push({name:m||ep,endpoint:ep,key:k,model:m});setApis(a);renderApis();alert('已加入列表，共'+a.length+'条');
+  };
+  renderApis();
+}
+})();
+</script>
 </body>
 </html>
