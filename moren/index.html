@@ -84,6 +84,11 @@
   <span id="bcastSound" style="color:#6a9955;font-size:14px">🔊 默认播报</span>
   <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
 </div>
+<div class="bcast" style="border-left-color:#c586c0">
+  <div class="bt" style="color:#c586c0">🕘 播报历史（留着，点一条重播）</div>
+  <div id="bcastHistory" style="margin-top:8px;font-size:15px;line-height:1.7;color:#d4d4d4">暂无播报记录</div>
+  <button class="btn gray" id="bcastHistoryClear">清空历史</button>
+</div>
 <div class="grid3">
   <div class="panel"><h3>📚 数学作业</h3>
     <div style="color:#4ec9b0">二1班</div><textarea id="hw1" placeholder="二1班今日数学作业，写了自动保存"></textarea>
@@ -278,8 +283,21 @@ render();setInterval(render,1000);
 
 /* 默认页：播报 + 作业 + 小问题 */
 var soundOn=true,lastBcastId='',pendingSpeak='';
+function recordHistory(text){
+  try{var h=JSON.parse(localStorage.getItem('moren_bcast_history')||'[]');
+  if(h.length&&h[0].text===text)return;
+  h.unshift({time:new Date().toLocaleString('zh-CN',{hour12:false}),text:text});
+  h=h.slice(0,100);localStorage.setItem('moren_bcast_history',JSON.stringify(h));renderHistory()}catch(e){}
+}
+function renderHistory(){
+  var el=document.getElementById('bcastHistory');if(!el)return;
+  var h=[];try{h=JSON.parse(localStorage.getItem('moren_bcast_history')||'[]')}catch(e){}
+  if(!h.length){el.textContent='暂无播报记录';return}
+  el.innerHTML=h.map(function(x,i){return '<div style="cursor:pointer;border-bottom:1px dashed #3c3c3c;padding:4px 0" data-hist="'+i+'"><span style="color:#808080">'+x.time+'</span> '+x.text.replace(/</g,'&lt;')+'</div>'}).join('');
+  el.querySelectorAll('[data-hist]').forEach(function(d){d.onclick=function(){speak(h[+d.getAttribute('data-hist')].text)}});
+}
 function speak(text){
-  document.getElementById('bcastText').textContent=text;
+  document.getElementById('bcastText').textContent=text;recordHistory(text);
   if(!window.speechSynthesis)return;
   pendingSpeak=text;
   speechSynthesis.cancel();
@@ -295,6 +313,7 @@ function speak(text){
 try{var u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}catch(e){}})();
 document.getElementById('bcastSay').onclick=function(){var t=document.getElementById('bcastInput').value.trim();if(t){soundOn=true;speak(t)}};
 document.getElementById('bcastStop').onclick=function(){document.getElementById('bcastLoop').checked=false;if(window.speechSynthesis)speechSynthesis.cancel()};
+renderHistory();document.getElementById('bcastHistoryClear').onclick=function(){localStorage.removeItem('moren_bcast_history');renderHistory()};
 /* agent 控制：网址加 ?say=内容，或同目录 moren_broadcast.json {id,text} 轮询 */
 (function(){var q=new URLSearchParams(location.search).get('say');if(q)document.getElementById('bcastText').textContent=q;
 function pollBcast(url){fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
