@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>默认导航页 · 二1班 / 二4班</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#1e1e1e;color:#d4d4d4;font-family:"Cascadia Code",Consolas,"Microsoft YaHei",sans-serif;padding:16px;max-width:1100px;margin:0 auto}
+  h1{color:#4fc1ff;font-size:24px;margin:0}
+  .sub{color:#808080;font-size:13px;margin:2px 0 10px}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:14px}
+  .clockbox{background:#252526;border:1px solid #3c3c3c;border-radius:12px;padding:12px 20px;flex:1;min-width:230px}
+  #clock{font-size:46px;color:#dcdcaa;font-weight:bold;line-height:1.1}
+  #dateLine{color:#6a9955;font-size:16px}
+  .countbox{background:#252526;border:1px solid #3c3c3c;border-left:5px solid #f48771;border-radius:12px;padding:12px 20px;flex:1;min-width:230px}
+  .countbox .lab{color:#808080;font-size:13px}
+  #curPeriod{font-size:28px;color:#f48771;font-weight:bold}
+  #countdown{color:#ce9178;font-size:16px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}}
+  .card{background:#252526;border:1px solid #3c3c3c;border-radius:12px;padding:16px}
+  .card .cls{color:#c586c0;font-size:18px;font-weight:bold}
+  .card .now{font-size:36px;font-weight:bold;color:#9cdcfe;margin:6px 0 2px}
+  .card .now.mine{color:#4ec9b0}
+  .card .meta{color:#ce9178;font-size:15px}
+  .card .next{color:#808080;font-size:15px;margin-top:10px;border-top:1px dashed #3c3c3c;padding-top:10px}
+  .card .next b{color:#dcdcaa}
+  .mine-tag{display:inline-block;background:#4ec9b022;color:#4ec9b0;border:1px solid #4ec9b0;border-radius:10px;font-size:13px;padding:1px 10px;margin-left:8px;vertical-align:8px}
+  h2{color:#4fc1ff;font-size:19px;margin:20px 0 8px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:#252526;border:1px solid #333;border-radius:10px;padding:12px;text-align:center}
+  .stat .v{font-size:30px;font-weight:bold;color:#4ec9b0}
+  .stat .k{color:#808080;font-size:13px;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid #333;padding:7px 5px;text-align:center;vertical-align:top}
+  th{background:#252526;color:#dcdcaa}
+  td .t{color:#808080;font-size:11px;display:block}
+  td.mine{background:#14332b;color:#4ec9b0;font-weight:bold}
+  td.today{background:#2a2d3a}
+  td.today.mine{background:#1f3a33}
+  td.cur{outline:2px solid #f48771;outline-offset:-2px}
+  th.today{color:#f48771}
+  tr.past td{opacity:.45}
+  tr.currow td{background:#33272a}
+  .tag{display:inline-block;font-size:12px;border-radius:9px;padding:0 8px;margin-left:6px}
+  .tag.free{background:#dcdcaa22;color:#dcdcaa;border:1px solid #dcdcaa}
+  .tag.busy{background:#4ec9b022;color:#4ec9b0;border:1px solid #4ec9b0}
+  .legend{color:#808080;font-size:13px;margin:10px 0 4px}
+  .legend .g{color:#4ec9b0}
+  .note{color:#808080;font-size:13px}
+
+  .bcast{background:#252526;border:1px solid #3c3c3c;border-left:5px solid #4fc1ff;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .bcast .bt{color:#4fc1ff;font-weight:bold;font-size:17px}
+  #bcastText{font-size:22px;color:#dcdcaa;margin:8px 0;min-height:30px}
+  .bcast input[type=text]{width:62%;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:8px;padding:9px;font-size:16px}
+  .btn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer;margin:2px}
+  .btn.gray{background:#3c3c3c}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .panel{background:#252526;border:1px solid #3c3c3c;border-radius:12px;padding:16px}
+  .panel h3{margin:0 0 10px;color:#c586c0;font-size:18px}
+  .panel textarea{width:100%;min-height:74px;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:8px;padding:9px;font-size:16px}
+  .bigq{font-size:30px;color:#9cdcfe;font-weight:bold;text-align:center;margin:10px 0}
+  .links a{display:inline-block;background:#2d2d30;border:1px solid #3c3c3c;color:#9cdcfe;border-radius:10px;padding:9px 14px;margin:4px;text-decoration:none;font-size:15px}
+  .links a:hover{border-color:#4fc1ff}
+</style>
+</head>
+<body>
+<h1>// 默认导航页</h1>
+<div class="sub">二1班 · 二4班 · <span style="color:#4ec9b0">绿色＝Lin（洪林华）的课</span>，方便看占课 · 数据：二年级总课程表2026秋 + 学校作息</div>
+<div class="top">
+  <div class="clockbox"><div id="clock">--:--:--</div><div id="dateLine"></div></div>
+  <div class="countbox"><div class="lab">当前时段</div><div id="curPeriod">—</div><div id="countdown">—</div></div>
+</div>
+<div class="cards" id="cards"></div>
+
+
+<div class="bcast">
+  <div class="bt">📢 播报</div>
+  <div id="bcastText">点「开启声音」后，这里会播报提醒；也可以在下面填一句让我读。</div>
+  <input type="text" id="bcastInput" placeholder="手动填写播报内容，填好点播报">
+  <button class="btn" id="bcastSay">播报</button>
+  <button class="btn gray" id="bcastStop">停止</button>
+  <button class="btn gray" id="bcastSound">开启声音</button>
+  <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
+</div>
+<div class="grid3">
+  <div class="panel"><h3>📚 数学作业</h3>
+    <div style="color:#4ec9b0">二1班</div><textarea id="hw1" placeholder="二1班今日数学作业，写了自动保存"></textarea>
+    <div style="color:#4ec9b0;margin-top:8px">二4班</div><textarea id="hw4" placeholder="二4班今日数学作业，写了自动保存"></textarea>
+  </div>
+  <div class="panel"><h3>🧮 数学小问题</h3>
+    <div class="bigq" id="dailyQ">—</div>
+    <div style="text-align:center"><button class="btn" id="qAnswer">看答案</button> <button class="btn gray" id="qNew">换一题</button></div>
+    <div class="links" style="margin-top:10px;text-align:center">
+      <a href="https://hlh66.github.io/zsd/" target="_blank">知识点朗读</a>
+      <a href="https://hlh66.github.io/kd/" target="_blank">课本跟读</a>
+    </div>
+  </div>
+  <div class="panel"><h3>🎮 游戏与学习导航</h3>
+    <div class="links">
+      <a href="https://hlh66.github.io/erdh/" target="_blank">备课导航·课时游戏</a>
+      <a href="https://hlh66.github.io/2s/" target="_blank">二年级数学乐园</a>
+      <a href="https://hlh66.github.io/zd/" target="_blank">早读视频</a>
+      <a href="https://hlh66.github.io/kebiao/" target="_blank">课表页</a>
+      <a href="https://hlh66.github.io/" target="_blank">GitHub导航</a>
+      <a href="http://hlh66.fucku.top/tools/home.html" target="_blank">信息大屏</a>
+      <a href="http://hlh66.fucku.top/tools/tasks.html" target="_blank">任务清单</a>
+      <a href="http://hlh66.fucku.top/tools/note.html" target="_blank">记事本</a>
+    </div>
+    <div class="note" style="margin-top:8px">后期可继续添加模块。</div>
+  </div>
+</div>
+<h2>// Lin 今天与本周</h2>
+<div class="stats" id="stats"></div>
+<div class="note" id="linToday" style="margin-top:8px"></div>
+
+<h2>// 今天两班全天时间轴</h2>
+<div id="todayTable"></div>
+
+<h2>// 占课参考（只按课表事实）</h2>
+<div class="note">下面列今天还没上的节次：两班各是什么课、哪位老师，Lin 当时有没有自己的课。是否商量占课由 Lin 判断，这里只呈现课表事实。</div>
+<div id="occupy" style="margin-top:8px"></div>
+
+<div id="week"></div>
+
+<h2>// 学校作息时间表</h2>
+<div id="sched"></div>
+<div class="legend"><span class="g">绿色</span>＝Lin 自己的课 · 红框/红底＝当前时段 · 今天列底色加深 · 已过的节次变淡</div>
+
+<script>
+var DATA={"二1班": [[["语文", "朱欣烨"], ["心理健康", "肖鱼"], ["艺术(美术)", "杨威"], ["体育与健康", "李宝诗"], ["语文", "朱欣烨"]], [["语文", "朱欣烨"], ["数学", "洪林华"], ["语文", "朱欣烨"], ["科学", "郭艳文"], ["体育与健康", "梁炽坚"]], [["劳动", "陈佩佩"], ["体育与健康", "黄紫华"], ["体育与健康", "梁炽坚"], ["语文", "朱欣烨"], ["数学", "洪林华"]], [["体育与健康(校本)", "黄紫华"], ["语文", "朱欣烨"], ["数学", "洪林华"], ["艺术(美术)", "杨威"], ["综合实践活动", "苏敏婷"]], [["道德与法治", "朱欣烨"], ["艺术(音乐)", "黄娟"], ["语文", "朱欣烨"], ["数学", "洪林华"], ["艺术(音乐)", "黄娟"]], [["数学拓展", "洪林华"], ["英语活动", "黄佳坤"], ["英语活动", "黄佳坤"], ["阅读活动", "朱欣烨"], ["道德与法治(班队)", "朱欣烨"]]], "二4班": [[["语文", "郭淑仪"], ["艺术(音乐)", "黄佳坤"], ["劳动", "陈佩佩"], ["数学", "洪林华"], ["数学", "洪林华"]], [["数学", "洪林华"], ["体育与健康", "黄紫华"], ["体育与健康", "梁炽坚"], ["语文", "郭淑仪"], ["语文", "郭淑仪"]], [["艺术(美术)", "杨威"], ["语文", "郭淑仪"], ["语文", "郭淑仪"], ["体育与健康", "黄紫华"], ["语文", "郭淑仪"]], [["体育与健康(校本)", "冯惠萍"], ["数学", "洪林华"], ["心理健康", "肖鱼"], ["道德与法治", "郭淑仪"], ["体育与健康", "梁炽坚"]], [["艺术(音乐)", "黄佳坤"], ["科学", "郭艳文"], ["语文", "郭淑仪"], ["综合实践活动", "罗时光"], ["艺术(美术)", "杨威"]], [["英语活动", "黄莹"], ["阅读活动", "郭淑仪"], ["数学拓展", "洪林华"], ["英语活动", "黄莹"], ["道德与法治(班队)", "郭淑仪"]]]};
+var PERIODS=[
+ {s:'07:50',e:'08:05',n:'早读'},{s:'08:05',e:'08:20',n:'休息·如厕整理'},{s:'08:20',e:'09:00',n:'第1节',p:0},
+ {s:'09:00',e:'09:15',n:'早上大课间'},{s:'09:15',e:'09:55',n:'第2节',p:1},{s:'09:55',e:'10:10',n:'课间休息'},
+ {s:'10:10',e:'10:50',n:'第3节',p:2},{s:'10:50',e:'11:05',n:'课间休息'},{s:'11:05',e:'11:45',n:'第4节',p:3},
+ {s:'11:45',e:'12:30',n:'午餐'},{s:'12:30',e:'13:30',n:'午休（午睡）'},{s:'13:30',e:'14:00',n:'午读·自主阅读'},
+ {s:'14:00',e:'14:15',n:'课前准备'},{s:'14:15',e:'14:55',n:'第5节',p:4},{s:'14:55',e:'15:10',n:'课间休息'},
+ {s:'15:10',e:'15:50',n:'第6节',p:5},{s:'15:50',e:'16:20',n:'下午大课间'},{s:'16:20',e:'17:00',n:'托管'},
+ {s:'17:00',e:'17:15',n:'错峰放学'}];
+var DAYS=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1])}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function lesson(cls,dayIdx,p){var c=DATA[cls][p][dayIdx];return{sub:c[0],tea:c[1],mine:c[1]==='洪林华'}}
+function perOf(p){return PERIODS.filter(function(x){return x.p===p})[0]}
+function render(){
+  var now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes();
+  var pad=function(x){return(x<10?'0':'')+x};
+  document.getElementById('clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  document.getElementById('dateLine').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+DAYS[day];
+  var weekend=(day===0||day===6),dayIdx=day-1,curIdx=-1;
+  PERIODS.forEach(function(p,i){if(m>=toMin(p.s)&&m<toMin(p.e))curIdx=i});
+  /* 倒计时 */
+  var cp=document.getElementById('curPeriod'),cd=document.getElementById('countdown');
+  if(weekend){cp.textContent='周末';cd.textContent='好好休息 🌿 周一 07:50 早读'}
+  else if(curIdx>=0){var cur=PERIODS[curIdx];cp.textContent=cur.n;cd.textContent=cur.s+'-'+cur.e+' · 还剩 '+(toMin(cur.e)-m)+' 分钟'}
+  else if(m<toMin(PERIODS[0].s)){cp.textContent='未开始';cd.textContent='距早读还有 '+(toMin(PERIODS[0].s)-m)+' 分钟'}
+  else{cp.textContent='今日结束';cd.textContent='已放学 🎉'}
+  /* 两班大卡 */
+  var html='';
+  Object.keys(DATA).forEach(function(cls){
+    html+='<div class="card"><div class="cls">'+cls+'</div>';
+    if(weekend){html+='<div class="now">周末休息 🌿</div><div class="meta">周一再看课表</div>'}
+    else if(curIdx<0){
+      if(m<toMin(PERIODS[0].s)){var l0=lesson(cls,dayIdx,0);
+        html+='<div class="now">还没开始</div><div class="meta">距早读 '+(toMin(PERIODS[0].s)-m)+' 分钟</div><div class="next">第1节 <b>'+esc(l0.sub)+'</b>（'+esc(l0.tea)+'）08:20 开始</div>';
+      }else html+='<div class="now">今日结束 🎉</div><div class="meta">已放学</div>';
+    }else{
+      var cur2=PERIODS[curIdx],remain=toMin(cur2.e)-m;
+      if(cur2.p!==undefined){var l=lesson(cls,dayIdx,cur2.p);
+        html+='<div class="now'+(l.mine?' mine':'')+'">'+esc(l.sub)+(l.mine?'<span class="mine-tag">Lin 的课</span>':'')+'</div><div class="meta">'+cur2.n+' · '+esc(l.tea)+' · '+cur2.s+'-'+cur2.e+' · 还有 '+remain+' 分钟下课</div>';
+      }else html+='<div class="now">'+cur2.n+'</div><div class="meta">'+cur2.s+'-'+cur2.e+' · 还有 '+remain+' 分钟</div>';
+      var nxt=null;for(var i=curIdx+1;i<PERIODS.length;i++){if(PERIODS[i].p!==undefined){nxt=PERIODS[i];break}}
+      if(nxt){var nl=lesson(cls,dayIdx,nxt.p);
+        html+='<div class="next">下一节 '+nxt.n+' <b>'+esc(nl.sub)+'</b>（'+esc(nl.tea)+(nl.mine?' · Lin 的课':'')+'）'+nxt.s+' 开始，还有 '+(toMin(nxt.s)-m)+' 分钟</div>';
+      }else html+='<div class="next">今天没有下一节课了</div>';
+    }
+    html+='</div>';
+  });
+  document.getElementById('cards').innerHTML=html;
+  /* Lin 统计 */
+  var weekMine=0,todayMine=0,todayLeft=0,todayList=[];
+  Object.keys(DATA).forEach(function(cls){
+    for(var p=0;p<6;p++)for(var d=0;d<5;d++)if(lesson(cls,d,p).mine)weekMine++;
+    if(!weekend)for(var p2=0;p2<6;p2++){var ll=lesson(cls,dayIdx,p2);
+      if(ll.mine){todayMine++;todayList.push(cls+' 第'+(p2+1)+'节 '+ll.sub+' '+perOf(p2).s);
+        if(m<toMin(perOf(p2).e))todayLeft++;}}
+  });
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="v">'+(weekend?'—':todayMine)+'</div><div class="k">Lin 今天课节数（两班）</div></div>'+
+    '<div class="stat"><div class="v">'+(weekend?'—':todayLeft)+'</div><div class="k">今天还没上完的 Lin 课</div></div>'+
+    '<div class="stat"><div class="v">'+weekMine+'</div><div class="k">Lin 本周课节数（两班）</div></div>'+
+    '<div class="stat"><div class="v">'+(weekend?'周末':'周'+'一二三四五'[dayIdx])+'</div><div class="k">今天</div></div>';
+  document.getElementById('linToday').textContent=weekend?'周末无课。':('Lin 今天的课：'+(todayList.length?todayList.join('；'):'今天两班都没有 Lin 的课'));
+  /* 今天时间轴 */
+  var tt='<table><tr><th>时段</th><th>时间</th><th>二1班</th><th>二4班</th></tr>';
+  PERIODS.forEach(function(per,i){
+    var rowCls=(!weekend&&i===curIdx)?'currow':((!weekend&&m>=toMin(per.e))?'past':'');
+    tt+='<tr class="'+rowCls+'"><td>'+per.n+'</td><td>'+per.s+'-'+per.e+'</td>';
+    Object.keys(DATA).forEach(function(cls){
+      if(weekend||per.p===undefined)tt+='<td>'+(per.p===undefined?per.n:'—')+'</td>';
+      else{var l3=lesson(cls,dayIdx,per.p);
+        tt+='<td class="'+(l3.mine?'mine':'')+'">'+esc(l3.sub)+'<span class="t">'+esc(l3.tea)+'</span></td>'}
+    });
+    tt+='</tr>';
+  });
+  document.getElementById('todayTable').innerHTML=tt+'</table>';
+  /* 占课参考 */
+  var occ='';
+  if(weekend)occ='<div class="note">周末，无课表时段。</div>';
+  else{
+    occ='<table><tr><th>节次</th><th>时间</th><th>二1班</th><th>二4班</th><th>Lin 当时</th></tr>';
+    var any=false;
+    for(var p3=0;p3<6;p3++){var per3=perOf(p3);
+      if(m>=toMin(per3.e))continue;any=true;
+      var a=lesson('二1班',dayIdx,p3),b=lesson('二4班',dayIdx,p3);
+      var linBusy=a.mine||b.mine;
+      occ+='<tr><td>第'+(p3+1)+'节</td><td>'+per3.s+'-'+per3.e+'</td>'+
+        '<td class="'+(a.mine?'mine':'')+'">'+esc(a.sub)+'<span class="t">'+esc(a.tea)+'</span></td>'+
+        '<td class="'+(b.mine?'mine':'')+'">'+esc(b.sub)+'<span class="t">'+esc(b.tea)+'</span></td>'+
+        '<td>'+(linBusy?'<span class="tag busy">Lin 有课</span>':'<span class="tag free">Lin 无课</span>')+'</td></tr>';
+    }
+    occ+=any?'</table>':'</table><div class="note">今天的课都上完了。</div>';
+  }
+  document.getElementById('occupy').innerHTML=occ;
+  /* 全周总览 */
+  var w='';
+  Object.keys(DATA).forEach(function(cls){
+    w+='<h2>// '+cls+' · 全周课表</h2><table><tr><th>节次</th>';
+    for(var d=0;d<5;d++)w+='<th class="'+(!weekend&&d===dayIdx?'today':'')+'">周'+'一二三四五'[d]+'</th>';
+    w+='</tr>';
+    for(var p=0;p<6;p++){var per=perOf(p);
+      w+='<tr><td>第'+(p+1)+'节<span class="t">'+per.s+'-'+per.e+'</span></td>';
+      for(var d2=0;d2<5;d2++){var l2=lesson(cls,d2,p);
+        var c2=(l2.mine?'mine ':'')+(!weekend&&d2===dayIdx?'today ':'')+(!weekend&&d2===dayIdx&&curIdx>=0&&PERIODS[curIdx].p===p?'cur':'');
+        w+='<td class="'+c2+'">'+esc(l2.sub)+'<span class="t">'+esc(l2.tea)+'</span></td>';}
+      w+='</tr>';
+    }
+    w+='</table>';
+  });
+  document.getElementById('week').innerHTML=w;
+  /* 作息表 */
+  var sc='<table><tr><th>时段</th><th>时间</th><th>时长</th></tr>';
+  PERIODS.forEach(function(per,i){
+    sc+='<tr class="'+((!weekend&&i===curIdx)?'currow':((!weekend&&m>=toMin(per.e))?'past':''))+'"><td>'+per.n+'</td><td>'+per.s+' - '+per.e+'</td><td>'+(toMin(per.e)-toMin(per.s))+' 分钟</td></tr>';
+  });
+  document.getElementById('sched').innerHTML=sc+'</table>';
+}
+render();setInterval(render,1000);
+
+/* 默认页：播报 + 作业 + 小问题 */
+var soundOn=false,lastBcastId='';
+function speak(text){
+  document.getElementById('bcastText').textContent=text;
+  if(!soundOn||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;
+  var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf('zh')===0});
+  if(vs.length)u.voice=vs[0];
+  u.onend=function(){if(document.getElementById('bcastLoop').checked)setTimeout(function(){speak(text)},800)};
+  speechSynthesis.speak(u);
+}
+document.getElementById('bcastSound').onclick=function(){soundOn=true;speak('声音已开启，默认导航页播报就绪')};
+document.getElementById('bcastSay').onclick=function(){var t=document.getElementById('bcastInput').value.trim();if(t){soundOn=true;speak(t)}};
+document.getElementById('bcastStop').onclick=function(){document.getElementById('bcastLoop').checked=false;if(window.speechSynthesis)speechSynthesis.cancel()};
+/* agent 控制：网址加 ?say=内容，或同目录 moren_broadcast.json {id,text} 轮询 */
+(function(){var q=new URLSearchParams(location.search).get('say');if(q)document.getElementById('bcastText').textContent=q;
+function pollBcast(url){fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(d&&d.text&&d.id!==lastBcastId){lastBcastId=d.id;speak(d.text)}}).catch(function(){})}
+setInterval(function(){pollBcast('moren_broadcast.json');pollBcast('https://s0.v100.vip:10989/tools/moren/moren_broadcast.json')},5000)})();
+/* 作业自动保存（本机浏览器） */
+['hw1','hw4'].forEach(function(id){var el=document.getElementById(id);
+  el.value=localStorage.getItem('moren_'+id)||'';
+  el.oninput=function(){localStorage.setItem('moren_'+id,el.value)}});
+/* 每日小问题：按日期出题，可换题 */
+var qSeed=0;
+function makeQ(){
+  var d=new Date(),seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate()+qSeed*97;
+  var rnd=function(n){seed=(seed*9301+49297)%233280;return seed%n};
+  var a=2+rnd(8),b=2+rnd(8),kind=rnd(3),q,ans;
+  if(kind===0){q=a+' × '+b+' = ?';ans=a*b}
+  else if(kind===1){q=(a*b)+' ÷ '+a+' = ?';ans=b}
+  else{q='有 '+a+' 组，每组 '+b+' 个，一共有几个？';ans=a*b}
+  document.getElementById('dailyQ').textContent=q;
+  document.getElementById('qAnswer').onclick=function(){speak('答案是 '+ans);document.getElementById('dailyQ').textContent=q+'  答案：'+ans};
+}
+document.getElementById('qNew').onclick=function(){qSeed++;makeQ()};
+makeQ();
+
+</script>
+</body>
+</html>
