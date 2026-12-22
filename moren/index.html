@@ -827,5 +827,28 @@ bar.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){
 render();
 })();
 </script>
+<div class="bcast" id="seatSection" style="border-left-color:#569cd6">
+ <div class="bt" style="color:#569cd6">🪑 学生座位表（二1 / 二4）</div>
+ <div style="margin:8px 0"><a href="https://s0.v100.vip:10989/tools/seat.html" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">打开座位表（可拖动换座）</a></div>
+ <iframe src="https://s0.v100.vip:10989/tools/seat.html" style="width:100%;height:520px;border:1px solid #3c3c3c;border-radius:12px;background:#fff"></iframe>
+ <div style="color:#808080;font-size:13px;margin-top:6px">名单和座位来自平板座位表，学生积分按这个名单顺序；姓名不公开到 GitHub，只从平板读取。</div>
+</div>
+<script>
+(function(){
+fetch('https://s0.v100.vip:10989/tools/seat.html?t='+Date.now()).then(function(r){return r.text()}).then(function(t){
+ var m=t.match(/const DEFAULT\s*=\s*(\{[\s\S]*?\n\});/);if(!m)return;
+ var D=Function('return '+m[1])();
+ [['1','二1班'],['4','二4班']].forEach(function(pair){
+  var cls=pair[0],info=D[pair[1]];if(!info)return;
+  var names=info.cells.filter(function(v){return v&&!/^\d+$/.test(v)&&!/组$/.test(v)});
+  var key='moren_points_'+cls,old=null;try{old=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  var pts={};if(old)old.forEach(function(x){pts[x.name]=x.pt});
+  var data=names.map(function(n){return{name:n,pt:pts[n]||0}});
+  localStorage.setItem(key,JSON.stringify(data));
+ });
+ var b=document.getElementById('pvCls1');if(b)b.click();
+}).catch(function(){});
+})();
+</script>
 </body>
 </html>
