@@ -419,10 +419,11 @@ makeQ();
 #aiHead{background:#1e1e1e;padding:10px 14px;color:#4fc1ff;font-weight:bold;display:flex;justify-content:space-between}
 #aiLog{padding:12px;overflow-y:auto;font-size:16px;line-height:1.6;min-height:120px}
 #aiLog .me{color:#9cdcfe}#aiLog .ai{color:#b5cea8}
-#aiRow{display:flex;gap:6px;padding:10px;border-top:1px solid #3c3c3c}
-#aiText{flex:1;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:10px;font-size:16px}
+#aiRow{display:flex;gap:6px;padding:10px;border-top:1px solid #3c3c3c;flex-wrap:wrap}#aiMic{white-space:nowrap}#aiSend{white-space:nowrap}
+#aiText{flex:1 1 110px;min-width:0;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:10px;font-size:16px}
 .aiBtn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer}
 #aiCfg{display:none;padding:10px;border-top:1px solid #3c3c3c;font-size:13px;color:#9a9a9a}
+#aiModes{display:flex;gap:6px;padding:8px 10px 0}#aiModes button{flex:1;height:48px;border-radius:10px;border:2px solid #3c3c3c;background:#1e1e1e;color:#9a9a9a;font-size:17px;font-weight:bold;cursor:pointer}#aiModes button.on{background:#0e639c;border-color:#4fc1ff;color:#fff}#aiModeHint{padding:6px 12px 0;color:#d29922;font-size:14px;text-align:center}
 #aiCfg input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0}
 </style>
 <button id="aiBall" title="AI对话：点开，再按麦克风说话">🎤</button>
@@ -430,14 +431,16 @@ makeQ();
   <div id="aiHead"><span>🤖 AI对话</span><span><button class="aiBtn" id="aiCfgBtn">⚙ API</button> <button class="aiBtn" id="aiClose">✕</button></span></div>
   <div id="aiLog"><div class="ai">AI：点下面麦克风说话，或打字发给我，我会语音回复。</div></div>
   <div id="aiCfg">
-    不填也能用（免费通道）。要加自己的 API 就填这里，key 只存在这台设备的浏览器里，不上传：
+    默认走 Agnes 3.0（新加坡，平板后端代理，key不在网页里）。<select id="aiChannel" style="width:100%;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0"><option value="agnes-3.0-flash">Agnes 3.0（新加坡）</option><option value="agnes-2.0-flash">Agnes 2.0（备选）</option><option value="nvidia-glm-5.3-flash">NVIDIA GLM（免费备选）</option><option value="free">免费通道</option><option value="custom">我填的API（下面）</option></select>要加自己的 API 就填这里，key 只存在这台设备的浏览器里，不上传：
     <input id="aiEndpoint" placeholder="API地址，如 https://api.deepseek.com/v1/chat/completions">
     <input id="aiKey" type="password" placeholder="API Key（自己填）">
     <input id="aiModel" placeholder="模型名，如 deepseek-chat">
     <button class="aiBtn" id="aiCfgSave">保存到本机</button>
   </div>
+  <div id="aiModes"><button data-mode="hold">✋ 长按</button><button data-mode="tap">👆 点按</button><button data-mode="timer">⏱️ 定时</button></div>
+  <div id="aiModeHint">按住下面麦克风说话，松开就发送</div>
   <div id="aiRow">
-    <button class="aiBtn" id="aiMic">🎤 说话</button>
+    <button class="aiBtn" id="aiMic" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">🎤 按住说话</button><select id="aiAutoStop" title="定时秒数" style="background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px"><option value="5">5秒</option><option value="10">10秒</option><option value="15" selected>15秒</option><option value="30">30秒</option><option value="60">60秒</option></select>
     <input id="aiText" placeholder="打字也可以">
     <button class="aiBtn" id="aiSend">发送</button>
   </div>
@@ -471,13 +474,24 @@ async function askAI(q){
   var endpoint=localStorage.getItem('moren_ai_endpoint'),key=localStorage.getItem('moren_ai_key'),model=localStorage.getItem('moren_ai_model');
   try{
     var ans='';
-    if(endpoint&&key){
+    var chEl=document.getElementById('aiChannel'),ch=chEl?chEl.value:'agnes-3.0-flash';
+    if(ch==='agnes-3.0-flash'||ch==='agnes-2.0-flash'||ch==='nvidia-glm-5.3-flash'){
+      try{
+        var ra=await fetch('https://s0.v100.vip:10989/api/aichat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q,model:ch})});
+        var ja=await ra.json();
+        if(ja.ok&&ja.answer)ans=ja.answer;else throw new Error(ja.error||'Agnes没回话');
+      }catch(ea){
+        var prompt0='你是Lin老师的AI助手，回答简短清楚，用中文。问题：'+q;
+        var r0=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt0)+'');
+        ans='（Agnes没通，免费通道答）'+(await r0.text());
+      }
+    }else if(ch==='custom'&&endpoint&&key){
       var r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
         body:JSON.stringify({model:model||'deepseek-chat',messages:[{role:'system',content:'你是Lin老师的AI助手，回答简短清楚，用中文。'},{role:'user',content:q}]})});
       var j=await r.json();ans=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,300);
     }else{
       var prompt='你是Lin老师的AI助手，回答简短清楚，用中文。问题：'+q;
-      var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai');
+      var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'');
       ans=await r2.text();
     }
     log.lastChild.textContent='AI：'+ans;speakAI(ans);
@@ -488,24 +502,49 @@ document.getElementById('aiText').addEventListener('keydown',function(e){if(e.ke
 /* 语音识别：点一下开始、再点停止发送；长按松开发送 */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,finalText='',pressT=0;
 var mic=document.getElementById('aiMic');
+var voiceMode=localStorage.getItem('voiceBtnMode')||'hold';
+var MODE_HINT={hold:'按住下面麦克风说话，松开就发送，想说多久说多久',tap:'点一下麦克风开始，说完再点一下发送',timer:'点一下开始，到设定秒数自动发送'};
+var MODE_BTN={hold:'🎤 按住说话',tap:'🎤 点一下说话',timer:'🎤 点一下（定时）'};
+var tickTimer=null,autoTimer2=null,listenStart=0;
+function setMode(m){voiceMode=m;localStorage.setItem('voiceBtnMode',m);
+  document.querySelectorAll('#aiModes button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m)});
+  document.getElementById('aiModeHint').textContent=MODE_HINT[m];
+  document.getElementById('aiAutoStop').disabled=(m!=='timer');
+  if(!listening)mic.textContent=MODE_BTN[m];}
+document.querySelectorAll('#aiModes button').forEach(function(b){b.onclick=function(){setMode(b.dataset.mode)}});
 function startRec(){
   if(!SR){add('ai','AI：这个浏览器不支持语音识别，用 Chrome/Edge，或打字。');return}
-  rec=new SR();rec.lang='zh-CN';rec.interimResults=true;finalText='';
+  rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=true;finalText='';
   rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;finalText=s;document.getElementById('aiText').value=s};
   rec.onend=function(){if(listening){try{rec.start()}catch(e){}}};
-  rec.onerror=function(){};
-  try{rec.start();listening=true;mic.textContent='⏹ 停止发送';ball.classList.add('listening')}catch(e){}
+  rec.onerror=function(ev){if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){listening=false;clearTimers2();mic.textContent=MODE_BTN[voiceMode];ball.classList.remove('listening');add('ai','AI：麦克风没授权，请允许麦克风（要用 https 打开）。')}};
+  try{rec.start();listening=true;listenStart=Date.now();ball.classList.add('listening');
+    tickTimer=setInterval(function(){var sec=Math.floor((Date.now()-listenStart)/1000);
+      mic.textContent=voiceMode==='hold'?('🔴 '+sec+'秒 松开发送'):voiceMode==='tap'?('🔴 '+sec+'秒 再点发送'):('🔴 听…定时发送');},500);
+    mic.textContent='🔴 0秒';
+    if(voiceMode==='timer'){var sec2=parseInt(document.getElementById('aiAutoStop').value,10)||15;
+      autoTimer2=setTimeout(function(){if(listening)stopRec(true)},sec2*1000);}
+  }catch(e){}
 }
+function clearTimers2(){if(tickTimer)clearInterval(tickTimer);if(autoTimer2)clearTimeout(autoTimer2);tickTimer=autoTimer2=null}
 function stopRec(send){
-  listening=false;mic.textContent='🎤 说话';ball.classList.remove('listening');
-  if(rec){try{rec.stop()}catch(e){}rec=null}
+  listening=false;clearTimers2();mic.textContent=MODE_BTN[voiceMode];ball.classList.remove('listening');
+  if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null}
   var t=(finalText||document.getElementById('aiText').value).trim();
   if(send&&t){document.getElementById('aiText').value='';setTimeout(function(){askAI(t)},300)}
+  else if(send)add('ai','AI：没听清，再说一次。');
 }
-mic.addEventListener('pointerdown',function(){pressT=Date.now();if(!listening)startRec()});
-mic.addEventListener('pointerup',function(){if(Date.now()-pressT>600&&listening)stopRec(true)});
-mic.addEventListener('click',function(){if(listening&&Date.now()-pressT<=600&&finalText)stopRec(true)});
-ball.addEventListener('dblclick',function(){panel.style.display='flex';if(!listening)startRec()});
+mic.addEventListener('pointerdown',function(e){e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(err){}
+  pressT=Date.now();
+  if(voiceMode==='hold'){if(!listening)startRec()}
+  else if(listening)stopRec(true);else startRec();});
+mic.addEventListener('pointerup',function(e){e.preventDefault();
+  if(voiceMode==='hold'&&listening)stopRec(true);});
+mic.addEventListener('pointercancel',function(){if(voiceMode==='hold'&&listening)stopRec(true)});
+mic.addEventListener('contextmenu',function(e){e.preventDefault()});
+mic.addEventListener('selectstart',function(e){e.preventDefault()});
+setMode(voiceMode);
+ball.addEventListener('dblclick',function(){panel.style.display='flex'});
 })();
 </script>
 <!-- 两侧利用：左栏学习、右栏工具，宽屏显示 -->
@@ -724,5 +763,23 @@ d.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var x=pr
  if(b.getAttribute('data-p')==='free'){localStorage.removeItem('moren_ai_endpoint');localStorage.removeItem('moren_ai_key')}
  document.getElementById('aiPresetMsg').textContent=x.msg;}});
 })();
-</script></body>
+</script><div class="bcast" id="teachFolder" style="border-left-color:#c586c0">
+  <div class="bt" style="color:#c586c0">📂 二年级教学</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+    <a href="https://hlh66.github.io/erdh/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">备课导航·课时游戏</a>
+    <a href="https://hlh66.github.io/zsd/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">知识点朗读</a>
+    <a href="https://hlh66.github.io/st/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">数学刷题</a>
+    <a href="https://hlh66.github.io/pk/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">PK对战</a>
+    <a href="https://hlh66.github.io/kd/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">课本跟读</a>
+    <a href="https://hlh66.github.io/2s/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">二年级数学乐园</a>
+    <a href="https://hlh66.github.io/kebiao/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">现在上什么课</a>
+  </div>
+  <div style="color:#808080;font-size:13px;margin-top:8px">座位表就是上面的学生积分座位格：二1班46人、二4班45人，点格子加减分，名字和分数只存这台设备，不公开。</div>
+</div>
+<script>
+(function(){var p=document.getElementById('pointsPanel'),t=document.getElementById('teachFolder');
+if(p&&t&&p.parentNode!==t.parentNode){t.parentNode.insertBefore(p,t)}
+if(p)p.style.display='block';})();
+</script>
+</body>
 </html>
