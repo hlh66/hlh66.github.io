@@ -781,5 +781,51 @@ d.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var x=pr
 if(p&&t&&p.parentNode!==t.parentNode){t.parentNode.insertBefore(p,t)}
 if(p)p.style.display='block';})();
 </script>
+<style>.stu.sel{border-color:#ffd33d;background:#4a3f14;box-shadow:0 0 0 2px #ffd33d}.stu.pop{animation:ptpop .5s}@keyframes ptpop{50%{transform:scale(1.15)}}</style>
+<script>
+(function(){
+var panel=document.getElementById('pointsPanel');if(!panel||document.getElementById('ptV2'))return;
+var cls='1',sel={};
+function data(){var n=cls==='1'?46:45,d=null;try{d=JSON.parse(localStorage.getItem('moren_points_'+cls)||'null')}catch(e){}
+ if(!d||d.length!==n){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0})}return d}
+function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d))}
+var bar=document.createElement('div');bar.id='ptV2';bar.style.marginTop='10px';
+bar.innerHTML='<b style="color:#ffd33d">多选加分：点座位选中（可全选再取消某个人）</b><br>'+
+'<button class="btn" id="pvCls1">二1班</button> <button class="btn gray" id="pvCls4">二4班</button> '+
+'<button class="btn" id="pvAll">全选</button> <button class="btn gray" id="pvInv">反选</button> <button class="btn gray" id="pvClear">取消选择</button> '+
+'<span id="pvCount" style="color:#dcdcaa"></span><br>'+
+'<button class="btn" data-v="1">+1</button> <button class="btn" data-v="2">+2</button> <button class="btn" data-v="5">+5</button> '+
+'<button class="btn gray" data-v="-1">-1</button> <button class="btn gray" data-v="-2">-2</button>'+
+' <span id="pvMsg" style="color:#7ee787"></span><div id="pvLog" style="color:#808080;font-size:13px;margin-top:6px"></div>';
+panel.appendChild(bar);
+function render(){
+ var d=data(),max=Math.max.apply(null,d.map(function(x){return x.pt}));
+ document.getElementById('pointsGrid').innerHTML=d.map(function(x,i){
+  return '<div class="stu'+(sel[i]?' sel':'')+(x.pt===max&&max>0?' top':'')+'" data-i="'+i+'"><div class="nm">'+String(x.name).replace(/</g,'&lt;')+'</div><div class="pt">'+x.pt+'</div></div>'}).join('');
+ document.querySelectorAll('#pointsGrid .stu').forEach(function(el){el.onclick=function(){var i=el.getAttribute('data-i');sel[i]=!sel[i];render()}});
+ document.getElementById('pvCount').textContent='已选 '+Object.keys(sel).filter(function(k){return sel[k]}).length+' 人';
+ document.getElementById('pvCls1').className='btn'+(cls==='1'?'':' gray');
+ document.getElementById('pvCls4').className='btn'+(cls==='4'?'':' gray');
+}
+document.getElementById('pvCls1').onclick=function(){cls='1';sel={};render()};
+document.getElementById('pvCls4').onclick=function(){cls='4';sel={};render()};
+document.getElementById('pvAll').onclick=function(){data().forEach(function(_,i){sel[i]=true});render()};
+document.getElementById('pvInv').onclick=function(){data().forEach(function(_,i){sel[i]=!sel[i]});render()};
+document.getElementById('pvClear').onclick=function(){sel={};render()};
+bar.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){
+ var v=+b.getAttribute('data-v'),idx=Object.keys(sel).filter(function(k){return sel[k]});
+ if(!idx.length){document.getElementById('pvMsg').textContent='先选学生';return}
+ var d=data();idx.forEach(function(i){d[i].pt=Math.max(0,d[i].pt+v)});save(d);
+ var log='二'+cls+'班 '+idx.length+'人 '+(v>0?'+':'')+v+'分 '+new Date().toLocaleTimeString();
+ var logs=[];try{logs=JSON.parse(localStorage.getItem('moren_points_log')||'[]')}catch(e){}
+ logs.unshift(log);localStorage.setItem('moren_points_log',JSON.stringify(logs.slice(0,20)));
+ document.getElementById('pvMsg').textContent='✅ '+log;
+ document.getElementById('pvLog').textContent=logs.slice(0,3).join('；');
+ render();
+ document.querySelectorAll('#pointsGrid .stu.sel').forEach(function(el){el.classList.add('pop')});
+}});
+render();
+})();
+</script>
 </body>
 </html>
