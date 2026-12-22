@@ -477,7 +477,7 @@ async function askAI(q){
       var j=await r.json();ans=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,300);
     }else{
       var prompt='你是Lin老师的AI助手，回答简短清楚，用中文。问题：'+q;
-      var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
+      var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai');
       ans=await r2.text();
     }
     log.lastChild.textContent='AI：'+ans;speakAI(ans);
@@ -703,5 +703,26 @@ if(cfg){
 }
 })();
 </script>
-</body>
+<script>
+(function(){var cfg=document.getElementById('aiCfg');if(!cfg||document.getElementById('aiPreset'))return;
+var d=document.createElement('div');d.id='aiPreset';
+d.innerHTML='<div style="color:#4fc1ff;margin:8px 0"><b>选择通道（点一下填好地址和模型，key自己填，只存本机）</b></div>'+
+'<button class="aiBtn" data-p="free">免费通道（默认）</button> '+
+'<button class="aiBtn" data-p="xunfei">讯飞 Loomy</button> '+
+'<button class="aiBtn" data-p="gemini">Gemini</button> '+
+'<button class="aiBtn" data-p="nvidia">NVIDIA</button>'+
+'<div id="aiPresetMsg" style="margin-top:6px"></div>';
+cfg.insertBefore(d,cfg.firstChild);
+var presets={
+ free:{msg:'免费通道已选，不用填key，直接说话/打字。'},
+ xunfei:{ep:'',model:'GLM-5.3-Flash',msg:'讯飞Loomy登录在你本地电脑，网页调不到它的登录态；把本地网关地址填到API地址、key填好就能用。没填时自动走免费通道。'},
+ gemini:{ep:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-3.5-flash-lite',msg:'Gemini地址和模型已填，补上你的key保存。'},
+ nvidia:{ep:'https://integrate.api.nvidia.com/v1/chat/completions',model:'z-ai/glm-5.3-flash',msg:'NVIDIA地址和模型已填，补上你的key保存。'}};
+d.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var x=presets[b.getAttribute('data-p')];
+ if(x.ep!==undefined)document.getElementById('aiEndpoint').value=x.ep;
+ if(x.model)document.getElementById('aiModel').value=x.model;
+ if(b.getAttribute('data-p')==='free'){localStorage.removeItem('moren_ai_endpoint');localStorage.removeItem('moren_ai_key')}
+ document.getElementById('aiPresetMsg').textContent=x.msg;}});
+})();
+</script></body>
 </html>
