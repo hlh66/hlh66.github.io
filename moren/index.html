@@ -897,7 +897,7 @@ fetch('https://s0.v100.vip:10989/tools/seat.html?t='+Date.now()).then(function(r
 </div></div>
 <div class="bcast" id="brPanel" style="border-left-color:#dcdcaa">
   <div class="bt" style="color:#dcdcaa">🔔 学生下课提醒（下课自动弹窗，内容可改）</div>
-  <div class="note" style="margin:6px 0">周一至周五下课/大课间一到自动弹大字，点「知道了」关，上课前自动消失；同一时段只弹一次。改下面的文字或取消勾选，自动存这台设备。</div>
+  <div class="note" style="margin:6px 0">周一至周五下课/大课间时段内打开页面就弹大字（中途打开也补弹），必须点「知道了」才关、不自动消失；同一时段关过不重复弹。改下面的文字或取消勾选，自动存这台设备。</div>
   <label style="color:#d4d4d4;font-size:15px"><input type="checkbox" id="brMaster"> 开启下课提醒</label>
   <label style="color:#d4d4d4;font-size:15px;margin-left:16px"><input type="checkbox" id="brVoice"> 弹窗时语音读一遍</label>
   <button class="btn gray" id="brDemoBig" style="margin-left:16px">试弹大课间</button>
@@ -935,8 +935,12 @@ function load(){try{var d=JSON.parse(localStorage.getItem('moren_break_reminders
 function save(d){try{localStorage.setItem('moren_break_reminders_v1',JSON.stringify(d))}catch(e){}}
 function itemsOf(type){var d=load();var arr=(d.items[type]||[]).map(function(x){return typeof x==='string'?{t:x,on:true}:x});return arr.filter(function(x){return x.on&&x.t.trim()}).map(function(x){return x.t.trim()})}
 function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1])}
-var pop=document.getElementById('brPop'),curSlot=null,forceUntil=0;
-function hide(){pop.style.display='none';curSlot=null;try{speechSynthesis.cancel()}catch(e){}}
+var pop=document.getElementById('brPop'),curSlot=null,curKey=null,forceUntil=0;
+function hide(){pop.style.display='none';
+  /* 手动点知道了才记为已关，同一时段不再弹；没关过（如浏览器刚被唤醒打开/刷新）会补弹 */
+  if(curKey){var map=shownMap();map[curKey]=1;var ks=Object.keys(map);if(ks.length>60)ks.slice(0,ks.length-60).forEach(function(k){delete map[k]});
+    try{localStorage.setItem('moren_break_shown',JSON.stringify(map))}catch(e){}curKey=null}
+  curSlot=null;try{speechSynthesis.cancel()}catch(e){}}
 document.getElementById('brOk').onclick=hide;
 function show(slot,force){
   var items=itemsOf(slot.type);if(!items.length&&!force)return false;
@@ -956,8 +960,8 @@ function check(){
     if(m>=toMin(s.s)&&m<toMin(s.e)){
       var key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'_'+s.id;
       var map=shownMap();if(map[key])return;
-      if(show(s)){map[key]=1;var ks=Object.keys(map);if(ks.length>60)ks.slice(0,ks.length-60).forEach(function(k){delete map[k]});
-        try{localStorage.setItem('moren_break_shown',JSON.stringify(map))}catch(e){}}
+      /* 时段内任意时刻（含多端协助唤醒浏览器中途打开）立即补弹，不只认开始那一分钟 */
+      if(show(s))curKey=key;
       return;
     }
   }
