@@ -844,7 +844,7 @@ bar.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){
  var log='二'+cls+'班 '+idx.length+'人 '+(v>0?'+':'')+v+'分 '+new Date().toLocaleTimeString();
  var logs=[];try{logs=JSON.parse(localStorage.getItem('moren_points_log')||'[]')}catch(e){}
  logs.unshift(log);localStorage.setItem('moren_points_log',JSON.stringify(logs.slice(0,20)));
- document.getElementById('pvMsg').textContent='✅ '+log;
+ document.getElementById('pvMsg').textContent='✅ '+log;if(window.__ptBeep)__ptBeep(v);
  document.getElementById('pvLog').textContent=logs.slice(0,3).join('；');
  render();
  document.querySelectorAll('#pointsGrid .stu.sel').forEach(function(el){el.classList.add('pop')});
@@ -999,5 +999,11 @@ check();setInterval(check,5000);
 window.__brCheck=check;window.__brShow=show;window.__brSlots=SLOTS;
 })();
 </script>
-</body>
+<script>
+window.__ptBeep=function(v){try{window.__ptAC=window.__ptAC||new(window.AudioContext||window.webkitAudioContext)();var AC=window.__ptAC;AC.resume();
+ var notes=v>0?[523,659,784]:[392,330];
+ notes.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';
+ g.gain.setValueAtTime(.25,AC.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.01,AC.currentTime+i*.12+.25);
+ o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.12);o.stop(AC.currentTime+i*.12+.3)});}catch(e){}};
+</script></body>
 </html>
