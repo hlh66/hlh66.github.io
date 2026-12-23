@@ -905,7 +905,7 @@ function load(){try{var d=JSON.parse(localStorage.getItem('moren_break_reminders
 function save(d){try{localStorage.setItem('moren_break_reminders_v1',JSON.stringify(d))}catch(e){}}
 function itemsOf(type){var d=load();var arr=(d.items[type]||[]).map(function(x){return typeof x==='string'?{t:x,on:true}:x});return arr.filter(function(x){return x.on&&x.t.trim()}).map(function(x){return x.t.trim()})}
 function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1])}
-var pop=document.getElementById('brPop'),curSlot=null;
+var pop=document.getElementById('brPop'),curSlot=null,forceUntil=0;
 function hide(){pop.style.display='none';curSlot=null;try{speechSynthesis.cancel()}catch(e){}}
 document.getElementById('brOk').onclick=hide;
 function show(slot,force){
@@ -913,14 +913,14 @@ function show(slot,force){
   document.getElementById('brTitle').textContent=slot.title;
   document.getElementById('brTime').textContent=slot.label+' · '+slot.s+'-'+slot.e;
   document.getElementById('brList').innerHTML=items.map(function(t){return '<li>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>'}).join('');
-  pop.style.display='flex';curSlot=slot;
+  pop.style.display='flex';curSlot=slot;if(force)forceUntil=Date.now()+180000;
   if(load().voice){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(slot.title.replace(/[^\u4e00-\u9fa5，。！]/g,'')+'。'+items.map(function(t){return t.replace(/[^\u4e00-\u9fa5，。！]/g,'')}).join('，'));u.lang='zh-CN';u.rate=0.92;speechSynthesis.speak(u)}catch(e){}}
   return true;
 }
 function shownMap(){try{return JSON.parse(localStorage.getItem('moren_break_shown')||'{}')}catch(e){return{}}}
 function check(){
   var now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes();
-  if(curSlot&&(m>=toMin(curSlot.e)||day===0||day===6)){hide();return}
+  if(curSlot&&Date.now()>forceUntil&&(m>=toMin(curSlot.e)||day===0||day===6)){hide();return}
   if(day===0||day===6||!load().master||curSlot)return;
   for(var i=0;i<SLOTS.length;i++){var s=SLOTS[i];
     if(m>=toMin(s.s)&&m<toMin(s.e)){
