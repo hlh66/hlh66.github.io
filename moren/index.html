@@ -383,9 +383,9 @@ makeQ();
 </script>
 <!-- AI悬浮球：按一下说话，语音识别+语音回复；API入口自己加，key只存本机浏览器 -->
 <style>
-#aiBall{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#0e639c;color:#fff;font-size:30px;border:3px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#aiBall{position:fixed;right:22px;bottom:108px;width:46px;height:46px;opacity:.85;border-radius:50%;background:#0e639c;color:#fff;font-size:21px;border:2px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9998;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #aiBall.listening{background:#c0392b;border-color:#ffb3ab}
-#aiPanel{position:fixed;right:18px;bottom:94px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
+#aiPanel{position:fixed;right:18px;bottom:164px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
 #aiHead{background:#1e1e1e;padding:10px 14px;color:#4fc1ff;font-weight:bold;display:flex;justify-content:space-between}
 #aiLog{padding:12px;overflow-y:auto;font-size:16px;line-height:1.6;min-height:120px}
 #aiLog .me{color:#9cdcfe}#aiLog .ai{color:#b5cea8}
@@ -394,9 +394,19 @@ makeQ();
 .aiBtn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer}
 #aiCfg{display:none;padding:10px;border-top:1px solid #3c3c3c;font-size:13px;color:#9a9a9a}
 #aiModes{display:flex;gap:6px;padding:8px 10px 0}#aiModes button{flex:1;height:48px;border-radius:10px;border:2px solid #3c3c3c;background:#1e1e1e;color:#9a9a9a;font-size:17px;font-weight:bold;cursor:pointer}#aiModes button.on{background:#0e639c;border-color:#4fc1ff;color:#fff}#aiModeHint{padding:6px 12px 0;color:#d29922;font-size:14px;text-align:center}
+#talkBtn{position:fixed;right:16px;bottom:16px;width:min(216px,54vw);height:78px;border-radius:40px;background:linear-gradient(180deg,#1177bb,#0e639c);color:#fff;font-size:27px;font-weight:bold;border:3px solid #4fc1ff;box-shadow:0 6px 24px rgba(0,0,0,.6);cursor:pointer;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#talkBtn.rec{background:linear-gradient(180deg,#e74c3c,#c0392b);border-color:#ffb3ab}
+#talkBtn small{display:block;font-size:14px;font-weight:normal;opacity:.9;margin-top:2px}
+#talkLevel{position:absolute;left:0;bottom:0;height:7px;width:0;background:#ffe066;transition:width .08s}
+#talkPop{display:none;position:fixed;right:16px;bottom:108px;width:min(520px,94vw);max-height:62vh;overflow-y:auto;background:rgba(37,37,38,.97);color:#fff;border:3px solid #4fc1ff;border-radius:18px;z-index:10001;padding:22px 24px;box-shadow:0 10px 36px rgba(0,0,0,.7);font-family:"Microsoft YaHei",sans-serif}
+#talkPopText{font-size:30px;line-height:1.55;font-weight:bold;white-space:pre-wrap;word-break:break-word}
+#talkPopClose{position:absolute;top:8px;right:12px;background:none;border:0;color:#9a9a9a;font-size:24px;cursor:pointer}
+@media(max-width:640px){#talkBtn{width:min(190px,52vw);height:72px;font-size:24px}#talkPopText{font-size:25px}}
 #aiCfg input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0}
 </style>
-<button id="aiBall" title="AI对话：点一下开面板，长按圆圈直接说话松开发送">🎤</button>
+<button id="aiBall" title="AI设置面板（一般不用点）">⚙</button>
+<button id="talkBtn" title="按住说话，松开发送">🎤 按住说话<small>松开就发送，不用设置</small><span id="talkLevel"></span></button>
+<div id="talkPop"><button id="talkPopClose">✕</button><div id="talkPopText"></div></div>
 <div id="aiPanel">
   <div id="aiHead"><span>🤖 AI对话</span><span><button class="aiBtn" id="aiCfgBtn">⚙ API</button> <button class="aiBtn" id="aiClose">✕</button></span></div>
   <div id="aiLog"><div class="ai">AI：长按右下角圆圈或下面麦克风说话，松开就发送，我会语音回复；也可以打字。</div></div>
@@ -418,6 +428,10 @@ makeQ();
 <script>
 (function(){
 var panel=document.getElementById('aiPanel'),log=document.getElementById('aiLog'),ball=document.getElementById('aiBall');
+var talkBtn=document.getElementById('talkBtn'),talkPop=document.getElementById('talkPop'),talkPopText=document.getElementById('talkPopText'),talkActive=false,talkPressT=0,talkHoldT=null,talkLevelTimer=null,talkAudioCtx=null;
+function setTalk(t){talkPopText.textContent=t;talkPop.style.display='block'}
+function resetTalkBtn(){talkBtn.classList.remove('rec');talkBtn.innerHTML='🎤 按住说话<small>松开就发送，不用设置</small><span id="talkLevel"></span>'}
+document.getElementById('talkPopClose').onclick=function(){talkPop.style.display='none'};
 function add(cls,text){var d=document.createElement('div');d.className=cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
 ball.onclick=function(){panel.style.display=panel.style.display==='flex'?'none':'flex'};
 document.getElementById('aiClose').onclick=function(){panel.style.display='none'};
@@ -440,7 +454,7 @@ function speakAI(text){
   speechSynthesis.speak(u)}catch(e){}
 }
 async function askAI(q){
-  add('me','我：'+q);add('ai','AI：想一想…');
+  add('me','我：'+q);add('ai','AI：想一想…');setTalk('我：'+q+'\n\nAI 想一想…');
   var endpoint=localStorage.getItem('moren_ai_endpoint'),key=localStorage.getItem('moren_ai_key'),model=localStorage.getItem('moren_ai_model');
   try{
     var ans='';
@@ -464,8 +478,8 @@ async function askAI(q){
       var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'');
       ans=await r2.text();
     }
-    log.lastChild.textContent='AI：'+ans;speakAI(ans);
-  }catch(e){log.lastChild.textContent='AI：没连上，再试一次，或在⚙API里加自己的API。'}
+    log.lastChild.textContent='AI：'+ans;setTalk('我：'+q+'\n\nAI：'+ans);speakAI(ans);
+  }catch(e){log.lastChild.textContent='AI：没连上，再按住说一次。';setTalk('没连上，再按住说一次。')}
 }
 document.getElementById('aiSend').onclick=function(){var t=document.getElementById('aiText').value.trim();if(t){document.getElementById('aiText').value='';askAI(t)}};
 document.getElementById('aiText').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('aiSend').click()});
@@ -505,34 +519,38 @@ function startRec(){
 async function startRecord(){
   listening=true;
   try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
-  catch(e){listening=false;mic.textContent=MODE_BTN[voiceMode];add('ai','AI：麦克风没授权，请允许麦克风（要用 https 打开）。');return}
+  catch(e){listening=false;mic.textContent=MODE_BTN[voiceMode];if(talkActive){talkActive=false;resetTalkBtn();setTalk('麦克风没授权，请允许麦克风（要用 https 打开），再按住说。')}add('ai','AI：麦克风没授权，请允许麦克风（要用 https 打开）。');return}
   if(!listening){recStream.getTracks().forEach(function(x){x.stop()});recStream=null;return}
   recChunks=[];try{mediaRec=new MediaRecorder(recStream)}catch(e){mediaRec=null}
   if(!mediaRec){recStream.getTracks().forEach(function(x){x.stop()});add('ai','AI：这个浏览器不支持录音，切浏览器识别或打字。');return}
   listenStart=Date.now();ball.classList.add('listening');finalText='';
+  if(talkActive){setTalk('🔴 正在听…说完松开');try{talkAudioCtx=new (window.AudioContext||window.webkitAudioContext)();var src=talkAudioCtx.createMediaStreamSource(recStream),an=talkAudioCtx.createAnalyser();an.fftSize=256;src.connect(an);var buf=new Uint8Array(an.frequencyBinCount);talkLevelTimer=setInterval(function(){an.getByteTimeDomainData(buf);var mx=0;for(var i=0;i<buf.length;i++){var d=Math.abs(buf[i]-128);if(d>mx)mx=d}var lv=document.getElementById('talkLevel');if(lv)lv.style.width=Math.min(100,mx*2.2)+'%'} ,80)}catch(e){}}
   tickTimer=setInterval(function(){var sec=Math.floor((Date.now()-listenStart)/1000);
-    mic.textContent=voiceMode==='hold'?('🔴 '+sec+'秒 松开发送'):voiceMode==='tap'?('🔴 '+sec+'秒 再点发送'):('🔴 听…定时发送')},500);
+    mic.textContent=voiceMode==='hold'?('🔴 '+sec+'秒 松开发送'):voiceMode==='tap'?('🔴 '+sec+'秒 再点发送'):('🔴 听…定时发送');
+    if(talkActive)talkBtn.innerHTML='🔴 '+sec+'秒<small>松开发送</small><span id="talkLevel"></span>'},500);
   mic.textContent='🔴 0秒';
-  if(voiceMode==='timer'){var sec2=parseInt(document.getElementById('aiAutoStop').value,10)||15;
+  if(voiceMode==='timer'&&!talkActive){var sec2=parseInt(document.getElementById('aiAutoStop').value,10)||15;
     autoTimer2=setTimeout(function(){if(listening)stopRec(true)},sec2*1000)}
   mediaRec.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
   mediaRec.onstop=async function(){
     var blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});recChunks=[];
     if(recStream){recStream.getTracks().forEach(function(x){x.stop()});recStream=null}
-    if(blob.size<800){add('ai','AI：录音太短没录上，按住说完再松开。');return}
-    add('ai','AI：🎧 小智转文字中…');
+    if(blob.size<800){talkActive=false;resetTalkBtn();setTalk('录音太短没录上，按住说完再松开。');add('ai','AI：录音太短没录上，按住说完再松开。');return}
+    add('ai','AI：🎧 小智转文字中…');if(talkActive)setTalk('🎧 转文字中…');
     try{
       var r=await fetch('https://s0.v100.vip:10989/api/stt',{method:'POST',headers:{'Content-Type':blob.type||'audio/webm'},body:blob});
       var j=await r.json();
-      if(j.ok&&j.text){var engName={'xiaozhi':'小智','local-sensevoice':'平板本地兜底','groq-whisper':'Groq兜底','siliconflow-sensevoice':'硅基兜底'}[j.engine]||j.engine;log.lastChild.textContent='🎧('+engName+') '+j.text;askAI(j.text)}
-      else{log.lastChild.textContent='AI：'+(j.error||'没听清')+'（仍是小智转文字，再按一次说）';}
-    }catch(e){log.lastChild.textContent='AI：小智转文字没连上（仍是小智，再按一次说）'}
+      talkActive=false;resetTalkBtn();if(j.ok&&j.text){var engName={'xiaozhi':'小智','local-sensevoice':'平板本地兜底','groq-whisper':'Groq兜底','siliconflow-sensevoice':'硅基兜底'}[j.engine]||j.engine;log.lastChild.textContent='🎧('+engName+') '+j.text;askAI(j.text)}
+      else{log.lastChild.textContent='AI：'+(j.error||'没听清')+'（仍是小智转文字，再按一次说）';setTalk('没听清，按住再说一次，离麦克风近一点。');}
+    }catch(e){talkActive=false;resetTalkBtn();log.lastChild.textContent='AI：小智转文字没连上（仍是小智，再按一次说）';setTalk('转文字没连上，按住再说一次。')}
   };
   mediaRec.start(250);
 }
 function clearTimers2(){if(tickTimer)clearInterval(tickTimer);if(autoTimer2)clearTimeout(autoTimer2);tickTimer=autoTimer2=null}
 function stopRec(send){
   listening=false;clearTimers2();mic.textContent=MODE_BTN[voiceMode];ball.classList.remove('listening');
+  if(talkLevelTimer){clearInterval(talkLevelTimer);talkLevelTimer=null}if(talkAudioCtx){try{talkAudioCtx.close()}catch(e){}talkAudioCtx=null}
+  if(talkActive&&sttEngine!=='xiaozhi'){talkActive=false;resetTalkBtn()}
   if(sttEngine==='xiaozhi'){
     if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.stop()}catch(e){}}
     else if(send)add('ai','AI：没听清，再说一次。');
@@ -571,6 +589,18 @@ ball.addEventListener('pointerup',function(e){e.preventDefault();ballRelease()})
 ball.addEventListener('pointercancel',ballRelease);
 ball.addEventListener('contextmenu',function(e){e.preventDefault()});
 ball.addEventListener('selectstart',function(e){e.preventDefault()});
+/* 简单大按钮：按住说话松开发送，无设置，默认小智兜底链；点一下只提示 */
+talkBtn.addEventListener('pointerdown',function(e){e.preventDefault();try{talkBtn.setPointerCapture(e.pointerId)}catch(err){}
+  talkPressT=Date.now();
+  talkHoldT=setTimeout(function(){if(listening)return;talkActive=true;sttEngine='xiaozhi';localStorage.setItem('voiceSttEngine','xiaozhi');if(sttSel)sttSel.value='xiaozhi';
+    talkBtn.classList.add('rec');talkBtn.innerHTML='🔴 0秒<small>松开发送</small><span id="talkLevel"></span>';startRecord();},200);});
+function talkRelease(){if(talkHoldT){clearTimeout(talkHoldT);talkHoldT=null}
+  if(Date.now()-talkPressT<200&&!talkActive){setTalk('按住说话，松开发送。');return}
+  if(talkActive&&listening)stopRec(true);}
+talkBtn.addEventListener('pointerup',function(e){e.preventDefault();talkRelease()});
+talkBtn.addEventListener('pointercancel',talkRelease);
+talkBtn.addEventListener('contextmenu',function(e){e.preventDefault()});
+talkBtn.addEventListener('selectstart',function(e){e.preventDefault()});
 })();
 </script>
 <!-- 两侧利用：左栏学习、右栏工具，宽屏显示 -->
