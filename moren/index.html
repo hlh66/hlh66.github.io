@@ -920,7 +920,7 @@ function show(slot,force){
 function shownMap(){try{return JSON.parse(localStorage.getItem('moren_break_shown')||'{}')}catch(e){return{}}}
 function check(){
   var now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes();
-  if(curSlot&&Date.now()>forceUntil&&(m>=toMin(curSlot.e)||day===0||day===6)){hide();return}
+  /* 手动关闭：点知道了才关，不自动消失 */
   if(day===0||day===6||!load().master||curSlot)return;
   for(var i=0;i<SLOTS.length;i++){var s=SLOTS[i];
     if(m>=toMin(s.s)&&m<toMin(s.e)){
