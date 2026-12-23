@@ -62,6 +62,9 @@
   <button id="btnPause" class="sec">⏸ 暂停</button>
   <button id="btnNext" class="sec">⏭ 下一句</button>
   <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">章节
+    <select id="chap"><option value="-1">全部章节</option></select>
+  </label>
   <label style="font-size:14px">循环
     <select id="loop">
       <option value="none">不循环</option>
@@ -217,6 +220,8 @@ const DATA=[
   ["平均分可以一个一个地分/也可以几个几个地分。","share:15/3"],
   ["知道总数和份数/求每份是多少。","share:12/3"],
   ["知道总数和每份的个数/求能分成几份。","share:12/4"],
+  ["数目大的平均分/可以分几次完成。","share:50/4"],
+  ["剩余的个数/要少于分的份数。","share:50/6"],
  ]},
  {sec:"十、解决问题的方法", items:[
   ["读题/先圈出/重要的数字和问题。","card:shi:圈数字 圈问题"],
@@ -250,9 +255,12 @@ function figHTML(spec){
 const main=document.getElementById('main');
 const statusEl=document.getElementById('status');
 const flat=[];
-DATA.forEach((g,gi)=>{
+const secEls={};
+[...DATA.keys()].reverse().forEach(gi=>{
+  const g=DATA[gi];
   const h=document.createElement('h2');h.className='sec-title';h.textContent=g.sec;main.appendChild(h);
-  g.items.forEach(([str,fig])=>{
+  secEls[gi]=h;
+  [...g.items].reverse().forEach(([str,fig])=>{
     const idx=flat.length;
     const phrases=str.split('/');
     const say=phrases.join('');
@@ -270,8 +278,31 @@ DATA.forEach((g,gi)=>{
 });
 const groupRange=DATA.map((g,gi)=>{
   const idxs=flat.map((f,i)=>f.group===gi?i:-1).filter(i=>i>=0);
-  return {start:idxs[0],end:idxs[idxs.length-1]};
+  return {start:Math.min(...idxs),end:Math.max(...idxs)};
 });
+// 章节筛选：只播某一章
+let chapSel=-1;
+const chapEl=document.getElementById('chap');
+DATA.forEach((g,gi)=>{const o=document.createElement('option');o.value=gi;o.textContent=g.sec;chapEl.appendChild(o);});
+function visibleIdxs(){return flat.map((f,i)=>chapSel<0||f.group===chapSel?i:-1).filter(i=>i>=0);}
+function applyChap(){
+  flat.forEach(f=>{f.el.style.display=(chapSel<0||f.group===chapSel)?'':'none';});
+  DATA.forEach((g,gi)=>{secEls[gi].style.display=(chapSel<0||gi===chapSel)?'':'none';});
+  try{localStorage.setItem('zsd-chap',String(chapSel))}catch(e){}
+}
+chapEl.onchange=()=>{
+  chapSel=parseInt(chapEl.value,10);applyChap();
+  const v=visibleIdxs();
+  if(v.length){statusEl.textContent='已选「'+(chapSel<0?'全部章节':DATA[chapSel].sec)+'」，共 '+v.length+' 句，点“自动播放”从这一章开始';flat[v[0]].el.scrollIntoView({behavior:'smooth',block:'center'});}
+};
+(function(){let c=-1;try{c=parseInt(localStorage.getItem('zsd-chap')||'-1',10)}catch(e){}
+  if(c>=-1&&c<DATA.length){chapSel=c;chapEl.value=String(c);applyChap();}})();
+function resumeIdx(){
+  let txt='';try{txt=localStorage.getItem('zsd-last-text')||''}catch(e){}
+  if(txt){const i=flat.findIndex(f=>f.say===txt);if(i>=0)return i;}
+  let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
+  return last>=0&&last<flat.length?last:-1;
+}
 let cur=-1,playing=false,timer=null,boundarySeen=false;
 function clearHl(f){f.spans.forEach(c=>c.classList.remove('hl'));}
 function setHlAt(f,charPos){
@@ -288,8 +319,10 @@ function nextIndex(){
     const r=groupRange[flat[cur].group];
     return cur>=r.end?r.start:cur+1;
   }
-  if(cur+1<flat.length)return cur+1;
-  return mode==='all'?0:-1;
+  const v=visibleIdxs();
+  const pos=v.indexOf(cur);
+  if(pos>=0&&pos+1<v.length)return v[pos+1];
+  return mode==='all'?(v.length?v[0]:-1):-1;
 }
 function speakCurrent(){
   if(cur<0||cur>=flat.length){stopAll();statusEl.textContent='全部读完了 ✔';return;}
@@ -298,7 +331,7 @@ function speakCurrent(){
   f.el.scrollIntoView({behavior:'smooth',block:'center'});
   const mode=document.getElementById('loop').value;
   statusEl.textContent='正在读第 '+(cur+1)+' / '+flat.length+' 句'+(mode==='single'?'（单句循环中）':mode==='group'?'（本组循环中）':mode==='all'?'（全部循环中）':'');
-  try{localStorage.setItem('zsd-last',String(cur))}catch(e){}
+  try{localStorage.setItem('zsd-last',String(cur));localStorage.setItem('zsd-last-text',f.say)}catch(e){}
   const rate=parseFloat(document.getElementById('rate').value);
   const u=new SpeechSynthesisUtterance(f.say);
   u.lang='zh-CN';u.rate=rate;
@@ -337,11 +370,14 @@ function stopAll(){
   flat.forEach(f=>{f.el.classList.remove('active');clearHl(f);});
   statusEl.textContent='已停止，点任意一句就能读';
 }
-document.getElementById('btnPlay').onclick=()=>playFrom(0);
-document.getElementById('btnPrev').onclick=()=>playFrom(Math.max(0,(cur<0?0:cur)-1));
-document.getElementById('btnNext').onclick=()=>playFrom(Math.min(flat.length-1,(cur<0?-1:cur)+1));
+document.getElementById('btnPlay').onclick=()=>{
+  const v=visibleIdxs();const r=resumeIdx();
+  playFrom(r>=0&&v.includes(r)?r:(v.length?v[0]:0));
+};
+document.getElementById('btnPrev').onclick=()=>{const v=visibleIdxs();const pos=v.indexOf(cur);playFrom(pos>0?v[pos-1]:(v.length?v[0]:0));};
+document.getElementById('btnNext').onclick=()=>{const v=visibleIdxs();const pos=v.indexOf(cur);playFrom(pos>=0&&pos+1<v.length?v[pos+1]:(v.length?v[v.length-1]:0));};
 (function(){
-  let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
+  let last=resumeIdx();
   if(last>=0&&last<flat.length){
     const rb=document.getElementById('btnResume');rb.style.display='';
     rb.textContent='↩ 从上次接着读（第 '+(last+1)+' 句）';
@@ -367,8 +403,8 @@ document.getElementById('btnPause').onclick=function(){
   let started=false;
   function autoStart(){
     if(started||playing)return;started=true;
-    let last=-1;try{last=parseInt(localStorage.getItem('zsd-last')||'-1',10)}catch(e){}
-    playFrom(last>=0&&last<flat.length?last:0);
+    const v=visibleIdxs();const last=resumeIdx();
+    playFrom(last>=0&&v.includes(last)?last:(v.length?v[0]:0));
   }
   // 浏览器可能拦自动出声：先试一次，被拦就等第一次点页面再开始
   setTimeout(autoStart,600);
