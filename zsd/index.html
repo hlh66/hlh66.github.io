@@ -235,6 +235,20 @@ const DATA=[
   ["求几倍/用乘法。","bars:3:3,6:6"],
   ["答题/要写单位/还要写答。","card:shi:答：有12个。"],
  ]},
+ {sec:"十一、计算方法：摆小棒·凑十·破十（新补）", items:[
+  ["摆小棒/十根捆成一捆/就是一个十。","sticks:1,3"],
+  ["几个十/就摆几捆/几个一/就摆几根。","sticks:2,4"],
+  ["个位加个位/十位加十位。","vert:34+25"],
+  ["先算个位/再算十位。","sticks:5,9"],
+  ["凑十法/看大数/分小数/凑成十/再加剩下的。","sticks:1,4"],
+  ["九加几/把几分成一和几/先凑成十。","card:shi:9+5=14"],
+  ["见九想一/见八想二/见七想三/见六想四。","card:shi:9+1=10"],
+  ["破十法/个位不够减/把十几/分成十和几。","sticks:1,3"],
+  ["先用十减几/再加剩下的几。","card:shi:13-8=5"],
+  ["平十法/先减到十/再减剩下的。","card:shi:13-3-5=5"],
+  ["借了十位的一/个位变成十几/再减。","vert:52-7"],
+  ["加法满十/要进一/减法不够/要退一。","card:shi:68+5=73"],
+ ]},
 ];
 function figHTML(spec){
   if(!spec)return '';
@@ -250,6 +264,10 @@ function figHTML(spec){
   if(kind==='ruler'){const n=+p[1];let s='<div class="ruler">';for(let i=0;i<=10;i++)s+='<div class="tick" style="left:'+(i*10)+'%"><span>'+i+'</span></div>';s+='<div class="mark" style="left:'+(n*10)+'%"></div></div>';return s+'<div class="figcap">从 0 量起，右端对着 '+n+'，长 '+n+' 厘米</div>';}
   if(kind==='line'){const t=+p[1],st=+p[2];let s='<div class="nline">';for(let i=0;i<=t;i+=st){s+=(i>0?'<span class="jump"> ──'+st+'──▶ </span>':'')+i;}return s+'</div><div class="figcap">每跳 '+st+'，跳 '+(t/st)+' 次到 '+t+'，是 '+(t/st)+' 个 '+st+'</div>';}
   if(kind==='cmp'){const[a,b]=p[1].split('-').map(Number);return '<div class="dots" style="text-align:left">'+'●'.repeat(a)+'<br>'+'●'.repeat(b)+'</div><div class="figcap">'+a+' 比 '+b+' 多 '+(a-b)+'，'+a+'-'+b+'='+(a-b)+'</div>';}
+  if(kind==='sticks'){const[b,s]=p[1].split(',').map(Number);let h='<div style="font-size:30px;letter-spacing:2px;color:#d97706;line-height:1.4">';
+    for(let i=0;i<b;i++)h+='<span style="display:inline-block;border:3px solid #b45309;border-radius:8px;padding:2px 6px;margin:3px;background:#fef3c7">||||||||||</span>';
+    if(s)h+='<span style="color:#2563eb">'+'|'.repeat(s)+'</span>';
+    return h+'</div><div class="figcap">'+b+' 捆是 '+b+' 个十，'+s+' 根是 '+s+' 个一，一共 '+(b*10+s)+'</div>';}
   if(kind==='move'){return '<div><span class="shape">🚗</span><span class="arrow"> ───▶ </span><span class="shape">🚗</span></div><div class="figcap">沿直直的线移动，方向不变</div>';}
   if(kind==='spin'){return '<div class="shape">🎡</div><div class="figcap">绕着中间的点转动</div>';}
   return '';
