@@ -77,7 +77,7 @@
 
 <div class="bcast">
   <div class="bt">📢 播报</div>
-  <div id="bcastText">这里会自动播报提醒；也可以在下面填一句让我读。</div>
+  <div id="bcastText">给学生用的播报：在下面填一句，点播报读给学生听。</div>
   <input type="text" id="bcastInput" placeholder="手动填写播报内容，填好点播报">
   <button class="btn" id="bcastSay">播报</button>
   <button class="btn gray" id="bcastStop">停止</button>
@@ -190,33 +190,6 @@ document.getElementById('ptCls4').onclick=function(){cls='4';render()};
 document.getElementById('ptMode').onclick=function(){mode=mode===1?-1:1;this.textContent='模式：'+(mode===1?'+1':'-1')};
 document.getElementById('ptEdit').onclick=function(){editing=!editing;this.textContent=editing?'改完点我':'改名字'};
 render();
-})();
-</script>
-<!-- 大屏合并区：大屏提醒历史+最近任务，数据来自大屏同源 -->
-<div class="grid3" style="margin-top:12px">
-  <div class="panel"><h3>🖥️ 大屏提醒（最近）</h3><div id="bigAlerts" style="font-size:15px;line-height:1.7">加载中…</div></div>
-  <div class="panel"><h3>📌 最近任务</h3><div id="bigTasks" style="font-size:15px;line-height:1.7">加载中…</div></div>
-  <div class="panel"><h3>🔗 大屏入口</h3><div class="links">
-    <a href="http://hlh66.fucku.top/tools/home.html" target="_blank">信息大屏</a>
-    <a href="https://s0.v100.vip:10989/tools/progress.html" target="_blank">任务完成播报</a>
-    <a href="https://s0.v100.vip:10989/j/llllll" target="_blank">六个L默认导航</a>
-  </div><div class="note" style="margin-top:8px">大屏推的提醒会在本页弹窗播报并记录。</div></div>
-</div>
-<script>
-(function(){
-function esc(s){return String(s||'').replace(/</g,'&lt;')}
-function load(){
-  fetch('https://s0.v100.vip:10989/tools/alert_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
-    var a=(d.alerts||[]).slice(-6).reverse();
-    document.getElementById('bigAlerts').innerHTML=a.map(function(x){return '<div style="border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+esc(x.time)+'</span> '+esc(x.text)+'</div>'}).join('')||'暂无';
-  }).catch(function(){document.getElementById('bigAlerts').textContent='大屏数据暂时连不上'});
-  fetch('https://s0.v100.vip:10989/tools/tasklist_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
-    var out=[];
-    (d||[]).forEach(function(g){(g.tasks||[]).forEach(function(t){if(!t.done&&out.length<8)out.push('<div style="border-bottom:1px dashed #3c3c3c;padding:4px 0"><span style="color:#808080">'+esc(g.group)+'</span> '+esc(t.title)+'</div>')})});
-    document.getElementById('bigTasks').innerHTML=out.join('')||'暂无未完成任务';
-  }).catch(function(){document.getElementById('bigTasks').textContent='任务数据暂时连不上'});
-}
-load();setInterval(load,30000);
 })();
 </script>
 <h2>// Lin 今天与本周</h2>
@@ -386,11 +359,8 @@ window.speak=function speak(text){text=String(text||'');if(!text)return;
 document.getElementById('bcastSay').onclick=function(){var t=document.getElementById('bcastInput').value.trim();if(t){soundOn=true;speak(t)}};
 document.getElementById('bcastStop').onclick=function(){document.getElementById('bcastLoop').checked=false;if(window.speechSynthesis)speechSynthesis.cancel()};
 renderHistory();document.getElementById('bcastHistoryClear').onclick=function(){localStorage.removeItem('moren_bcast_history');renderHistory()};
-/* agent 控制：网址加 ?say=内容，或同目录 moren_broadcast.json {id,text} 轮询 */
-(function(){var q=new URLSearchParams(location.search).get('say');if(q)document.getElementById('bcastText').textContent=q;
-function pollBcast(url){fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
-  if(d&&d.text&&d.id!==lastBcastId){lastBcastId=d.id;speak(d.text)}}).catch(function(){})}
-pollBcast('moren_broadcast.json');setInterval(function(){pollBcast('moren_broadcast.json');pollBcast('https://s0.v100.vip:10989/tools/moren/moren_broadcast.json')},3000)})();
+/* 学生播报：网址加 ?say=内容 只显示文字，手动点播报才读；任务/大屏播报不进本页（Lin 2026-12-23） */
+(function(){var q=new URLSearchParams(location.search).get('say');if(q)document.getElementById('bcastText').textContent=q})();
 /* 作业自动保存（本机浏览器） */
 ['hw1','hw4'].forEach(function(id){var el=document.getElementById(id);
   el.value=localStorage.getItem('moren_'+id)||'';
@@ -501,6 +471,8 @@ document.getElementById('aiSend').onclick=function(){var t=document.getElementBy
 document.getElementById('aiText').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('aiSend').click()});
 /* 语音识别：点一下开始、再点停止发送；长按松开发送 */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,finalText='',pressT=0;
+/* v20261223修复:旧版失败自动切浏览器识别并记住导致一直没听清,强制迁回小智一次 */
+if(!localStorage.getItem('voiceSttEngineV2')){localStorage.setItem('voiceSttEngine','xiaozhi');localStorage.setItem('voiceSttEngineV2','1')}
 var sttEngine=localStorage.getItem('voiceSttEngine')||'xiaozhi';
 var sttSel=document.getElementById('aiSttEngine');if(sttSel){sttSel.value=sttEngine;sttSel.onchange=function(){sttEngine=sttSel.value;localStorage.setItem('voiceSttEngine',sttEngine)}}
 var mediaRec=null,recChunks=[],recStream=null;
@@ -547,14 +519,14 @@ async function startRecord(){
   mediaRec.onstop=async function(){
     var blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});recChunks=[];
     if(recStream){recStream.getTracks().forEach(function(x){x.stop()});recStream=null}
-    if(blob.size<2000){add('ai','AI：没听清，再说一次。');return}
+    if(blob.size<800){add('ai','AI：录音太短没录上，按住说完再松开。');return}
     add('ai','AI：🎧 小智转文字中…');
     try{
       var r=await fetch('https://s0.v100.vip:10989/api/stt',{method:'POST',headers:{'Content-Type':blob.type||'audio/webm'},body:blob});
       var j=await r.json();
       if(j.ok&&j.text){var engName={'xiaozhi':'小智','local-sensevoice':'平板本地兜底','groq-whisper':'Groq兜底','siliconflow-sensevoice':'硅基兜底'}[j.engine]||j.engine;log.lastChild.textContent='🎧('+engName+') '+j.text;askAI(j.text)}
-      else{sttEngine='browser';if(sttSel)sttSel.value='browser';localStorage.setItem('voiceSttEngine','browser');log.lastChild.textContent='AI：'+(j.error||'没听清')+' 已自动切浏览器识别，再按一次说。';}
-    }catch(e){sttEngine='browser';if(sttSel)sttSel.value='browser';localStorage.setItem('voiceSttEngine','browser');log.lastChild.textContent='AI：转文字没连上，已自动切浏览器识别，再按一次说。'}
+      else{log.lastChild.textContent='AI：'+(j.error||'没听清')+'（仍是小智转文字，再按一次说）';}
+    }catch(e){log.lastChild.textContent='AI：小智转文字没连上（仍是小智，再按一次说）'}
   };
   mediaRec.start(250);
 }
@@ -644,7 +616,7 @@ ball.addEventListener('selectstart',function(e){e.preventDefault()});
   <a href="https://hlh66.github.io/kb/" target="_blank">考编播报</a>
   <a href="https://hlh66.github.io/hym/" target="_blank">薅羊毛清单</a>
   <h3>📢 播报</h3>
-  <div class="sideNote">中间播报区默认就能播，填一句点播报；agent 和控制页也能播。右下角🎤是AI对话。</div>
+  <div class="sideNote">中间播报区给学生用，填一句点播报。任务播报走专门的任务完成播报页，不在这里播。右下角🎤是AI对话。</div>
 </aside>
 <script>
 (function(){var lines=['三四十二：3×4=12，读作三乘四等于十二','四五二十：4×5=20，4个5相加','六七四十二：6×7=42','平均分：每份一样多','剩余的个数，要少于分的份数','数目大的平均分，可以分几次完成'];
@@ -670,27 +642,7 @@ document.getElementById('bcastPopupOk').onclick=function(){
   if(window.speechSynthesis)speechSynthesis.cancel();
 };
 </script>
-<!-- 大屏播报合并：轮询大屏 alert_data.json，新提醒在默认页弹窗+播报+记录 -->
-<script>
-(function(){
-var lastAlertId=null;
-function pollAlert(url){
-  fetch(url+(url.indexOf('?')<0?'?t=':'&t=')+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
-    if(!d||!d.alerts||!d.alerts.length)return;
-    var latest=d.alerts[d.alerts.length-1];
-    if(lastAlertId===null){lastAlertId=latest.id;
-      var age=Date.now()-new Date(String(latest.time).replace(' ','T')).getTime();
-      if(age>=0&&age<10*60*1000&&window.speak)speak(latest.text);
-      return}
-    if(latest.id!==lastAlertId){lastAlertId=latest.id;if(window.speak)speak(latest.text)}
-  }).catch(function(){});
-}
-setInterval(function(){
-  pollAlert('https://s0.v100.vip:10989/tools/alert_data.json');
-  pollAlert('http://hlh66.fucku.top/tools/alert_data.json');
-},3000);
-})();
-</script>
+<!-- 任务/大屏播报不进默认页（Lin 2026-12-23 纠正）：不再轮询大屏数据，本页播报只给学生 -->
 <script>
 /* 积分放侧边：宽屏移到左栏，窄屏留在中间 */
 (function(){function place(){var panel=document.getElementById('pointsPanel'),side=document.querySelector('.sideL');
@@ -700,7 +652,7 @@ else if(panel.parentNode===side){var anchor=document.querySelector('h2');anchor.
 place();window.addEventListener('resize',place)})();
 </script>
 <script>
-/* 播报引擎v2：弹窗大字+语音+历史，轮询默认页与大屏两通道 */
+/* 播报引擎v2：弹窗大字+语音+历史，只响应本页手动/学生播报，不轮询任务/大屏数据 */
 (function(){
 var seen={};
 function show(text){
@@ -723,17 +675,6 @@ function show(text){
   try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}
 }
 window.speak=show;
-function poll(){
-  fetch('moren_broadcast.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
-    if(d&&d.text&&!seen[d.id]){seen[d.id]=1;show(d.text)}
-  }).catch(function(){});
-  fetch('https://s0.v100.vip:10989/tools/alert_data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
-    var a=d.alerts||[];if(!a.length)return;var last=a[a.length-1];
-    var age=Date.now()-new Date(String(last.time).replace(' ','T')).getTime();
-    if(age>=0&&age<10*60*1000&&!seen['alert'+last.id]){seen['alert'+last.id]=1;show(last.text)}
-  }).catch(function(){});
-}
-poll();setInterval(poll,3000);
 })();
 </script>
 <!-- 播报悬浮按钮(与AI球分开)+多API管理 -->
