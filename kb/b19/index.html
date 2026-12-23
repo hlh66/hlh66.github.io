@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-23 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"三十七、教育学 · 第十九批必背", items:[
+  ["教育与文化的关系","文化是教育的内容和源泉，教育是文化传承和创新的重要途径。教育选择、传递、保存文化，也创造新文化。学校教育要传承优秀传统文化，吸收先进文化，培养学生的文化自信和创新精神，促进文化繁荣发展。"],
+  ["中等教育的特点","中等教育包括初中和高中教育，具有基础性、过渡性、选择性的特点。中等教育要巩固基础知识，培养学习能力，为升学和就业打好基础，注重学生个性发展和生涯规划指导，为学生未来发展打下坚实基础。"],
+  ["课堂教学的类型","课堂教学按任务分为新授课、复习课、练习课、实验课、考试课等类型。不同课型有不同结构和要求，教师要根据课型特点组织教学，处理好讲授、练习、反馈的关系，不断提高课堂教学效率和教学质量。"],
+  ["教学规律的运用","运用教学规律要做到：认识教学过程的基本规律，如间接经验与直接经验相结合、掌握知识与发展智力相统一；自觉遵循教学原则；根据学生特点灵活施教，不断总结经验，改进教学工作，提高教学质量。"],
+  ["教学方法的组合","教学方法要组合运用，发挥整体功能：讲授与讨论结合，演示与练习结合，传统方法与现代技术结合。组合教学方法要根据教学目标、内容、学生特点选择，避免方法单一，提高教学效果，促进学生全面发展。"],
+  ["德育的实施","德育实施要通过课堂教学、班级活动、社会实践、家庭教育等途径进行。实施德育要目标明确，内容具体，方法多样，注重实效，把德育渗透到学校工作的各个方面，形成全员育人、全程育人、全方位育人格局。"],
+  ["班级舆论的培养","班级舆论是班级成员共同的意见和看法，对学生行为有约束和导向作用。培养健康班级舆论要树立正确导向，表扬先进，批评不良现象，开展讨论活动，营造积极向上的班级氛围，促进班集体建设和学生品德发展。"],
+  ["教师的专业能力","教师的专业能力包括教学设计能力、课堂教学能力、班级管理能力、教育研究能力、沟通合作能力等。教师要在实践中锻炼专业能力，不断学习反思，提高教育教学水平，促进学生全面健康发展，提高综合素质。"],
+  ["学生的学习权利","学生享有受教育权、学习权、参与权、表达权等权利。学校和教师要尊重学生学习权利，保障学生平等接受教育，创造良好学习条件，引导学生珍惜学习机会，努力学习，全面发展，不断提高学生综合素质。"],
+  ["课程资源的整合","整合课程资源要把教材资源、校内资源、社区资源、网络资源结合起来，为教学服务。整合课程资源要根据教学需要选择，注重实效，避免形式主义，丰富课程内容，拓宽学生视野，提高课程实施质量和教学效果。"],
+  ["教育观察","教育观察是教师有目的、有计划地观察学生行为表现的方法。观察要客观真实，记录详细，分析原因，提出教育对策。教育观察有助于了解学生，因材施教，提高教育工作的针对性和实效性，促进学生健康成长。"],
+  ["家校沟通的方式","家校沟通的方式有家长会、家访、电话联系、微信沟通、家长开放日等。沟通要及时主动，态度诚恳，内容具体，共同商量教育方法。良好的家校沟通能形成教育合力，共同促进学生健康成长和全面发展。"]
+ ]},
+ {sec:"三十八、教育心理学 · 第十九批必背", items:[
+  ["感觉的对比","感觉的对比是不同刺激同时或先后作用时感受性发生变化的现象，如明暗对比、冷热对比。教师要利用感觉对比规律，突出教学重点，改善教学条件，提高学生感知的清晰度和课堂教学效果，促进学生学习。"],
+  ["注意的集中","注意的集中是心理活动指向并集中于一定对象的程度。注意集中程度高，学习效率就高。培养注意集中要明确学习目的，排除干扰，锻炼意志，养成专心致志的学习习惯，提高学习效率和学习效果，促进全面发展。"],
+  ["记忆的编码","记忆的编码是把感知信息转化为记忆储存形式的过程，包括视觉编码、听觉编码、语义编码。语义编码记忆效果最好。教学要引导学生理解识记，进行语义编码，提高记忆的牢固程度和记忆效果，促进知识掌握。"],
+  ["思维的敏捷性","思维的敏捷性是思维品质之一，表现为善于迅速发现问题、及时作出判断和解决问题。培养思维敏捷性要加强基础训练，提高反应速度，在限时练习中锻炼快速思考的能力，提高思维效率和思维质量，促进智力发展。"],
+  ["想象的创造性","想象的创造性是独立创造新形象的能力，是创造活动的基础。培养想象创造性要丰富学生表象，鼓励大胆幻想，开展创造性活动，保护学生的好奇心和求知欲，促进创新精神和实践能力全面发展，提高综合素质。"],
+  ["情感的两极性","情感具有两极性，如喜与悲、爱与恨、满意与不满意。情感两极可以相互转化。教师要引导学生认识情感两极性，学会调节情感，保持积极情感状态，促进身心健康全面发展，提高学生心理素质和健康水平。"],
+  ["意志的独立性","意志的独立性是善于独立思考、自主决定行动的意志品质，与受暗示性相对。培养独立性要鼓励学生独立思考，发表见解，自主完成任务，在实践中锻炼独立行动的能力和责任感，促进学生个性健康发展。"],
+  ["动机的方向","动机的方向是动机指向的目标，决定行动的方向。学习动机方向正确，学习才有意义。教师要引导学生树立正确学习目标，把个人学习与社会需要结合起来，形成持久稳定的学习动力，促进学生努力学习。"],
+  ["能力的迁移","能力的迁移是一种能力对另一种能力的影响，如阅读能力有助于写作能力。教学要利用能力迁移规律，加强基础能力培养，引导学生把已有能力运用到新情境中，促进各种能力协调全面发展，提高综合素质。"],
+  ["性格的稳定性","性格具有相对稳定性，一旦形成不易改变，但也不是一成不变的。培养良好性格要从小抓起，长期坚持，在实践中锻炼。教师要了解学生性格特点，因材施教，促进学生良好性格形成和健康全面发展，提高素质。"],
+  ["学习策略的迁移","学习策略的迁移是把学到的策略运用到新学习情境中。促进策略迁移要教给学生策略原理，提供练习机会，引导学生在不同学科中运用策略，提高自主学习能力和学习效率，学会学习、善于学习，提高学习质量。"],
+  ["课堂提问的技巧","课堂提问要做到：问题明确具体，难易适度；提问面向全体学生；留给学生思考时间；及时评价反馈，鼓励学生大胆回答。巧妙的提问能启发思维，活跃课堂气氛，提高课堂教学效果和学生学习效率，促进发展。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=19, TOTAL_BATCHES=19;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
