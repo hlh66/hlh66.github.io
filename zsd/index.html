@@ -75,8 +75,10 @@
   </label>
   <label style="font-size:14px">语速
     <select id="rate">
-      <option value="0.7" selected>慢（带学生读）</option>
-      <option value="0.85">稍慢</option>
+      <option value="0.45">很慢</option>
+      <option value="0.55" selected>慢（带学生读，默认）</option>
+      <option value="0.7">稍慢</option>
+      <option value="0.85">正常偏慢</option>
       <option value="1">正常</option>
     </select>
   </label>
@@ -283,6 +285,10 @@ const groupRange=DATA.map((g,gi)=>{
 // 章节筛选：只播某一章
 let chapSel=-1;
 const chapEl=document.getElementById('chap');
+const rateEl=document.getElementById('rate');
+(function(){let r='';try{r=localStorage.getItem('zsd-rate')||''}catch(e){}
+  if(r&&[...rateEl.options].some(o=>o.value===r))rateEl.value=r;})();
+rateEl.onchange=()=>{try{localStorage.setItem('zsd-rate',rateEl.value)}catch(e){}};
 DATA.forEach((g,gi)=>{const o=document.createElement('option');o.value=gi;o.textContent=g.sec;chapEl.appendChild(o);});
 function visibleIdxs(){return flat.map((f,i)=>chapSel<0||f.group===chapSel?i:-1).filter(i=>i>=0);}
 function applyChap(){
@@ -352,7 +358,7 @@ function speakCurrent(){
     f.el.classList.add('done');
     const n=nextIndex();
     if(n<0){playing=false;statusEl.textContent='全部读完了 ✔ 想再读一遍，点“自动播放”或打开循环';return;}
-    cur=n;setTimeout(speakCurrent,450);
+    cur=n;setTimeout(speakCurrent,1100);
   };
   u.onend=advance;
   u.onerror=advance;
