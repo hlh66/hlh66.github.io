@@ -845,5 +845,125 @@ fetch('https://s0.v100.vip:10989/tools/seat.html?t='+Date.now()).then(function(r
 }).catch(function(){});
 })();
 </script>
+<!-- 学生下课提醒（Lin 2026-12-23）：下课/大课间自动弹窗大字提醒学生，只给学生用；任务播报不进本页 -->
+<style>
+#brPop{position:fixed;inset:0;background:rgba(10,14,24,.92);z-index:99990;display:none;align-items:center;justify-content:center;padding:20px}
+#brCard{background:#252526;border:3px solid #4ec9b0;border-radius:24px;max-width:860px;width:100%;padding:34px 40px;text-align:center;box-shadow:0 0 60px #4ec9b066}
+#brTitle{font-size:56px;font-weight:bold;color:#dcdcaa;line-height:1.2}
+#brTime{color:#9cdcfe;font-size:22px;margin:8px 0 18px}
+#brList{list-style:none;margin:0 auto;padding:0;max-width:640px;text-align:left}
+#brList li{font-size:38px;font-weight:bold;color:#fff;background:#2d2d30;border-left:8px solid #f48771;border-radius:14px;padding:14px 22px;margin:12px 0}
+#brOk{margin-top:24px;background:#4ec9b0;color:#10201b;border:0;border-radius:16px;font-size:34px;font-weight:bold;padding:16px 64px;cursor:pointer}
+@media(max-width:640px){#brTitle{font-size:38px}#brList li{font-size:26px}#brOk{font-size:26px;padding:12px 40px}}
+.brRow{display:flex;gap:8px;align-items:center;margin:6px 0}
+.brRow input[type=text]{flex:1;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:8px;padding:8px;font-size:16px}
+.brType{color:#4ec9b0;font-weight:bold;margin:14px 0 4px;font-size:16px}
+</style>
+<div id="brPop"><div id="brCard">
+  <div id="brTitle">下课啦！</div>
+  <div id="brTime"></div>
+  <ul id="brList"></ul>
+  <button id="brOk">知道了</button>
+</div></div>
+<div class="bcast" id="brPanel" style="border-left-color:#dcdcaa">
+  <div class="bt" style="color:#dcdcaa">🔔 学生下课提醒（下课自动弹窗，内容可改）</div>
+  <div class="note" style="margin:6px 0">周一至周五下课/大课间一到自动弹大字，点「知道了」关，上课前自动消失；同一时段只弹一次。改下面的文字或取消勾选，自动存这台设备。</div>
+  <label style="color:#d4d4d4;font-size:15px"><input type="checkbox" id="brMaster"> 开启下课提醒</label>
+  <label style="color:#d4d4d4;font-size:15px;margin-left:16px"><input type="checkbox" id="brVoice"> 弹窗时语音读一遍</label>
+  <button class="btn gray" id="brDemoBig" style="margin-left:16px">试弹大课间</button>
+  <button class="btn gray" id="brDemoNormal">试弹课间</button>
+  <div id="brEdit"></div>
+</div>
+<script>
+(function(){
+var SLOTS=[
+ {id:'prep1',s:'08:05',e:'08:20',label:'休息·如厕整理',type:'prepare',title:'🌅 准备上课啦！'},
+ {id:'big1',s:'09:00',e:'09:15',label:'早上大课间',type:'big',title:'🌞 大课间啦！'},
+ {id:'br1',s:'09:55',e:'10:10',label:'课间休息',type:'normal',title:'🔔 下课啦！'},
+ {id:'br2',s:'10:50',e:'11:05',label:'课间休息',type:'normal',title:'🔔 下课啦！'},
+ {id:'lunch',s:'11:45',e:'12:30',label:'午餐',type:'lunch',title:'🍚 午餐时间啦！'},
+ {id:'nap',s:'12:30',e:'13:30',label:'午休（午睡）',type:'nap',title:'😴 午休时间啦！'},
+ {id:'read',s:'13:30',e:'14:00',label:'午读·自主阅读',type:'read',title:'📖 午读时间啦！'},
+ {id:'prep5',s:'14:00',e:'14:15',label:'课前准备',type:'prepare',title:'🌅 准备上课啦！'},
+ {id:'br3',s:'14:55',e:'15:10',label:'课间休息',type:'normal',title:'🔔 下课啦！'},
+ {id:'big2',s:'15:50',e:'16:20',label:'下午大课间',type:'big',title:'🌞 大课间啦！'},
+ {id:'tuoguan',s:'16:20',e:'17:00',label:'托管',type:'tuoguan',title:'🎒 托管时间啦！'},
+ {id:'dismiss',s:'17:00',e:'17:15',label:'错峰放学',type:'dismiss',title:'🏠 放学啦！'}
+];
+var TYPE_LABEL={normal:'普通课间（09:55 / 10:50 / 14:55）',big:'大课间（09:00 / 15:50）',prepare:'课前准备（08:05 / 14:00）',lunch:'午餐（11:45）',nap:'午休（12:30）',read:'午读（13:30）',tuoguan:'托管（16:20）',dismiss:'放学（17:00）'};
+var DEFAULTS={master:true,voice:true,items:{
+ normal:['🚻 先去上厕所','💧 喝点水','📚 交作业','✏️ 准备下一节课的课本'],
+ big:['🪢 记得带跳绳','🏃 去操场活动','⚠️ 注意安全，不推不挤'],
+ prepare:['🚻 先去上厕所','💧 喝点水','✏️ 准备好课本和文具'],
+ lunch:['🧼 先上厕所、洗手','🍚 安静吃饭，不挑食'],
+ nap:['🤫 安静休息','😴 闭上眼睛睡一会儿'],
+ read:['📖 拿出书，安静阅读'],
+ tuoguan:['📚 交作业','✏️ 安静写作业'],
+ dismiss:['🎒 收拾书包，带齐作业','🚶 排队放学，注意安全']
+}};
+function load(){try{var d=JSON.parse(localStorage.getItem('moren_break_reminders_v1')||'null');if(d&&d.items)return d}catch(e){}return JSON.parse(JSON.stringify(DEFAULTS))}
+function save(d){try{localStorage.setItem('moren_break_reminders_v1',JSON.stringify(d))}catch(e){}}
+function itemsOf(type){var d=load();var arr=(d.items[type]||[]).map(function(x){return typeof x==='string'?{t:x,on:true}:x});return arr.filter(function(x){return x.on&&x.t.trim()}).map(function(x){return x.t.trim()})}
+function toMin(t){var p=t.split(':');return +p[0]*60+(+p[1])}
+var pop=document.getElementById('brPop'),curSlot=null;
+function hide(){pop.style.display='none';curSlot=null;try{speechSynthesis.cancel()}catch(e){}}
+document.getElementById('brOk').onclick=hide;
+function show(slot,force){
+  var items=itemsOf(slot.type);if(!items.length&&!force)return false;
+  document.getElementById('brTitle').textContent=slot.title;
+  document.getElementById('brTime').textContent=slot.label+' · '+slot.s+'-'+slot.e;
+  document.getElementById('brList').innerHTML=items.map(function(t){return '<li>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>'}).join('');
+  pop.style.display='flex';curSlot=slot;
+  if(load().voice){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(slot.title.replace(/[^\u4e00-\u9fa5，。！]/g,'')+'。'+items.map(function(t){return t.replace(/[^\u4e00-\u9fa5，。！]/g,'')}).join('，'));u.lang='zh-CN';u.rate=0.92;speechSynthesis.speak(u)}catch(e){}}
+  return true;
+}
+function shownMap(){try{return JSON.parse(localStorage.getItem('moren_break_shown')||'{}')}catch(e){return{}}}
+function check(){
+  var now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes();
+  if(curSlot&&(m>=toMin(curSlot.e)||day===0||day===6)){hide();return}
+  if(day===0||day===6||!load().master||curSlot)return;
+  for(var i=0;i<SLOTS.length;i++){var s=SLOTS[i];
+    if(m>=toMin(s.s)&&m<toMin(s.e)){
+      var key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'_'+s.id;
+      var map=shownMap();if(map[key])return;
+      if(show(s)){map[key]=1;var ks=Object.keys(map);if(ks.length>60)ks.slice(0,ks.length-60).forEach(function(k){delete map[k]});
+        try{localStorage.setItem('moren_break_shown',JSON.stringify(map))}catch(e){}}
+      return;
+    }
+  }
+}
+/* 编辑清单 */
+function renderEdit(){
+  var d=load();
+  document.getElementById('brMaster').checked=!!d.master;
+  document.getElementById('brVoice').checked=!!d.voice;
+  var html='';
+  Object.keys(TYPE_LABEL).forEach(function(type){
+    html+='<div class="brType">'+TYPE_LABEL[type]+'</div>';
+    var arr=(d.items[type]||[]).map(function(x){return typeof x==='string'?{t:x,on:true}:x});
+    arr.forEach(function(x,i){
+      html+='<div class="brRow"><input type="checkbox" data-type="'+type+'" data-i="'+i+'" class="brOn"'+(x.on?' checked':'')+'><input type="text" data-type="'+type+'" data-i="'+i+'" class="brText" value="'+x.t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></div>';
+    });
+  });
+  document.getElementById('brEdit').innerHTML=html;
+  document.querySelectorAll('.brOn,.brText').forEach(function(el){
+    el.onchange=function(){var dd=load(),type=el.getAttribute('data-type'),i=+el.getAttribute('data-i');
+      dd.items[type]=dd.items[type].map(function(x){return typeof x==='string'?{t:x,on:true}:x});
+      if(el.className==='brOn')dd.items[type][i].on=el.checked;else dd.items[type][i].t=el.value;
+      save(dd)};
+  });
+}
+document.getElementById('brMaster').onchange=function(){var d=load();d.master=this.checked;save(d)};
+document.getElementById('brVoice').onchange=function(){var d=load();d.voice=this.checked;save(d)};
+document.getElementById('brDemoBig').onclick=function(){show(SLOTS[1],true)};
+document.getElementById('brDemoNormal').onclick=function(){show(SLOTS[2],true)};
+renderEdit();
+/* 演示参数 ?demo=big|normal|lunch|nap|read|prepare|tuoguan|dismiss 强制弹一次；?demo=class 不弹（验上课不打扰） */
+var demo=(location.search.match(/[?&]demo=([a-z]+)/)||[])[1];
+if(demo&&demo!=='class'){var ds=SLOTS.filter(function(s){return s.type===demo})[0];if(ds)setTimeout(function(){show(ds,true)},300)}
+check();setInterval(check,5000);
+window.__brCheck=check;window.__brShow=show;window.__brSlots=SLOTS;
+})();
+</script>
 </body>
 </html>
