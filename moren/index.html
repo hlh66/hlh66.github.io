@@ -383,9 +383,9 @@ makeQ();
 </script>
 <!-- AI悬浮球：按一下说话，语音识别+语音回复；API入口自己加，key只存本机浏览器 -->
 <style>
-#aiBall{position:fixed;right:22px;bottom:108px;width:46px;height:46px;opacity:.85;border-radius:50%;background:#0e639c;color:#fff;font-size:21px;border:2px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9998;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#aiBall{position:fixed;right:94px;bottom:108px;width:64px;height:64px;border-radius:50%;background:#0e639c;color:#fff;font-size:30px;border:3px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #aiBall.listening{background:#c0392b;border-color:#ffb3ab}
-#aiPanel{position:fixed;right:18px;bottom:164px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
+#aiPanel{position:fixed;right:18px;bottom:186px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
 #aiHead{background:#1e1e1e;padding:10px 14px;color:#4fc1ff;font-weight:bold;display:flex;justify-content:space-between}
 #aiLog{padding:12px;overflow-y:auto;font-size:16px;line-height:1.6;min-height:120px}
 #aiLog .me{color:#9cdcfe}#aiLog .ai{color:#b5cea8}
@@ -398,13 +398,13 @@ makeQ();
 #talkBtn.rec{background:linear-gradient(180deg,#e74c3c,#c0392b);border-color:#ffb3ab}
 #talkBtn small{display:block;font-size:14px;font-weight:normal;opacity:.9;margin-top:2px}
 #talkLevel{position:absolute;left:0;bottom:0;height:7px;width:0;background:#ffe066;transition:width .08s}
-#talkPop{display:none;position:fixed;right:16px;bottom:108px;width:min(520px,94vw);max-height:62vh;overflow-y:auto;background:rgba(37,37,38,.97);color:#fff;border:3px solid #4fc1ff;border-radius:18px;z-index:10001;padding:22px 24px;box-shadow:0 10px 36px rgba(0,0,0,.7);font-family:"Microsoft YaHei",sans-serif}
+#talkPop{display:none;position:fixed;right:16px;bottom:186px;width:min(520px,94vw);max-height:62vh;overflow-y:auto;background:rgba(37,37,38,.97);color:#fff;border:3px solid #4fc1ff;border-radius:18px;z-index:10001;padding:22px 24px;box-shadow:0 10px 36px rgba(0,0,0,.7);font-family:"Microsoft YaHei",sans-serif}
 #talkPopText{font-size:30px;line-height:1.55;font-weight:bold;white-space:pre-wrap;word-break:break-word}
 #talkPopClose{position:absolute;top:8px;right:12px;background:none;border:0;color:#9a9a9a;font-size:24px;cursor:pointer}
 @media(max-width:640px){#talkBtn{width:min(190px,52vw);height:72px;font-size:24px}#talkPopText{font-size:25px}}
 #aiCfg input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0}
 </style>
-<button id="aiBall" title="AI设置面板（一般不用点）">⚙</button>
+<button id="aiBall" title="AI对话：点一下开面板（长按/点按/定时、⚙API设置），长按圆圈直接说话松开发送">🎤</button>
 <button id="talkBtn" title="按住说话，松开发送">🎤 按住说话<small>松开就发送，不用设置</small><span id="talkLevel"></span></button>
 <div id="talkPop"><button id="talkPopClose">✕</button><div id="talkPopText"></div></div>
 <div id="aiPanel">
@@ -709,8 +709,8 @@ window.speak=show;
 </script>
 <!-- 播报悬浮按钮(与AI球分开)+多API管理 -->
 <style>
-#bcastBall{position:fixed;right:18px;bottom:94px;width:64px;height:64px;border-radius:50%;background:#7a3a1f;color:#fff;font-size:28px;border:3px solid #ce9178;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999}
-#bcastPanel{position:fixed;right:18px;bottom:168px;width:min(380px,92vw);max-height:70vh;overflow-y:auto;display:none;background:#252526;color:#d4d4d4;border:1px solid #ce9178;border-radius:14px;z-index:9999;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#bcastBall{position:fixed;right:18px;bottom:108px;width:64px;height:64px;border-radius:50%;background:#7a3a1f;color:#fff;font-size:28px;border:3px solid #ce9178;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999}
+#bcastPanel{position:fixed;right:18px;bottom:186px;width:min(380px,92vw);max-height:70vh;overflow-y:auto;display:none;background:#252526;color:#d4d4d4;border:1px solid #ce9178;border-radius:14px;z-index:9999;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #bcastPanel input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:10px;margin:6px 0;font-size:16px}
 .bpBtn{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:3px}
 #apiList div{border:1px solid #3c3c3c;border-radius:8px;padding:8px;margin:6px 0}
