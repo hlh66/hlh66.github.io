@@ -413,7 +413,7 @@ makeQ();
 </script>
 <!-- AI悬浮球：按一下说话，语音识别+语音回复；API入口自己加，key只存本机浏览器 -->
 <style>
-#aiBall{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#0e639c;color:#fff;font-size:30px;border:3px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999}
+#aiBall{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#0e639c;color:#fff;font-size:30px;border:3px solid #4fc1ff;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;z-index:9999;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #aiBall.listening{background:#c0392b;border-color:#ffb3ab}
 #aiPanel{position:fixed;right:18px;bottom:94px;width:min(380px,92vw);max-height:70vh;display:none;flex-direction:column;background:#252526;color:#d4d4d4;border:1px solid #4fc1ff;border-radius:14px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:"Microsoft YaHei",sans-serif}
 #aiHead{background:#1e1e1e;padding:10px 14px;color:#4fc1ff;font-weight:bold;display:flex;justify-content:space-between}
@@ -426,10 +426,10 @@ makeQ();
 #aiModes{display:flex;gap:6px;padding:8px 10px 0}#aiModes button{flex:1;height:48px;border-radius:10px;border:2px solid #3c3c3c;background:#1e1e1e;color:#9a9a9a;font-size:17px;font-weight:bold;cursor:pointer}#aiModes button.on{background:#0e639c;border-color:#4fc1ff;color:#fff}#aiModeHint{padding:6px 12px 0;color:#d29922;font-size:14px;text-align:center}
 #aiCfg input{width:100%;box-sizing:border-box;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0}
 </style>
-<button id="aiBall" title="AI对话：点开，再按麦克风说话">🎤</button>
+<button id="aiBall" title="AI对话：点一下开面板，长按圆圈直接说话松开发送">🎤</button>
 <div id="aiPanel">
   <div id="aiHead"><span>🤖 AI对话</span><span><button class="aiBtn" id="aiCfgBtn">⚙ API</button> <button class="aiBtn" id="aiClose">✕</button></span></div>
-  <div id="aiLog"><div class="ai">AI：点下面麦克风说话，或打字发给我，我会语音回复。</div></div>
+  <div id="aiLog"><div class="ai">AI：长按右下角圆圈或下面麦克风说话，松开就发送，我会语音回复；也可以打字。</div></div>
   <div id="aiCfg">
     默认走 Agnes 3.0（新加坡，平板后端代理，key不在网页里）。<select id="aiChannel" style="width:100%;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:6px;padding:8px;margin:4px 0"><option value="agnes-3.0-flash">Agnes 3.0（新加坡）</option><option value="agnes-2.0-flash">Agnes 2.0（备选）</option><option value="nvidia-glm-5.3-flash">NVIDIA GLM（免费备选）</option><option value="free">免费通道</option><option value="custom">我填的API（下面）</option></select>要加自己的 API 就填这里，key 只存在这台设备的浏览器里，不上传：
     <input id="aiEndpoint" placeholder="API地址，如 https://api.deepseek.com/v1/chat/completions">
@@ -438,7 +438,7 @@ makeQ();
     <button class="aiBtn" id="aiCfgSave">保存到本机</button>
   </div>
   <div id="aiModes"><button data-mode="hold">✋ 长按</button><button data-mode="tap">👆 点按</button><button data-mode="timer">⏱️ 定时</button></div>
-  <div id="aiModeHint">按住下面麦克风说话，松开就发送</div>
+  <div id="aiModeHint">按住下面麦克风说话，松开就发送</div><div style="padding:6px 10px 0;color:#9a9a9a;font-size:14px">🎧 转文字：<select id="aiSttEngine" style="background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px;padding:6px"><option value="xiaozhi" selected>小智转文字（推荐）</option><option value="browser">浏览器识别（备选）</option></select></div>
   <div id="aiRow">
     <button class="aiBtn" id="aiMic" style="touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">🎤 按住说话</button><select id="aiAutoStop" title="定时秒数" style="background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:8px"><option value="5">5秒</option><option value="10">10秒</option><option value="15" selected>15秒</option><option value="30">30秒</option><option value="60">60秒</option></select>
     <input id="aiText" placeholder="打字也可以">
@@ -501,6 +501,9 @@ document.getElementById('aiSend').onclick=function(){var t=document.getElementBy
 document.getElementById('aiText').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('aiSend').click()});
 /* 语音识别：点一下开始、再点停止发送；长按松开发送 */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,finalText='',pressT=0;
+var sttEngine=localStorage.getItem('voiceSttEngine')||'xiaozhi';
+var sttSel=document.getElementById('aiSttEngine');if(sttSel){sttSel.value=sttEngine;sttSel.onchange=function(){sttEngine=sttSel.value;localStorage.setItem('voiceSttEngine',sttEngine)}}
+var mediaRec=null,recChunks=[],recStream=null;
 var mic=document.getElementById('aiMic');
 var voiceMode=localStorage.getItem('voiceBtnMode')||'hold';
 var MODE_HINT={hold:'按住下面麦克风说话，松开就发送，想说多久说多久',tap:'点一下麦克风开始，说完再点一下发送',timer:'点一下开始，到设定秒数自动发送'};
@@ -513,6 +516,7 @@ function setMode(m){voiceMode=m;localStorage.setItem('voiceBtnMode',m);
   if(!listening)mic.textContent=MODE_BTN[m];}
 document.querySelectorAll('#aiModes button').forEach(function(b){b.onclick=function(){setMode(b.dataset.mode)}});
 function startRec(){
+  if(sttEngine==='xiaozhi'){startRecord();return}
   if(!SR){add('ai','AI：这个浏览器不支持语音识别，用 Chrome/Edge，或打字。');return}
   rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=true;finalText='';
   rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;finalText=s;document.getElementById('aiText').value=s};
@@ -526,9 +530,42 @@ function startRec(){
       autoTimer2=setTimeout(function(){if(listening)stopRec(true)},sec2*1000);}
   }catch(e){}
 }
+async function startRecord(){
+  listening=true;
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+  catch(e){listening=false;mic.textContent=MODE_BTN[voiceMode];add('ai','AI：麦克风没授权，请允许麦克风（要用 https 打开）。');return}
+  if(!listening){recStream.getTracks().forEach(function(x){x.stop()});recStream=null;return}
+  recChunks=[];try{mediaRec=new MediaRecorder(recStream)}catch(e){mediaRec=null}
+  if(!mediaRec){recStream.getTracks().forEach(function(x){x.stop()});add('ai','AI：这个浏览器不支持录音，切浏览器识别或打字。');return}
+  listenStart=Date.now();ball.classList.add('listening');finalText='';
+  tickTimer=setInterval(function(){var sec=Math.floor((Date.now()-listenStart)/1000);
+    mic.textContent=voiceMode==='hold'?('🔴 '+sec+'秒 松开发送'):voiceMode==='tap'?('🔴 '+sec+'秒 再点发送'):('🔴 听…定时发送')},500);
+  mic.textContent='🔴 0秒';
+  if(voiceMode==='timer'){var sec2=parseInt(document.getElementById('aiAutoStop').value,10)||15;
+    autoTimer2=setTimeout(function(){if(listening)stopRec(true)},sec2*1000)}
+  mediaRec.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
+  mediaRec.onstop=async function(){
+    var blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});recChunks=[];
+    if(recStream){recStream.getTracks().forEach(function(x){x.stop()});recStream=null}
+    if(blob.size<2000){add('ai','AI：没听清，再说一次。');return}
+    add('ai','AI：🎧 小智转文字中…');
+    try{
+      var r=await fetch('https://s0.v100.vip:10989/api/stt',{method:'POST',headers:{'Content-Type':blob.type||'audio/webm'},body:blob});
+      var j=await r.json();
+      if(j.ok&&j.text){var engName={'xiaozhi':'小智','local-sensevoice':'平板本地兜底','groq-whisper':'Groq兜底','siliconflow-sensevoice':'硅基兜底'}[j.engine]||j.engine;log.lastChild.textContent='🎧('+engName+') '+j.text;askAI(j.text)}
+      else{sttEngine='browser';if(sttSel)sttSel.value='browser';localStorage.setItem('voiceSttEngine','browser');log.lastChild.textContent='AI：'+(j.error||'没听清')+' 已自动切浏览器识别，再按一次说。';}
+    }catch(e){sttEngine='browser';if(sttSel)sttSel.value='browser';localStorage.setItem('voiceSttEngine','browser');log.lastChild.textContent='AI：转文字没连上，已自动切浏览器识别，再按一次说。'}
+  };
+  mediaRec.start(250);
+}
 function clearTimers2(){if(tickTimer)clearInterval(tickTimer);if(autoTimer2)clearTimeout(autoTimer2);tickTimer=autoTimer2=null}
 function stopRec(send){
   listening=false;clearTimers2();mic.textContent=MODE_BTN[voiceMode];ball.classList.remove('listening');
+  if(sttEngine==='xiaozhi'){
+    if(mediaRec&&mediaRec.state!=='inactive'){try{mediaRec.stop()}catch(e){}}
+    else if(send)add('ai','AI：没听清，再说一次。');
+    return;
+  }
   if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null}
   var t=(finalText||document.getElementById('aiText').value).trim();
   if(send&&t){document.getElementById('aiText').value='';setTimeout(function(){askAI(t)},300)}
@@ -544,7 +581,24 @@ mic.addEventListener('pointercancel',function(){if(voiceMode==='hold'&&listening
 mic.addEventListener('contextmenu',function(e){e.preventDefault()});
 mic.addEventListener('selectstart',function(e){e.preventDefault()});
 setMode(voiceMode);
-ball.addEventListener('dblclick',function(){panel.style.display='flex'});
+/* 悬浮圆圈本身：点一下开/关面板；长按(>400ms)直接录音，松开发送（与面板麦克风同一套三模式） */
+var ballHoldT=null,ballHolding=false,ballSuppressClick=false;
+ball.onclick=function(){if(ballSuppressClick){ballSuppressClick=false;return}
+  panel.style.display=panel.style.display==='flex'?'none':'flex'};
+ball.addEventListener('pointerdown',function(e){e.preventDefault();
+  try{ball.setPointerCapture(e.pointerId)}catch(err){}
+  ballHolding=false;
+  ballHoldT=setTimeout(function(){ballHolding=true;ballSuppressClick=true;
+    panel.style.display='flex';
+    if(!listening)startRec();
+  },400);});
+function ballRelease(){if(ballHoldT){clearTimeout(ballHoldT);ballHoldT=null}
+  if(ballHolding){ballHolding=false;
+    if(voiceMode==='hold'&&listening)stopRec(true);}}
+ball.addEventListener('pointerup',function(e){e.preventDefault();ballRelease()});
+ball.addEventListener('pointercancel',ballRelease);
+ball.addEventListener('contextmenu',function(e){e.preventDefault()});
+ball.addEventListener('selectstart',function(e){e.preventDefault()});
 })();
 </script>
 <!-- 两侧利用：左栏学习、右栏工具，宽屏显示 -->
