@@ -1005,5 +1005,24 @@ window.__ptBeep=function(v){try{window.__ptAC=window.__ptAC||new(window.AudioCon
  notes.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';
  g.gain.setValueAtTime(.25,AC.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.01,AC.currentTime+i*.12+.25);
  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.12);o.stop(AC.currentTime+i*.12+.3)});}catch(e){}};
-</script></body>
+</script><div id="morenLock" style="position:fixed;inset:0;background:#0d1117;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#e6edf3;font-family:sans-serif">
+ <h1>🔒 输入班级密码</h1><div>输入二1或二4密码，这台电脑就锁定那个班</div>
+ <input id="morenPw" type="password" style="font-size:22px;padding:12px;border-radius:10px;text-align:center">
+ <button onclick="morenUnlock()" style="font-size:20px;padding:12px 34px;border-radius:10px;background:#238636;color:#fff;border:0">进入</button>
+ <div id="morenPwMsg" style="color:#f97583"></div></div>
+ <script>
+ var MOREN_PW={'1':'6cf713e83ca48f8a190b07af39303ea10884872d491f8d0c2056907fc2a26bad','4':'62c488bbaded8ff5903a5b55b345a49d74385768c7e5601aa5d0b6126dd694b5'};
+ async function morenHash(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ async function morenUnlock(){var h=await morenHash(document.getElementById('morenPw').value);
+  for(var c in MOREN_PW)if(h===MOREN_PW[c]){localStorage.setItem('moren_class_lock',c);applyMorenLock();return}
+  document.getElementById('morenPwMsg').textContent='密码不对'}
+ function applyMorenLock(){var c=localStorage.getItem('moren_class_lock');
+  if(!c){document.getElementById('morenLock').style.display='flex';return}
+  document.getElementById('morenLock').style.display='none';document.body.classList.add('lock'+c);
+  var other=c==='1'?'二4':'二1';
+  document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf(other)>=0)a.style.display='none'});
+ }
+ document.addEventListener('DOMContentLoaded',applyMorenLock);
+ </script>
+ <style>body.lock1 [data-cls="4"],body.lock4 [data-cls="1"]{display:none!important}</style></body>
 </html>
