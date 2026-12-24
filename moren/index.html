@@ -75,19 +75,6 @@
 <div class="cards" id="cards"></div>
 
 
-<div class="bcast">
-  <div class="bt">📢 播报</div>
-  <div id="bcastText">给学生用的播报：在下面填一句，点播报读给学生听。</div>
-  <input type="text" id="bcastInput" placeholder="手动填写播报内容，填好点播报">
-  <button class="btn" id="bcastSay">播报</button>
-  <button class="btn gray" id="bcastStop">停止</button>
-  <span id="bcastSound" style="color:#6a9955;font-size:14px">🔊 默认播报</span>
-  <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
-</div>
-<details class="bcast" style="border-left-color:#c586c0"><summary style="cursor:pointer;color:#c586c0">🕘 播报历史（点开看）</summary>
-  <div id="bcastHistory" style="margin-top:8px;font-size:15px;line-height:1.7;color:#d4d4d4">暂无播报记录</div>
-  <button class="btn gray" id="bcastHistoryClear">清空历史</button>
-</details>
 <div class="grid3">
   <div class="panel"><h3>🧮 数学小问题</h3>
     <div class="bigq" id="dailyQ">—</div>
@@ -151,6 +138,19 @@ document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel
 .stu:hover{border-color:#4ec9b0}.stu .nm{font-size:15px}.stu .pt{font-size:24px;color:#4ec9b0;font-weight:bold}
 .stu.top{border-color:#dcdcaa;background:#33301f}
 </style>
+<div class="bcast">
+  <div class="bt">📢 播报</div>
+  <div id="bcastText">给学生用的播报：在下面填一句，点播报读给学生听。</div>
+  <input type="text" id="bcastInput" placeholder="手动填写播报内容，填好点播报">
+  <button class="btn" id="bcastSay">播报</button>
+  <button class="btn gray" id="bcastStop">停止</button>
+  <span id="bcastSound" style="color:#6a9955;font-size:14px">🔊 默认播报</span>
+  <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
+</div>
+<details class="bcast" style="border-left-color:#c586c0"><summary style="cursor:pointer;color:#c586c0">🕘 播报历史（点开看）</summary>
+  <div id="bcastHistory" style="margin-top:8px;font-size:15px;line-height:1.7;color:#d4d4d4">暂无播报记录</div>
+  <button class="btn gray" id="bcastHistoryClear">清空历史</button>
+</details>
 <div class="bcast" id="pointsPanel" style="border-left-color:#4ec9b0">
   <div class="bt" style="color:#4ec9b0">🏆 学生积分（点学生加分）</div>
   <div style="margin-top:8px">
