@@ -75,7 +75,16 @@
 <div class="cards" id="cards"></div>
 
 
-<div class="grid3">
+<div id="timeStrip" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
+ <script>
+ var PERIODS=[['07:15','07:50','值日','值日生打扫'],['07:50','08:20','早读','大声朗读'],['08:20','09:00','第1节','上课'],['09:00','09:30','大课间','带跳绳、活动'],['09:30','10:10','第2节','上课'],['10:10','10:25','课间','上厕所、交作业'],['10:25','11:05','第3节','上课'],['11:05','11:20','课间','上厕所、交作业'],['11:20','12:00','第4节','上课'],['12:00','12:30','午餐','吃饭'],['12:30','13:30','午休','安静休息'],['13:30','14:00','午读','自主阅读'],['14:15','14:55','第5节','上课'],['14:55','15:10','眼保健操','做眼保健操'],['15:10','15:50','第6节','上课'],['15:50','16:20','大课间','活动'],['16:20','17:00','托管1','托管'],['17:15','18:00','托管2','托管']];
+ function renderStrip(){var now=new Date(),m=now.getHours()*60+now.getMinutes();
+  document.getElementById('timeStrip').innerHTML=PERIODS.map(function(x){
+   var s=+x[0].slice(0,2)*60+ +x[0].slice(3),e=+x[1].slice(0,2)*60+ +x[1].slice(3);
+   var cur=m>=s&&m<e;
+   return '<div style="padding:8px 10px;border-radius:10px;background:#252526;color:#d4d4d4;font-size:15px;'+(cur?'border:3px solid #f85149;font-weight:700':'border:1px solid #3c3c3c')+'">'+x[0]+' '+x[2]+(cur?'<br>👉 现在：'+x[3]:'')+'</div>'}).join('')}
+ document.addEventListener('DOMContentLoaded',function(){renderStrip();setInterval(renderStrip,30000)});
+ </script><div class="grid3">
   <div class="panel"><h3>🧮 数学小问题</h3>
     <div class="bigq" id="dailyQ">—</div>
     <div style="text-align:center"><button class="btn" id="qAnswer">看答案</button> <button class="btn gray" id="qNew">换一题</button></div>
