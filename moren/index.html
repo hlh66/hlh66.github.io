@@ -84,16 +84,11 @@
   <span id="bcastSound" style="color:#6a9955;font-size:14px">🔊 默认播报</span>
   <label style="color:#808080;font-size:14px"><input type="checkbox" id="bcastLoop"> 循环播报</label>
 </div>
-<div class="bcast" style="border-left-color:#c586c0">
-  <div class="bt" style="color:#c586c0">🕘 播报历史（留着，点一条重播）</div>
+<details class="bcast" style="border-left-color:#c586c0"><summary style="cursor:pointer;color:#c586c0">🕘 播报历史（点开看）</summary>
   <div id="bcastHistory" style="margin-top:8px;font-size:15px;line-height:1.7;color:#d4d4d4">暂无播报记录</div>
   <button class="btn gray" id="bcastHistoryClear">清空历史</button>
-</div>
+</details>
 <div class="grid3">
-  <div class="panel"><h3>📚 数学作业</h3>
-    <div style="color:#4ec9b0">二1班</div><textarea id="hw1" placeholder="二1班今日数学作业，写了自动保存"></textarea>
-    <div style="color:#4ec9b0;margin-top:8px">二4班</div><textarea id="hw4" placeholder="二4班今日数学作业，写了自动保存"></textarea>
-  </div>
   <div class="panel"><h3>🧮 数学小问题</h3>
     <div class="bigq" id="dailyQ">—</div>
     <div style="text-align:center"><button class="btn" id="qAnswer">看答案</button> <button class="btn gray" id="qNew">换一题</button></div>
@@ -101,6 +96,11 @@
       <a href="https://hlh66.github.io/zsd/" target="_blank">知识点朗读</a>
       <a href="https://hlh66.github.io/kd/" target="_blank">课本跟读</a>
     </div>
+  </div>
+
+  <div class="panel"><h3>📚 数学作业</h3>
+    <div style="color:#4ec9b0">二1班</div><textarea id="hw1" placeholder="二1班今日数学作业，写了自动保存"></textarea>
+    <div style="color:#4ec9b0;margin-top:8px">二4班</div><textarea id="hw4" placeholder="二4班今日数学作业，写了自动保存"></textarea>
   </div>
   <div class="panel"><h3>🎮 游戏与学习导航</h3>
     <div class="links"><a href="https://s0.v100.vip:10989/tools/zuoye/er1.html">二1作业登记</a><a href="https://s0.v100.vip:10989/tools/zuoye/er4.html">二4作业登记</a><a href="https://s0.v100.vip:10989/tools/shitu/er1.html">二1师徒结对</a><a href="https://s0.v100.vip:10989/tools/shitu/er4.html">二4师徒结对</a>
