@@ -1032,7 +1032,7 @@ window.__ptBeep=function(v){try{window.__ptAC=window.__ptAC||new(window.AudioCon
   for(var c in MOREN_PW)if(h===MOREN_PW[c]){localStorage.setItem('moren_class_lock',c);applyMorenLock();return}
   document.getElementById('morenPwMsg').textContent='密码不对'}
  function applyMorenLock(){var c=localStorage.getItem('moren_class_lock');
-  if(!c){document.getElementById('morenLock').style.display='flex';return}
+  if(!c){c='1';localStorage.setItem('moren_class_lock','1')}
   document.getElementById('morenLock').style.display='none';document.body.classList.add('lock'+c);
   var other=c==='1'?'二4':'二1';
   document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf(other)>=0)a.style.display='none'});
