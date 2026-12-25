@@ -84,12 +84,14 @@
    var cur=m>=s&&m<e;
    return '<div style="padding:8px 10px;border-radius:10px;background:#252526;color:#d4d4d4;font-size:15px;'+(cur?'border:3px solid #f85149;font-weight:700':'border:1px solid #3c3c3c')+'">'+x[0]+' '+x[2]+(cur?'<br>👉 现在：'+x[3]:'')+'</div>'}).join('')}
  document.addEventListener('DOMContentLoaded',function(){renderStrip();setInterval(renderStrip,30000)});
- </script><div id="moduleRow" class="links" style="margin:10px 0">
+ </script><div class="links"><a href="#" onclick="switchClass('1');return false">二1班</a><a href="#" onclick="switchClass('4');return false">二4班</a><a href="#" onclick="switchClass('both');return false">两班</a></div>
+ <script>function switchClass(c){localStorage.setItem('moren_class_lock',c);location.reload()}</script>
+ <div id="moduleRow" class="links" style="margin:10px 0">
  <a href="#" onclick="goClass('points');return false">⭐ 学生积分</a>
  <a href="#" onclick="goClass('shitu');return false">🤝 师徒结对</a>
  <a href="#" onclick="goClass('zuoye');return false">📚 作业提交</a></div>
  <script>function goClass(kind){var c=localStorage.getItem('moren_class_lock');
-  if(!c){alert('先输入班级密码');applyMorenLock();return}
+  if(!c||c==='both'){c='1'}
   location.href='https://s0.v100.vip:10989/tools/'+kind+'/er'+c+'.html'}</script><div class="grid3">
   <div class="panel"><h3>🧮 数学小问题</h3>
     <div class="bigq" id="dailyQ">—</div>
@@ -1032,10 +1034,9 @@ window.__ptBeep=function(v){try{window.__ptAC=window.__ptAC||new(window.AudioCon
   for(var c in MOREN_PW)if(h===MOREN_PW[c]){localStorage.setItem('moren_class_lock',c);applyMorenLock();return}
   document.getElementById('morenPwMsg').textContent='密码不对'}
  function applyMorenLock(){var c=localStorage.getItem('moren_class_lock');
-  if(!c){c='1';localStorage.setItem('moren_class_lock','1')}
+  if(!c){c='both';localStorage.setItem('moren_class_lock','both')}
   document.getElementById('morenLock').style.display='none';document.body.classList.add('lock'+c);
-  var other=c==='1'?'二4':'二1';
-  document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf(other)>=0)a.style.display='none'});
+  if(c!=='both'){var other=c==='1'?'二4':'二1';document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf(other)>=0)a.style.display='none'})}
  }
  document.addEventListener('DOMContentLoaded',applyMorenLock);
  </script>
