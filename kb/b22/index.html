@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-26 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"四十三、教育学 · 第二十二批必背", items:[
+  ["教育的继承性","教育具有继承性，不同历史时期的教育在内容、方法、制度等方面有传承关系。教育要继承人类优秀文化成果，吸收以往教育经验，同时适应时代发展不断创新，推动教育事业持续进步和健康发展，这是教育发展的客观规律。"],
+  ["基础教育的地位","基础教育是国民教育体系的基石，具有基础性、先导性、全局性。基础教育质量关系民族素质和国家未来，必须优先发展，全面提高质量，为学生终身发展和国家建设打下坚实可靠的基础，必须坚持优先发展战略。"],
+  ["课堂教学的组织","组织课堂教学要合理安排教学环节，调控教学节奏，处理好教与学的关系。教师要精心设计教学过程，灵活运用教学方法，维持课堂秩序，激发学生学习积极性，不断提高课堂教学效率和教学质量，促进学生全面发展。"],
+  ["教学原则的体系","教学原则构成相互联系的体系，包括直观性、启发性、循序渐进、因材施教、巩固性等原则。各原则相互配合，共同指导教学工作。教师要全面理解教学原则体系，灵活运用教学原则，不断提高教学质量。"],
+  ["教学方法的本质","教学方法是为实现教学目标、完成教学任务而采用的方式和手段的总称，是教师教的方法和学生学的方法的统一。教学方法要服务于教学目标，适合教学内容和学生特点，促进学生全面健康发展，提高学生综合素质和实践能力。"],
+  ["德育过程的矛盾","德育过程的基本矛盾是社会向学生提出的道德要求与学生现有品德水平之间的矛盾。德育就是要解决这一矛盾，促进学生品德不断发展。教师要了解学生品德现状，提出恰当要求，引导学生不断进步，提高品德水平。"],
+  ["班集体的特征","班集体具有共同目标、组织机构、行为规范、集体舆论和良好班风等特征。班集体是学生成长的重要环境，对学生品德和个性发展有重要影响。班主任要努力建设优秀班集体，促进学生健康成长和全面发展。"],
+  ["教师威信的形成","教师威信在教育实践中逐步形成，靠高尚品德、渊博学识、精湛教艺和对学生的关爱。教师要以身作则，为人师表，不断提高自身素质，赢得学生尊敬和信任，建立民主和谐的良好师生关系，提高教育教学效果。"],
+  ["学生的主体地位","学生是学习的主体，具有主观能动性。教学要尊重学生主体地位，激发学习兴趣，引导学生主动参与、积极思考、自主学习。教师要发挥主导作用，为学生主体作用的充分发挥创造良好条件，促进学生主动发展。"],
+  ["课程的本质","课程是学校教育的核心，是实现教育目标的载体，包括学科课程、活动课程等。课程本质上是学生获得的全部经验。学校要科学设置课程，丰富课程内容，促进学生核心素养全面发展，不断提高学校教育质量。"],
+  ["教育研究的意义","教育研究有助于揭示教育规律，解决教育实际问题，提高教育质量，促进教师专业发展。教师要积极参与教育研究，把研究与教学结合起来，不断改进教育工作，推动教育改革深入发展，不断提高教育教学质量。"],
+  ["学校与社会的关系","学校是社会的一部分，与社会相互联系、相互影响。学校要服务社会，培养社会需要的人才；社会要支持学校办学，提供资源保障。加强学校与社会联系，有助于形成教育合力，共同促进学生健康成长和全面发展。"]
+ ]},
+ {sec:"四十四、教育心理学 · 第二十二批必背", items:[
+  ["感觉的意义","感觉是认识的开端，是人脑对直接作用于感觉器官的客观事物个别属性的反映。感觉为知觉、记忆、思维提供材料，是学习的基础。教学要丰富学生感知经验，提高感受性，促进学生认识能力和学习能力发展。"],
+  ["注意的意义","注意是心理活动对一定对象的指向和集中，是学习的重要条件。注意集中能提高学习效率，保证学习质量。教师要组织好教学，吸引学生注意，培养学生专心学习的习惯，促进学生学习进步和全面健康发展，不断提高学生综合素质和能力。"],
+  ["记忆的意义","记忆是人脑对过去经验的保持和再现，是学习的基础。没有记忆就没有学习，知识积累离不开记忆。教学要遵循记忆规律，教给学生记忆方法，提高记忆效果，帮助学生牢固掌握所学知识，提高学习效果。"],
+  ["思维的意义","思维是人脑对客观事物本质和规律的反映，是智力的核心。思维能力强，学习效率高，解决问题能力强。教学要重视思维培养，引导学生积极思考，提高思维品质，促进学生智力全面发展，提高综合素质。"],
+  ["想象的意义","想象是人脑对已有表象进行加工改造形成新形象的过程，是创造活动的基础。丰富的想象有助于理解知识，发展创造力。教学要鼓励学生大胆想象，开展创造性活动，培养学生创新精神和实践能力，促进全面发展。"],
+  ["情感的意义","情感是人对客观事物是否符合需要而产生的态度体验，影响学习动机和品德发展。积极情感能促进学习，消极情感会阻碍学习。教师要培养学生积极情感，营造良好情感氛围，促进学生健康成长和品德发展。"],
+  ["意志的意义","意志是人自觉确定目的并支配行动克服困难实现目的的心理过程。坚强意志是学习成功的重要保证。教学要在实践中锻炼学生意志，培养坚持性、自制力等品质，促进学生全面健康发展，提高学生综合素质。"],
+  ["能力的意义","能力是顺利完成活动所必需的心理特征，影响活动效率。能力强，学习效果好，发展潜力大。教学要创造条件让学生在活动中锻炼能力，促进各种能力协调发展，提高学生综合素质和实践能力，为终身发展奠基。"],
+  ["性格的意义","性格是人对现实的稳定态度和习惯化行为方式，是个性的核心。良好性格有助于学习和人际交往，促进健康成长。教师要了解学生性格特点，因材施教，培养学生良好性格品质，促进学生健康成长和全面发展。"],
+  ["学习策略的意义","学习策略能提高学习效率，帮助学生学会学习，培养自主学习能力。掌握学习策略，学生能根据任务选择合适方法，监控学习过程。教师要教给学生学习策略，促进学生终身学习能力和综合素质全面发展。"],
+  ["课堂气氛的意义","课堂气氛是课堂中师生共同营造的心理氛围，影响教学效果和学生学习状态。积极课堂气氛能激发学习兴趣，提高教学效率。教师要营造民主和谐的课堂气氛，促进师生良好互动和学生全面健康发展成长。"],
+  ["心理辅导的意义","心理辅导能帮助学生解决心理困扰，促进心理健康，提高学习效率，培养良好品格。学校要重视心理健康教育，开展心理辅导活动，关注学生心理状态，促进学生身心健康全面发展，不断提高学生心理素质。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=22, TOTAL_BATCHES=22;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+window.addEventListener('load',()=>{ playFrom(0); });
+</script>
+</body>
+</html>
