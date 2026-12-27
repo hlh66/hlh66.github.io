@@ -108,13 +108,13 @@ function speakCurrent(){
   clearMarks(); f.el.classList.add('active');
   f.el.scrollIntoView({behavior:'smooth', block:'center'});
   statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
-  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  const txt='第'+(cur+1)+'条。'+f.t+'。'+f.b; const u=new SpeechSynthesisUtterance(txt);
   u.lang='zh-CN';
   u.rate=parseFloat(document.getElementById('rate').value);
   let wd=null; const myCur=cur; u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ clearTimeout(wd); spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
   u.onerror=()=>{ clearTimeout(wd); if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
   speechSynthesis.speak(u);
-  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, u.text.length*450));
+  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, txt.length*450));
 }
 function playFrom(i){
   speechSynthesis.cancel();
