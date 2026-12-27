@@ -84,7 +84,7 @@ const DATA = [
 const main = document.getElementById('main');
 const statusEl = document.getElementById('status');
 const flat = [];
-const BATCH=19, TOTAL_BATCHES=20;
+const BATCH=19, TOTAL_BATCHES=22;
 const NEXT_URL='/kb/b20/';
 let userStarted=false;
 DATA.forEach(group=>{
@@ -99,7 +99,7 @@ DATA.forEach(group=>{
   });
 });
 
-let cur=-1, playing=false, paused=false;
+let cur=-1, playing=false, paused=false, spokenOk=false, errRetry=0;
 function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
 function speakCurrent(){
   if(cur<0){ return; }
@@ -108,12 +108,13 @@ function speakCurrent(){
   clearMarks(); f.el.classList.add('active');
   f.el.scrollIntoView({behavior:'smooth', block:'center'});
   statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
-  const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
+  const txt='第'+(cur+1)+'条。'+f.t+'。'+f.b; const u=new SpeechSynthesisUtterance(txt);
   u.lang='zh-CN';
   u.rate=parseFloat(document.getElementById('rate').value);
-  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
-  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  let wd=null; const myCur=cur; u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ clearTimeout(wd); spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ clearTimeout(wd); if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
   speechSynthesis.speak(u);
+  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, txt.length*450));
 }
 function playFrom(i){
   speechSynthesis.cancel();
@@ -139,7 +140,10 @@ document.addEventListener('pointerdown',e=>{
   userStarted=true;
   if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
 });
-window.addEventListener('load',()=>{ playFrom(0); });
+setInterval(()=>{ if(playing && !paused && speechSynthesis.speaking) speechSynthesis.resume(); },10000);
+async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ keepAwake(); if(playing && !paused && !speechSynthesis.speaking) speakCurrent(); } });
+window.addEventListener('load',()=>{ keepAwake(); const st=parseInt(new URLSearchParams(location.search||'').get('start')); playFrom(st>0?st-1:0); });
 </script>
 </body>
 </html>
