@@ -84,7 +84,7 @@ const DATA = [
 const main = document.getElementById('main');
 const statusEl = document.getElementById('status');
 const flat = [];
-const BATCH=1, TOTAL_BATCHES=10;
+const BATCH=1, TOTAL_BATCHES=22;
 const NEXT_URL='/kb/b2/';
 let userStarted=false;
 DATA.forEach(group=>{
@@ -99,7 +99,7 @@ DATA.forEach(group=>{
   });
 });
 
-let cur=-1, playing=false, paused=false;
+let cur=-1, playing=false, paused=false, spokenOk=false, errRetry=0;
 function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
 function speakCurrent(){
   if(cur<0){ return; }
@@ -111,8 +111,8 @@ function speakCurrent(){
   const u=new SpeechSynthesisUtterance('第'+(cur+1)+'条。'+f.t+'。'+f.b);
   u.lang='zh-CN';
   u.rate=parseFloat(document.getElementById('rate').value);
-  u.onend=()=>{ if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
-  u.onerror=()=>{ if(!userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } if(playing && !paused){ cur++; speakCurrent(); } };
+  u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
   speechSynthesis.speak(u);
 }
 function playFrom(i){
@@ -139,7 +139,10 @@ document.addEventListener('pointerdown',e=>{
   userStarted=true;
   if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
 });
-window.addEventListener('load',()=>{ playFrom(0); });
+setInterval(()=>{ if(playing && !paused && speechSynthesis.speaking) speechSynthesis.resume(); },10000);
+async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ keepAwake(); if(playing && !paused && !speechSynthesis.speaking) speakCurrent(); } });
+window.addEventListener('load',()=>{ keepAwake(); playFrom(0); });
 </script>
 </body>
 </html>
