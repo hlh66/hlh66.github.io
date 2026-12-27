@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f7fb;color:#1f2430;padding-bottom:120px}
+  header{position:sticky;top:0;z-index:10;background:#4338ca;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .controls{position:sticky;top:76px;z-index:10;background:#eef2ff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #dbe2ff}
+  button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer;background:#4338ca;color:#fff}
+  button.sec{background:#fff;color:#4338ca;border:1.5px solid #4338ca}
+  button:active{transform:scale(.97)}
+  select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #b6c0f5;background:#fff}
+  #status{font-size:13px;color:#4338ca;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:10px 12px}
+  h2.sec-title{font-size:17px;margin:22px 4px 8px;color:#3730a3}
+  .item{background:#fff;border:2px solid #e5e7f5;border-radius:14px;padding:13px 15px;margin:9px 0;cursor:pointer;transition:all .2s}
+  .item .t{font-size:16.5px;font-weight:700;line-height:1.45}
+  .item .b{font-size:15px;line-height:1.75;color:#374151;margin-top:5px}
+  .item .n{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;font-size:12px;padding:1px 7px;margin-right:7px;vertical-align:2px}
+  .item.active{border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+  .item.done{opacity:.62}
+  .tip{font-size:13px;color:#6b7280;margin:8px 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 考编知识点播报</h1>
+  <p>共 24 条 · 2026-12-27 · <a href="/kb/" style="color:#fff">← 回目录</a></p>
+</header>
+<div class="controls">
+  <button id="btnPlay">▶ 从头连读</button>
+  <button id="btnPause" class="sec">⏸ 暂停</button>
+  <button id="btnStop" class="sec">⏹ 停止</button>
+  <label style="font-size:14px">语速
+    <select id="rate">
+      <option value="0.85">慢一点</option>
+      <option value="1" selected>正常</option>
+      <option value="1.15">快一点</option>
+      <option value="1.3">更快</option>
+    </select>
+  </label>
+  <span id="status">准备就绪，点任意一条就能听</span>
+</div>
+<main id="main"></main>
+<p class="tip" style="max-width:820px;margin:14px auto;padding:0 12px">小提示：打开页面会自动循环播报——一条播完自动下一条，本批播完自动跳下一批，最后一批播完回到第一批。如果没声音，点任意一条就会开始。</p>
+
+<script>
+const DATA = [
+{sec:"四十五、综合素质与教育学 · 第二十三批必背", items:[
+  ["义务教育法的核心规定","义务教育实行免试就近入学，学校不得分设重点班和非重点班，不得开除学生，不得收取学费杂费。适龄儿童年满六周岁入学，条件不具备地区可推迟到七周岁。教师平均工资水平不低于当地公务员。易错点：免试不等于免学费之外的所有费用仍可乱收，严禁。"],
+  ["教师法的权利与义务","教师权利有教育教学、科学研究、指导评价学生、按时获取工资报酬、参与学校民主管理、参加进修培训六项。义务有遵纪守法、贯彻方针、品德教育、爱护尊重学生、制止有害行为、提高业务水平六项。口诀：权利记教科研评薪管训，义务记法方德爱护止进。"],
+  ["学生伤害事故的处理原则","学生伤害事故按过错责任处理：学校有过错承担相应责任，学生或监护人有过错承担相应责任，第三方过错由第三方承担。学校已尽教育管理职责、无过错的不担责。处理要及时救助、通知家长、保留证据、协商调解。易错：学校不是只要学生在校受伤就全赔。"],
+  ["教育惩戒的规则与边界","教育惩戒是教师为制止纠正学生不当行为依法采取的教育措施，种类有口头批评、做检讨、增加公益任务、课后教导、暂停集体活动等。严禁体罚变相体罚，严禁辱骂歧视，严禁因学业成绩惩戒，严禁连坐。惩戒后要沟通疏导，学生可申诉。"],
+  ["新时代教师职业行为十项准则","十项准则：坚定政治方向、自觉爱国守法、传播优秀文化、潜心教书育人、关心爱护学生、加强安全防范、坚持言行雅正、秉持公平诚信、坚守廉洁自律、规范从教行为。违反师德实行一票否决，严重者撤销教师资格。口诀按方向守法文化育人爱生安全雅正公平廉洁规范。"],
+  ["新课改教学观的转变","新课改教学观四对转变：从教育者为中心转向学习者为中心，从教会学生知识转向教会学生学习，从重结论轻过程转向重结论更重过程，从关注学科转向关注人。教学是师生交往互动共同发展的过程，教师是组织者引导者合作者。答题抓住以学生发展为本。"],
+  ["文化素养：中国古代科技成就","四大发明：造纸术蔡伦改进、印刷术毕昇活字、火药、指南针。张衡地动仪浑天仪，祖冲之圆周率，张仲景伤寒杂病论，李时珍本草纲目，贾思勰齐民要术，徐光启农政全书，宋应星天工开物，沈括梦溪笔谈。易错：毕昇是活字印刷，雕版印刷更早出现。"],
+  ["文化素养：中外文学名著常识","中国四大名著：三国演义罗贯中、水浒传施耐庵、西游记吴承恩、红楼梦曹雪芹。鲁迅狂人日记阿Q正传，巴金家春秋，老舍骆驼祥子，茅盾子夜。外国：莎士比亚哈姆雷特，托尔斯泰战争与和平，海明威老人与海，雨果巴黎圣母院。作者作品对应是高频选择题。"],
+  ["基本能力：逻辑推理常见题型","逻辑推理常考：概念间关系、直言命题对当关系、假言命题推理、类比推理、图形推理、数字推理。假言命题肯定前件必肯定后件，否定后件必否定前件，否定前件不能推出。类比先找词义逻辑关系再比对选项。做题先翻译条件再逐项排除，不要凭感觉。"],
+  ["基本能力：阅读理解答题方法","阅读理解先读问题再读文章，带着问题定位原文。主旨题抓首尾句和转折词，细节题回原文逐项核对，推断题不能超出原文范围，词义题结合上下文语境。选项中绝对化表述多为陷阱，无中生有、偷换概念、张冠李戴是常见错误类型。"],
+  ["基本能力：信息处理与办公软件","Word重点：字体段落格式、页眉页脚、插入表格图片、查找替换。Excel重点：求和平均等函数、排序筛选、图表制作、单元格引用。PowerPoint重点：幻灯片版式、动画切换、放映设置。快捷键记复制粘贴撤销保存。信息题多考操作步骤顺序。"],
+  ["主题班会课的设计","主题班会设计包括：确定主题贴近学生实际，明确教育目标，设计活动环节如导入讨论分享总结，准备材料分工，预设效果与评价。形式有讨论式、表演式、竞赛式、体验式。原则：针对性、主体性、趣味性、教育性。学生是主体，班主任是组织引导者，不能开成训话课。"]
+ ]},
+ {sec:"四十六、教育心理学 · 第二十三批必背", items:[
+  ["精加工策略与组织策略","精加工策略是把新信息与已有知识联系：记忆术、做笔记、提问、生成性学习、联系实际。组织策略是整合梳理：列提纲、画概念图、归类、做表格。区别：精加工重在加深理解记忆，组织重在结构化。教学中教学生用思维导图属于组织策略，编口诀属于精加工。"],
+  ["复述策略的运用","复述策略包括及时复习、分散复习、过度学习、运用多种感官、尝试回忆、划线圈点。分散复习优于集中复习，过度学习达百分之一百五十效果最佳。复习要及时、经常，先快后慢符合遗忘规律。易错：反复朗读不等于有效复述，尝试回忆提取效果更好。"],
+  ["先行组织者策略","先行组织者是奥苏贝尔提出的、呈现新材料之前提供的引导性材料，比新知识更概括抽象，能在新旧知识间搭桥。分陈述性组织者和比较性组织者，前者提供上位概念，后者辨别新旧异同。它促进有意义接受学习，防止机械记忆，设计时要贴近学生已有认知。"],
+  ["支架式教学","支架式教学源于维果茨基最近发展区和建构主义：教师搭脚手架把复杂任务分解，学生沿支架逐步攀升，能力提高后撤掉支架。环节：搭脚手架、进入情境、独立探索、协作学习、效果评价。支架要适时适度，最终目标是学生独立完成，长期包办不是支架。"],
+  ["发展的关键期与敏感期","关键期是某能力发展最迅速、环境影响最大的时期，错过难以弥补，如语言发展早期。敏感期是儿童对某种刺激特别敏感的时期，蒙台梭利提出感觉、语言、秩序等敏感期。教育要抓住关键期敏感期提供适宜刺激，但不能夸大为错过就无法发展，发展仍有可塑性。"],
+  ["厌学的原因与矫正","厌学原因：学习基础差跟不上、教学方法枯燥、评价单一挫伤自信、家庭期望过高或放任、同伴不良影响。矫正：降低难度体验成功、激发学习兴趣、改进教学方法、合理归因训练、家校合作、心理辅导。关键是重建学习自信心，不能简单批评惩罚，越罚越厌。"],
+  ["留守儿童的教育关爱","留守儿童易出现亲情缺失、安全隐患、学习无人督促、心理孤独自卑等问题。关爱措施：建立档案、结对帮扶、亲情电话视频、心理辅导、课后托管、家访沟通监护人。教师要多关注多鼓励，保护隐私不贴标签，联动家庭社区共同关爱，保障其受教育权和安全。"],
+  ["档案袋评价","档案袋评价是收集学生作品、记录、反思等材料，展示学习过程与进步的评价方式。特点：过程性、主体性、真实性、多元性。分展示型、文件型、评价型。优点是促进自我反思和个性发展，缺点是耗时、标准化低。实施要明确目的标准，学生参与选择作品并写反思。"],
+  ["表现性评价","表现性评价通过学生完成真实任务的表现来评价，如实验操作、演讲、作品制作、角色扮演。要素：真实情境任务、明确评分规则、观察记录。优点是考查综合能力和情感态度，弥补纸笔测验不足。设计评分量规要具体可观察，评价前让学生知道标准，保证公平一致。"],
+  ["分层教学的实施","分层教学按学生知识基础能力水平分层，目标内容方法作业评价分层，动态调整。原则：尊重差异、因材施教、动态流动、保护自尊。分层不是固定标签，要隐性分层、鼓励进层，防止歧视后进生。备课要设计基础提高拓展三层任务，让每个学生跳一跳够得着。"],
+  ["蒙台梭利的教育思想","蒙台梭利是意大利幼儿教育家，创办儿童之家，提出敏感期、吸收性心智、有准备的环境、自由与纪律、感官教育、教具操作自我教育。教师是观察者引导者而非灌输者。名言：我听到了忘记了，我看到了记住了，我做过了理解了。强调儿童内在生命力自发发展。"],
+  ["裴斯泰洛齐的教育思想","裴斯泰洛齐是瑞士教育家，被誉为慈爱的儿童之父，创办新庄孤儿院。提出教育心理学化、要素教育论，德育智育体育和谐发展，数形词是教学基本要素。主张教育适应自然、直观教学、爱的教育。代表作林哈德和葛笃德。他的思想深刻影响了福禄贝尔等人。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=23, TOTAL_BATCHES=23;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d});
+  });
+});
+
+let cur=-1, playing=false, paused=false, spokenOk=false, errRetry=0;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const txt='第'+(cur+1)+'条。'+f.t+'。'+f.b; const u=new SpeechSynthesisUtterance(txt);
+  u.lang='zh-CN';
+  u.rate=parseFloat(document.getElementById('rate').value);
+  let wd=null; const myCur=cur; u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ clearTimeout(wd); spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ clearTimeout(wd); if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, txt.length*450));
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks();
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; this.textContent='▶ 继续'; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; this.textContent='⏸ 暂停'; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+// 打开页面默认自动循环播报
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !e.target.closest('button,select')) playFrom(cur<0?0:cur);
+});
+setInterval(()=>{ if(playing && !paused && speechSynthesis.speaking) speechSynthesis.resume(); },10000);
+async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ keepAwake(); if(playing && !paused && !speechSynthesis.speaking) speakCurrent(); } });
+window.addEventListener('load',()=>{ keepAwake(); const st=parseInt(new URLSearchParams(location.search||'').get('start')); playFrom(st>0?st-1:0); });
+</script>
+</body>
+</html>
