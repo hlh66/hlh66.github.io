@@ -51,6 +51,10 @@
   .mini-bar{position:fixed;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.05);z-index:500}
   .mini-bar-fill{height:100%;background:linear-gradient(90deg,#ff6f00,#ffca28,#66bb6a);width:0;transition:width .3s}
   .status-pill{position:fixed;bottom:14px;left:16px;z-index:500;font-size:11px;color:rgba(255,255,255,.35);background:rgba(10,15,30,.7);padding:4px 12px;border-radius:12px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .reading-body .ph{border-radius:8px;padding:1px 4px;transition:color .35s}
+  .reading-body .ph-read{color:rgba(255,255,255,.25)}
+  .reading-body .ph-now{color:#ffca28;font-weight:bold}
 </style>
 </head>
 <body>
@@ -148,19 +152,27 @@ function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
 function showItem(f){
   document.getElementById('dispTitle').textContent=f.t;
   document.getElementById('dispSubtitle').textContent=f.sec+' · 第'+(cur+1)+' / '+flat.length+' 条';
-  const parts=f.b.split('');
-  document.getElementById('readingBody').innerHTML=parts.map((p,i)=>'<span class="w-next" data-i="'+i+'">'+p+'</span>').join('');
+  let phrases;
+  try{ const seg=new Intl.Segmenter('zh',{granularity:'word'}); phrases=[...seg.segment(f.b)].map(x=>x.segment);
+    phrases=phrases.reduce((a,w)=>{ if(/^[，。；：、！？]$/.test(w)&&a.length) a[a.length-1]+=w; else a.push(w); return a; },[]);
+  }catch(e){ phrases=f.b.match(/.{1,4}/g)||[f.b]; }
+  let acc=0; const parts=phrases.map(p=>{ const o={t:p,s:acc}; acc+=p.length; return o; });
+  document.getElementById('readingBody').innerHTML=parts.map(o=>'<span class="ph" data-start="'+o.s+'" data-end="'+(o.s+o.t.length)+'">'+o.t+'</span>').join('');
+  parts.totalChars=acc;
   const fill=document.getElementById('progFill'); if(fill.style) fill.style.width=((cur+1)/flat.length*100)+'%';
   return parts;
 }
 let hlPos=-1, hlLen=1, boundarySeen=false;
 function hlApply(){
-  const spans=document.querySelectorAll ? document.querySelectorAll('#readingBody span[data-i]') : [];
-  spans.forEach(sp=>{ const i=parseInt(sp.getAttribute('data-i')); sp.className = i<hlPos ? 'w-read' : (i>=hlPos && i<hlPos+hlLen ? 'w-now' : 'w-next'); });
+  const spans=document.querySelectorAll ? document.querySelectorAll('#readingBody span[data-start]') : [];
+  spans.forEach(sp=>{ const s=parseInt(sp.getAttribute('data-start')), e=parseInt(sp.getAttribute('data-end'));
+    const now = hlPos>=s && hlPos<e;
+    sp.className = 'ph' + (e<=hlPos ? ' ph-read' : (now ? ' ph-now' : ''));
+    if(now && sp.scrollIntoView) sp.scrollIntoView({block:'nearest'}); });
 }
 function highlightPhrases(parts,rate){
   clearInterval(phTimer); hlPos=-1; hlLen=1; boundarySeen=false; hlApply();
-  const total=parts.length||1; const perChar=235/rate; let start=Date.now();
+  const total=parts.totalChars||parts.length||1; const perChar=235/rate; let start=Date.now();
   phTimer=setInterval(()=>{ if(boundarySeen || !playing || paused) return; const pos=Math.floor((Date.now()-start)/perChar); if(pos!==hlPos && pos<total){ hlPos=pos; hlLen=2; hlApply(); } if(pos>=total) clearInterval(phTimer); },90);
 }
 function speakCurrent(){
