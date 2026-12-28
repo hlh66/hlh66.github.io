@@ -36,22 +36,21 @@
   .item .b{display:none}
   .item.active{background:linear-gradient(135deg,rgba(255,111,0,.25),rgba(255,143,0,.15));color:#ffca28;font-weight:bold}
   .item.done{opacity:.45}
-  .main-stage{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 6vw 90px}
+  .main-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:40px 60px;overflow:hidden;min-height:100vh}
   .bg-glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none}
   .g1{width:420px;height:420px;background:#ff6f00;top:-120px;left:-80px}
   .g2{width:360px;height:360px;background:#4338ca;bottom:-100px;right:5%}
   .g3{width:260px;height:260px;background:#0ea5e9;top:38%;right:-70px;opacity:.22}
-  .text-display{position:relative;max-width:980px;width:100%;text-align:center}
-  .display-title{font-size:clamp(34px,5.2vw,58px);font-weight:900;line-height:1.3;color:#fff;text-shadow:0 4px 30px rgba(255,111,0,.35)}
-  .display-subtitle{margin-top:14px;font-size:clamp(15px,2vw,20px);color:#ffca28;font-weight:bold}
-  .reading-body{margin-top:34px;font-size:clamp(23px,3.4vw,38px);line-height:1.85;color:rgba(255,255,255,.88);text-align:left}
-  .reading-body span[data-i]{transition:all .18s;border-radius:8px;padding:0 1px;display:inline-block}
-  .reading-body .w-next{color:rgba(255,255,255,.88)}
-  .reading-body .w-read{color:rgba(255,255,255,.38)}
-  .reading-body .w-now{background:linear-gradient(135deg,#ff6f00,#ff8f00);color:#fff;font-weight:bold;box-shadow:0 4px 18px rgba(255,111,0,.5);transform:scale(1.18)}
-  .mini-bar{position:fixed;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.08);z-index:800}
-  .mini-bar-fill{height:100%;width:0;background:linear-gradient(90deg,#ff6f00,#ffca28);transition:width .4s}
-  .status-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:800;background:rgba(13,21,37,.92);border:1px solid rgba(255,111,0,.35);color:#ffca28;font-size:15px;font-weight:bold;padding:9px 22px;border-radius:999px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .text-display{position:relative;z-index:10;width:100%;max-width:1100px;text-align:center}
+  .display-title{font-size:clamp(22px,3.5vw,42px);font-weight:bold;color:#fff;margin-bottom:6px;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+  .display-subtitle{font-size:clamp(12px,1.5vw,17px);color:rgba(255,255,255,.45);margin-bottom:clamp(24px,4vh,48px)}
+  .reading-body{font-size:clamp(26px,4.2vw,56px);line-height:1.85;text-align:justify;color:rgba(255,255,255,.85);word-break:break-all;letter-spacing:.02em;text-shadow:0 1px 12px rgba(0,0,0,.3);overflow-y:auto;max-height:calc(100vh - 200px);padding-right:8px;scroll-behavior:smooth;scrollbar-width:thin}
+  .reading-body .w-next{color:rgba(255,255,255,.85)}
+  .reading-body .w-read{color:rgba(255,255,255,.22);transition:color .15s}
+  .reading-body .w-now{background:linear-gradient(120deg,#ff6f00,#ffca28);color:#0d1b2a;font-weight:bold;border-radius:5px;padding:2px 6px;margin:0 -2px;box-shadow:0 0 22px rgba(255,152,0,.95),0 3px 12px rgba(255,111,0,.4);display:inline-block;transition:all .05s;transform:scale(1.07)}
+  .mini-bar{position:fixed;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.05);z-index:500}
+  .mini-bar-fill{height:100%;background:linear-gradient(90deg,#ff6f00,#ffca28,#66bb6a);width:0;transition:width .3s}
+  .status-pill{position:fixed;bottom:14px;left:16px;z-index:500;font-size:11px;color:rgba(255,255,255,.35);background:rgba(10,15,30,.7);padding:4px 12px;border-radius:12px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -130,8 +129,8 @@ const DATA = [
 const main = document.getElementById('main');
 const statusEl = document.getElementById('status');
 const flat = [];
-const BATCH=23, TOTAL_BATCHES=23;
-const NEXT_URL='/kb/b1/';
+const BATCH=23, TOTAL_BATCHES=24;
+const NEXT_URL='/kb/b24/';
 let userStarted=false;
 DATA.forEach(group=>{
   const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
