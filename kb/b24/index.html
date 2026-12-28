@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0a0f1e;color:#fff;min-height:100vh;overflow:hidden}
+  .sidebar-toggle{position:fixed;top:16px;right:16px;z-index:1200;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#ff6f00,#ff8f00);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,111,0,.4);transition:all .3s}
+  .sidebar-toggle.active{transform:rotate(90deg)}
+  .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sidebar-overlay.show{opacity:1;pointer-events:auto}
+  .sidebar{position:fixed;top:0;right:0;width:340px;max-width:88vw;height:100vh;background:rgba(13,21,37,.98);border-left:1px solid rgba(255,111,0,.15);z-index:1100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:-10px 0 50px rgba(0,0,0,.5)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-header{flex-shrink:0;padding:20px 20px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+  .sidebar-title{font-size:16px;font-weight:bold}
+  .sidebar-close{background:transparent;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:22px;padding:4px 8px}
+  .sidebar-body{flex:1;overflow-y:auto;padding:16px 20px;scrollbar-width:thin}
+  .sb-section{margin-bottom:22px}
+  .sb-section-title{font-size:11px;font-weight:bold;color:rgba(255,202,40,.7);letter-spacing:1px;margin-bottom:10px}
+  .play-controls{display:flex;gap:8px}
+  .pc-btn{flex:1;background:linear-gradient(135deg,#ff6f00,#ff8f00);color:#fff;border:none;padding:12px 0;border-radius:12px;cursor:pointer;font-size:14px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .pc-btn.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+  .pc-btn .pc-icon{font-size:20px}
+  .pc-btn .pc-label{font-size:11px;opacity:.9}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .setting-label{font-size:13px;color:rgba(255,255,255,.7)}
+  .setting-select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font-size:13px;min-width:140px}
+  .setting-select option{background:#0d1525;color:#fff}
+  .back-link{color:#ffca28;font-size:14px;text-decoration:none}
+  h2.sec-title{font-size:11px;color:rgba(255,111,0,.6);font-weight:bold;padding:12px 4px 4px;letter-spacing:1px}
+  .item{background:transparent;border:none;color:rgba(255,255,255,.6);text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px;line-height:1.45;margin:2px 0}
+  .item:hover{background:rgba(255,255,255,.08);color:#fff}
+  .item .n{color:rgba(255,202,40,.75);font-size:12px;margin-right:6px}
+  .item .b{display:none}
+  .item.active{background:linear-gradient(135deg,rgba(255,111,0,.25),rgba(255,143,0,.15));color:#ffca28;font-weight:bold}
+  .item.done{opacity:.45}
+  .main-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:40px 60px;overflow:hidden;min-height:100vh}
+  .bg-glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none}
+  .g1{width:420px;height:420px;background:#ff6f00;top:-120px;left:-80px}
+  .g2{width:360px;height:360px;background:#4338ca;bottom:-100px;right:5%}
+  .g3{width:260px;height:260px;background:#0ea5e9;top:38%;right:-70px;opacity:.22}
+  .text-display{position:relative;z-index:10;width:100%;max-width:1100px;text-align:center}
+  .display-title{font-size:clamp(22px,3.5vw,42px);font-weight:bold;color:#fff;margin-bottom:6px;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+  .display-subtitle{font-size:clamp(12px,1.5vw,17px);color:rgba(255,255,255,.45);margin-bottom:clamp(24px,4vh,48px)}
+  .reading-body{font-size:clamp(26px,4.2vw,56px);line-height:1.85;text-align:justify;color:rgba(255,255,255,.85);word-break:break-all;letter-spacing:.02em;text-shadow:0 1px 12px rgba(0,0,0,.3);overflow-y:auto;max-height:calc(100vh - 200px);padding-right:8px;scroll-behavior:smooth;scrollbar-width:thin}
+  .reading-body .w-next{color:rgba(255,255,255,.85)}
+  .reading-body .w-read{color:rgba(255,255,255,.22);transition:color .15s}
+  .reading-body .w-now{background:linear-gradient(120deg,#ff6f00,#ffca28);color:#0d1b2a;font-weight:bold;border-radius:5px;padding:2px 6px;margin:0 -2px;box-shadow:0 0 22px rgba(255,152,0,.95),0 3px 12px rgba(255,111,0,.4);display:inline-block;transition:all .05s;transform:scale(1.07)}
+  .mini-bar{position:fixed;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.05);z-index:500}
+  .mini-bar-fill{height:100%;background:linear-gradient(90deg,#ff6f00,#ffca28,#66bb6a);width:0;transition:width .3s}
+  .status-pill{position:fixed;bottom:14px;left:16px;z-index:500;font-size:11px;color:rgba(255,255,255,.35);background:rgba(10,15,30,.7);padding:4px 12px;border-radius:12px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<button class="sidebar-toggle" id="sidebarToggle">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header"><span class="sidebar-title">📚 控制面板</span><button class="sidebar-close" id="sidebarClose">✕</button></div>
+  <div class="sidebar-body">
+    <div class="sb-section">
+      <div class="sb-section-title">▶ 播放控制</div>
+      <div class="play-controls">
+        <button class="pc-btn" id="btnPlay"><span class="pc-icon">▶️</span><span class="pc-label">从头连读</span></button>
+        <button class="pc-btn secondary" id="btnPause"><span class="pc-icon">⏸️</span><span class="pc-label">暂停</span></button>
+        <button class="pc-btn secondary" id="btnStop"><span class="pc-icon">⏹️</span><span class="pc-label">停止</span></button>
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">⚙ 语音设置</div>
+      <div class="setting-row"><span class="setting-label">语速</span>
+        <select class="setting-select" id="rate">
+          <option value="0.85">慢一点 0.85x</option>
+          <option value="1" selected>正常 1.0x</option>
+          <option value="1.15">快一点 1.15x</option>
+          <option value="1.3">更快 1.3x</option>
+        </select>
+      </div>
+      <div class="setting-row"><a class="back-link" href="/kb/">← 回目录（全部批次）</a></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">📖 本批目录（点击跳转）</div>
+      <main id="main"></main>
+    </div>
+  </div>
+</div>
+<div class="main-stage">
+  <div class="bg-glow g1"></div><div class="bg-glow g2"></div><div class="bg-glow g3"></div>
+  <div class="text-display">
+    <div class="display-title" id="dispTitle">🎓 考编知识点播报</div>
+    <div class="display-subtitle" id="dispSubtitle">第二十四批 · 共 24 条 · 2026-12-28</div>
+    <div class="reading-body" id="readingBody">打开自动连读，一条播完自动下一条，本批播完自动跳下一批。如果没声音，点右上角菜单或任意一条就会开始。</div>
+  </div>
+</div>
+<div class="mini-bar"><div class="mini-bar-fill" id="progFill"></div></div>
+<div class="status-pill" id="status">准备就绪</div>
+<script>
+const DATA = [
+{sec:"四十七、综合素质与教育学 · 第二十四批必背", items:[
+  ["宪法中的教育条款","宪法规定公民有受教育的权利和义务，国家发展社会主义教育事业，提高全国人民的科学文化水平。国家培养青年少年儿童在品德智力体质等方面全面发展。父母有抚养教育未成年子女的义务。易错：受教育既是权利也是义务，这是宪法层面的双重属性，材料题常考。"],
+  ["预防未成年人犯罪法要点","预防未成年人犯罪法坚持预防为主、提前干预，对不良行为如旷课夜不归宿、严重不良行为如殴打他人分别采取教育矫治措施。未成年人的父母或其他监护人、学校负有预防责任。专门学校进行专门教育。易错：不满十四周岁不负刑事责任，但要责令管教。"],
+  ["家庭教育促进法要点","家庭教育促进法规定父母或其他监护人负责实施家庭教育，未成年人的父母分居离异仍应履行责任。家庭教育内容：道德品质、身体素质、生活技能、文化修养、行为习惯。国家和社会提供指导服务，学校要配合。易错：家庭教育是监护人的法定责任，不是学校代劳。"],
+  ["校园欺凌的防治","校园欺凌是蓄意或恶意通过肢体语言网络等手段实施欺负侮辱造成伤害的行为。学校要建立防治制度、开展教育、及时制止报告、保护受害者、教育惩戒欺凌者并通知家长。教师发现要立即干预，不能当普通打闹。严重欺凌可报公安，构成犯罪依法追究。"],
+  ["学校安全教育的实施","学校安全教育包括交通、消防、防溺水、食品、网络、防拐骗、防自然灾害等内容，纳入课程和日常活动，定期演练。学校要建立安全制度、排查隐患、落实门卫值班。发生事故先救人再报告。易错：安全教育不是出事后补课，要常态化、进课堂、有演练记录。"],
+  ["师德规范：爱国守法与爱岗敬业","爱国守法：热爱祖国拥护党的领导，贯彻教育方针，自觉遵守教育法律法规，不得有违背党和国家方针政策的言行。爱岗敬业：忠诚人民教育事业，志存高远勤恳敬业甘为人梯乐于奉献，对工作高度负责认真备课上课批改辅导，不得敷衍塞责。两条是师德底线。"],
+  ["师德规范：为人师表与终身学习","为人师表：坚守高尚情操知荣明耻严于律己以身作则，衣着得体语言规范举止文明，关心集体团结协作尊重同事尊重家长，作风正派廉洁奉公不利用职务谋私。终身学习：崇尚科学精神树立终身学习理念，拓宽知识视野更新知识结构潜心钻研业务勇于探索创新。"],
+  ["文化素养：中国古代史常识","朝代顺序：夏商周秦汉三国两晋南北朝隋唐五代宋元明清。秦统一六国设郡县，汉武帝罢黜百家独尊儒术，唐太宗贞观之治，宋太祖杯酒释兵权，元朝行省制度，明太祖废丞相，清朝军机处。易错：科举制创立于隋朝，完善于唐朝，八股取士在明清。"],
+  ["文化素养：世界地理常识","七大洲：亚洲欧洲非洲北美洲南美洲大洋洲南极洲，面积最大亚洲。四大洋：太平洋大西洋印度洋北冰洋，太平洋最大。世界之最：撒哈拉最大沙漠，尼罗河最长河流，亚马孙流量最大，珠穆朗玛峰最高峰，马里亚纳海沟最深。易错：里海是最大湖泊咸水湖。"],
+  ["基本能力：写作立意与结构","教资写作多为材料作文：先审材料抓核心立意，联系教育主题如立德树人、因材施教、终身学习。结构：标题醒目，开头点题，中间分论点加事例论证，结尾升华照应。字数一般不少于八百字。易错：只写空话套话不结合材料，立意偏离材料是大忌。"],
+  ["材料分析题的答题套路","材料分析题先读问题明确考查知识点，再回材料圈关键词句，最后按理论加材料分析作答：先写理论观点，再结合材料具体行为分析，最后总结启示。分条作答条理清晰，术语准确。易错：只抄材料不写理论，或只背理论不联系材料，都拿不到高分。"],
+  ["教师资格考试的面试环节","教资面试包括结构化问答、试讲、答辩三个环节。结构化考职业认知、应急应变、教育教学、人际沟通等；试讲模拟课堂教学，考导入讲授提问板书结课；答辩围绕试讲内容提问。评分看职业道德、心理素质、仪表仪态、言语表达、思维品质、教学设计实施评价。"]
+ ]},
+ {sec:"四十八、教育心理学 · 第二十四批必背", items:[
+  ["沉思型与冲动型认知风格","沉思型学生反应慢但准确率高，深思熟虑后才作答；冲动型学生反应快但错误多，急于给出答案。教学要给冲动型学生留思考时间、教自我检查，给沉思型学生鼓励表达、限时训练提速。认知风格无好坏之分，关键是扬长补短，与学习任务相匹配。"],
+  ["辐合思维与发散思维","辐合思维是按逻辑规则求唯一正确答案的思维，如解数学题；发散思维是沿不同方向多角度求多种答案的思维，如一题多解、头脑风暴。吉尔福特认为发散思维是创造性的核心，特征是流畅性变通性独创性。教学既要训练辐合求准，也要鼓励发散求新。"],
+  ["酝酿效应与灵感","酝酿效应是长期思考问题暂时搁置后突然找到解决办法的现象，潜意识仍在加工。灵感是创造性思维中突然出现的顿悟。教学启示：难题不要死磕，适当休息转换活动，丰富知识经验积累，创设宽松氛围，灵感往往在放松时到来，但前提是前期充分思考。"],
+  ["首因效应与近因效应","首因效应是最初印象对整体评价影响大，先入为主；近因效应是最近印象影响大，熟人之间更明显。教师对学生的第一印象可能影响长期评价，要全面了解学生避免以貌取人。批评表扬的顺序安排也受近因影响，结尾的评价更容易被记住，要善用。"],
+  ["晕轮效应与刻板印象","晕轮效应是以点概面，因某一优点或缺点推断整体好坏，如成绩好就认为品德也好。刻板印象是对某类人群的固定看法，如认为男生数学一定比女生好。两者都会造成评价偏差，教师要实事求是看待每个学生，避免标签化，做到因材施教一视同仁。"],
+  ["华生的行为主义学习观","华生是行为主义创始人，主张刺激反应联结，认为学习是形成习惯，环境决定论：给我一打健康婴儿我可以把他们训练成任何职业。强调客观实验反对内省。贡献是推动心理学科学化，局限是忽视人的主观能动性和认知过程，把人等同于动物。"],
+  ["勒温的场论与团体动力","勒温提出场论，行为等于人与环境的函数，人的行为受生活空间中各种力量影响。他研究团体动力、领导方式：专制型、民主型、放任型，民主型效果最好。教学启示：班级氛围和教师领导方式影响学生行为，民主管理能激发积极性，减少攻击和依赖。"],
+  ["沙盘游戏辅导","沙盘游戏是学生在沙盘中用玩具模型自由摆放表达内心世界的心理辅导方法，源于荣格分析心理学。特点是非言语、象征性、自由受保护的空间。适用于不善表达、情绪困扰的学生。辅导教师以陪伴观察为主，不随意解释评判，尊重学生的象征表达和节奏。"],
+  ["教学目标的ABCD表述","教学目标表述四要素：A行为主体是学生，B行为动词可观察测量如说出列举，C行为条件如借助小棒在五分钟内，D表现程度如准确率达百分之九十。易错：主体写成教师、动词用了解掌握等模糊词，都不规范。新课标强调核心素养导向，目标要具体可测。"],
+  ["教案的基本要素","教案包括课题、教学目标、教学重点难点、教学准备、教学过程、板书设计、作业布置、教学反思。教学过程写导入新授巩固小结各环节的师生活动和时间分配。教案要体现学生主体和学情分析。易错：只写教师活动不写学生活动，或目标与过程脱节。"],
+  ["课堂观察的记录方法","课堂观察常用方法：定量记录如弗兰德斯互动分析、时间抽样、事件抽样；定性记录如叙事记录、轶事记录。观察前明确目的维度和工具，观察中客观记录不评判，观察后分析反思改进。听课评课要基于证据，避免凭印象下结论，关注学生学习状态。"],
+  ["学生个案辅导的流程","个案辅导流程：收集资料了解问题，建立信任关系，分析原因制定方案，实施辅导干预，评估效果结案，跟踪回访。原则：保密、尊重、理解、助人自助。涉及自伤伤人等危机要突破保密及时报告。教师不是心理医生，严重问题要转介专业机构并通知家长。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=24, TOTAL_BATCHES=24;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; closeSidebar(); playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d,sec:group.sec});
+  });
+});
+let cur=-1, playing=false, paused=false, spokenOk=false, errRetry=0, phTimer=null;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function showItem(f){
+  document.getElementById('dispTitle').textContent=f.t;
+  document.getElementById('dispSubtitle').textContent=f.sec+' · 第'+(cur+1)+' / '+flat.length+' 条';
+  const parts=f.b.split('');
+  document.getElementById('readingBody').innerHTML=parts.map((p,i)=>'<span class="w-next" data-i="'+i+'">'+p+'</span>').join('');
+  const fill=document.getElementById('progFill'); if(fill.style) fill.style.width=((cur+1)/flat.length*100)+'%';
+  return parts;
+}
+let hlPos=-1, hlLen=1, boundarySeen=false;
+function hlApply(){
+  const spans=document.querySelectorAll ? document.querySelectorAll('#readingBody span[data-i]') : [];
+  spans.forEach(sp=>{ const i=parseInt(sp.getAttribute('data-i')); sp.className = i<hlPos ? 'w-read' : (i>=hlPos && i<hlPos+hlLen ? 'w-now' : 'w-next'); });
+}
+function highlightPhrases(parts,rate){
+  clearInterval(phTimer); hlPos=-1; hlLen=1; boundarySeen=false; hlApply();
+  const total=parts.length||1; const perChar=235/rate; let start=Date.now();
+  phTimer=setInterval(()=>{ if(boundarySeen || !playing || paused) return; const pos=Math.floor((Date.now()-start)/perChar); if(pos!==hlPos && pos<total){ hlPos=pos; hlLen=2; hlApply(); } if(pos>=total) clearInterval(phTimer); },90);
+}
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const parts=showItem(f);
+  const rate=parseFloat(document.getElementById('rate').value);
+  highlightPhrases(parts,rate);
+  const txt='第'+(cur+1)+'条。'+f.t+'。'+f.b; const u=new SpeechSynthesisUtterance(txt);
+  u.lang='zh-CN';
+  u.rate=rate;
+  const prefixLen=('第'+(cur+1)+'条。'+f.t+'。').length;
+  u.onboundary=e=>{ if(e.charIndex!==undefined){ boundarySeen=true; hlPos=Math.max(0,e.charIndex-prefixLen); hlLen=e.charLength||2; hlApply(); } };
+  let wd=null; const myCur=cur; u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ clearTimeout(wd); clearInterval(phTimer); spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ clearTimeout(wd); if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, txt.length*450));
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks(); clearInterval(phTimer);
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+function closeSidebar(){ const s=document.getElementById('sidebar'); if(s.classList) s.classList.remove('open'); const o=document.getElementById('sidebarOverlay'); if(o.classList) o.classList.remove('show'); const t=document.getElementById('sidebarToggle'); if(t.classList) t.classList.remove('active'); }
+document.getElementById('sidebarToggle').onclick=()=>{ const s=document.getElementById('sidebar'); if(s.classList) s.classList.toggle('open'); const o=document.getElementById('sidebarOverlay'); if(o.classList) o.classList.toggle('show'); const t=document.getElementById('sidebarToggle'); if(t.classList) t.classList.toggle('active'); };
+document.getElementById('sidebarClose').onclick=closeSidebar;
+document.getElementById('sidebarOverlay').onclick=closeSidebar;
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; closeSidebar(); playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !(e.target.closest && e.target.closest('button,select'))) playFrom(cur<0?0:cur);
+});
+setInterval(()=>{ if(playing && !paused && speechSynthesis.speaking) speechSynthesis.resume(); },10000);
+async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ keepAwake(); if(playing && !paused && !speechSynthesis.speaking) speakCurrent(); } });
+window.addEventListener('load',()=>{ keepAwake(); const st=parseInt(new URLSearchParams(location.search||'').get('start')); playFrom(st>0?st-1:0); });
+</script>
+</body>
+</html>
