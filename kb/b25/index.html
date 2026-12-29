@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考编知识点播报</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0a0f1e;color:#fff;min-height:100vh;overflow:hidden}
+  .sidebar-toggle{position:fixed;top:16px;right:16px;z-index:1200;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#ff6f00,#ff8f00);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,111,0,.4);transition:all .3s}
+  .sidebar-toggle.active{transform:rotate(90deg)}
+  .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sidebar-overlay.show{opacity:1;pointer-events:auto}
+  .sidebar{position:fixed;top:0;right:0;width:340px;max-width:88vw;height:100vh;background:rgba(13,21,37,.98);border-left:1px solid rgba(255,111,0,.15);z-index:1100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:-10px 0 50px rgba(0,0,0,.5)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-header{flex-shrink:0;padding:20px 20px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+  .sidebar-title{font-size:16px;font-weight:bold}
+  .sidebar-close{background:transparent;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:22px;padding:4px 8px}
+  .sidebar-body{flex:1;overflow-y:auto;padding:16px 20px;scrollbar-width:thin}
+  .sb-section{margin-bottom:22px}
+  .sb-section-title{font-size:11px;font-weight:bold;color:rgba(255,202,40,.7);letter-spacing:1px;margin-bottom:10px}
+  .play-controls{display:flex;gap:8px}
+  .pc-btn{flex:1;background:linear-gradient(135deg,#ff6f00,#ff8f00);color:#fff;border:none;padding:12px 0;border-radius:12px;cursor:pointer;font-size:14px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .pc-btn.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+  .pc-btn .pc-icon{font-size:20px}
+  .pc-btn .pc-label{font-size:11px;opacity:.9}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .setting-label{font-size:13px;color:rgba(255,255,255,.7)}
+  .setting-select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font-size:13px;min-width:140px}
+  .setting-select option{background:#0d1525;color:#fff}
+  .back-link{color:#ffca28;font-size:14px;text-decoration:none}
+  h2.sec-title{font-size:11px;color:rgba(255,111,0,.6);font-weight:bold;padding:12px 4px 4px;letter-spacing:1px}
+  .item{background:transparent;border:none;color:rgba(255,255,255,.6);text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px;line-height:1.45;margin:2px 0}
+  .item:hover{background:rgba(255,255,255,.08);color:#fff}
+  .item .n{color:rgba(255,202,40,.75);font-size:12px;margin-right:6px}
+  .item .b{display:none}
+  .item.active{background:linear-gradient(135deg,rgba(255,111,0,.25),rgba(255,143,0,.15));color:#ffca28;font-weight:bold}
+  .item.done{opacity:.45}
+  .main-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:40px 60px;overflow:hidden;min-height:100vh}
+  .bg-glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none}
+  .g1{width:420px;height:420px;background:#ff6f00;top:-120px;left:-80px}
+  .g2{width:360px;height:360px;background:#4338ca;bottom:-100px;right:5%}
+  .g3{width:260px;height:260px;background:#0ea5e9;top:38%;right:-70px;opacity:.22}
+  .text-display{position:relative;z-index:10;width:100%;max-width:1100px;text-align:center}
+  .display-title{font-size:clamp(22px,3.5vw,42px);font-weight:bold;color:#fff;margin-bottom:6px;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+  .display-subtitle{font-size:clamp(12px,1.5vw,17px);color:rgba(255,255,255,.45);margin-bottom:clamp(24px,4vh,48px)}
+  .reading-body{font-size:clamp(26px,4.2vw,56px);line-height:1.85;text-align:justify;color:rgba(255,255,255,.85);word-break:break-all;letter-spacing:.02em;text-shadow:0 1px 12px rgba(0,0,0,.3);overflow-y:auto;max-height:calc(100vh - 200px);padding-right:8px;scroll-behavior:smooth;scrollbar-width:thin}
+  .reading-body .w-next{color:rgba(255,255,255,.85)}
+  .reading-body .w-read{color:rgba(255,255,255,.22);transition:color .15s}
+  .reading-body .w-now{background:linear-gradient(120deg,#ff6f00,#ffca28);color:#0d1b2a;font-weight:bold;border-radius:5px;padding:2px 6px;margin:0 -2px;box-shadow:0 0 22px rgba(255,152,0,.95),0 3px 12px rgba(255,111,0,.4);display:inline-block;transition:all .05s;transform:scale(1.07)}
+  .mini-bar{position:fixed;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.05);z-index:500}
+  .mini-bar-fill{height:100%;background:linear-gradient(90deg,#ff6f00,#ffca28,#66bb6a);width:0;transition:width .3s}
+  .status-pill{position:fixed;bottom:14px;left:16px;z-index:500;font-size:11px;color:rgba(255,255,255,.35);background:rgba(10,15,30,.7);padding:4px 12px;border-radius:12px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .reading-body .ph{border-radius:8px;padding:1px 4px;transition:color .35s}
+  .reading-body .ph-read{color:rgba(255,255,255,.25)}
+  .reading-body .ph-now{color:#ffca28;font-weight:bold}
+</style>
+</head>
+<body>
+<button class="sidebar-toggle" id="sidebarToggle">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header"><span class="sidebar-title">📚 控制面板</span><button class="sidebar-close" id="sidebarClose">✕</button></div>
+  <div class="sidebar-body">
+    <div class="sb-section">
+      <div class="sb-section-title">▶ 播放控制</div>
+      <div class="play-controls">
+        <button class="pc-btn" id="btnPlay"><span class="pc-icon">▶️</span><span class="pc-label">从头连读</span></button>
+        <button class="pc-btn secondary" id="btnPause"><span class="pc-icon">⏸️</span><span class="pc-label">暂停</span></button>
+        <button class="pc-btn secondary" id="btnStop"><span class="pc-icon">⏹️</span><span class="pc-label">停止</span></button>
+      </div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">⚙ 语音设置</div>
+      <div class="setting-row"><span class="setting-label">语速</span>
+        <select class="setting-select" id="rate">
+          <option value="0.85">慢一点 0.85x</option>
+          <option value="1" selected>正常 1.0x</option>
+          <option value="1.15">快一点 1.15x</option>
+          <option value="1.3">更快 1.3x</option>
+        </select>
+      </div>
+      <div class="setting-row"><a class="back-link" href="/kb/">← 回目录（全部批次）</a></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">📖 本批目录（点击跳转）</div>
+      <main id="main"></main>
+    </div>
+  </div>
+</div>
+<div class="main-stage">
+  <div class="bg-glow g1"></div><div class="bg-glow g2"></div><div class="bg-glow g3"></div>
+  <div class="text-display">
+    <div class="display-title" id="dispTitle">🎓 考编知识点播报</div>
+    <div class="display-subtitle" id="dispSubtitle">第二十五批 · 共 24 条 · 2026-12-29</div>
+    <div class="reading-body" id="readingBody">打开自动连读，一条播完自动下一条，本批播完自动跳下一批。如果没声音，点右上角菜单或任意一条就会开始。</div>
+  </div>
+</div>
+<div class="mini-bar"><div class="mini-bar-fill" id="progFill"></div></div>
+<div class="status-pill" id="status">准备就绪</div>
+<script>
+const DATA = [
+{sec:"四十九、综合素质与教育学 · 第二十五批必背", items:[
+  ["随迁子女的教育保障","随迁子女以流入地政府管理为主、以公办学校为主接受义务教育，纳入当地教育发展规划和财政保障。入学以居住证为主要依据，简化证明材料，不得收取借读费。升学考试逐步实行异地中考高考政策。易错：两为主是管理主体和学校类型，不要记反。"],
+  ["民办教育促进法要点","民办教育是社会主义教育事业的组成部分，国家积极鼓励、大力支持、正确引导、依法管理。民办学校与公办学校具有同等法律地位，教师学生权利同等。实行分类管理：非营利性与营利性。义务教育阶段不得设立营利性民办学校，这是常考红线。"],
+  ["高等教育法要点","高等教育包括学历教育和非学历教育，学历教育分为专科本科研究生。高等学校自主设置专业、制定教学计划、开展科研社会服务。校长负责制，学术委员会审议学术事项。易错：高校自主权不是不受监督，要依法办学、接受教育行政部门评估监督。"],
+  ["学位制度的要点","学位分学士硕士博士三级，由国务院授权的高等学校和科研机构授予。申请者须通过课程考试和论文答辩，达到学术水平。学位授予单位要成立学位评定委员会。易错：学位与学历不同，毕业证证明学习经历，学位证证明学术水平，两者不能互相代替。"],
+  ["教师申诉制度","教师对学校或其他教育机构侵犯其合法权益，或对处理决定不服，可向教育行政部门提出申诉。申诉要书面提出，教育行政部门在规定期限内作出处理。申诉期间不停止原处理执行。易错：申诉是行政救济途径，与向法院起诉的司法途径不同，不要混淆。"],
+  ["教育行政复议与诉讼","教育行政复议是向上一级行政机关申请审查具体行政行为合法性合理性；教育行政诉讼是向人民法院起诉行政机关。复议一般是诉讼的前置或选择程序，视法律规定。教师学生权益受行政行为侵害时可依法救济。易错：学校内部管理行为一般不属于行政诉讼受案范围。"],
+  ["学校章程与依法治校","学校章程是学校依法自主办学、实施管理和履行公共职能的基本准则，规定办学宗旨、治理结构、师生权利义务等。依法治校要求学校建立健全规章制度，重大决策民主程序，校务公开。易错：章程须经教职工代表大会讨论、校长办公会审议、教育行政部门核准。"],
+  ["文化素养：中国古代文学体裁","诗经风雅颂、楚辞离骚、汉赋、唐诗、宋词、元曲、明清小说是文学发展主线。李白诗仙浪漫主义，杜甫诗圣现实主义，白居易新乐府。苏轼豪放词，柳永李清照婉约词。四大名著：三国演义西游记水浒传红楼梦。易错：关汉卿窦娥冤是元杂剧代表。"],
+  ["基本能力：数字推理题型","数字推理常见规律：等差等比、平方立方、质数合数、递推相加相乘、分组交替、位数运算。解题先看增幅：增幅稳定想等差，增幅倍增想等比或乘方，忽大忽小想交替分组。易错：不要死算，先找相邻项差与比，规律多在差数列里，练熟常见数列。"],
+  ["基本能力：图形推理题型","图形推理看数量：笔画数、交点数、封闭区域数、元素个数；看位置：旋转翻转平移；看样式：叠加去同存异去异存同；看属性：对称曲直开闭。解题先定考点再逐项排除。易错：一笔画看奇点个数，奇点为零或二才能一笔画成，这是高频考点。"],
+  ["学生申诉与听证","学生对学校处分不服可向学校学生申诉处理委员会申诉，学校要告知申诉权利和期限。作出开除学籍等重大处分前应听取学生陈述申辩，必要时举行听证。处分决定要书面送达并说明理由。易错：义务教育阶段不得开除学生，这是铁律，材料题常设陷阱。"],
+  ["校外培训的规范治理","双减政策要求减轻义务教育阶段学生作业负担和校外培训负担。学科类培训机构不得上市融资、不得占用节假日休息日寒暑假组织培训，实行政府指导价。非学科类分类管理。学校要提高课后服务水平。易错：双减减的是过重负担，不是取消作业和培训。"]
+ ]},
+ {sec:"五十、教育心理学 · 第二十五批必背", items:[
+  ["注意力缺陷多动障碍","多动症表现为注意力不集中、活动过多、冲动任性，与年龄不相称，男孩多于女孩。教育要明确规则、短时任务、及时表扬、安排活动宣泄精力，避免当众批评贴标签。严重者需专业诊断和药物行为综合干预。易错：活泼好动不等于多动症，不能随意下结论。"],
+  ["孤独症儿童的教育","孤独症核心特征是社交沟通障碍、兴趣狭窄和重复刻板行为。教育采用结构化教学、图片交换沟通、应用行为分析，创设可预测环境，训练生活自理和社交技能。早发现早干预效果好。教师要接纳包容，与家长专业机构合作，不强迫眼神接触和身体接触。"],
+  ["智力超常儿童的教育","超常儿童智力发展显著高于同龄人，好奇心强思维敏捷。教育可加速式提前入学跳级，或充实式加深拓宽课程，提供探究挑战。要注意情感社会性发展，避免只重智力忽视品德交往。易错：超常不等于全才，可能单项突出，要因材施教扬长补短。"],
+  ["归因训练的方法","归因训练引导学生把成功归因于努力和能力、失败归因于努力不够或方法不当，避免归因于运气和能力不足。方法：教师反馈示范、强化正确归因、团体讨论、记录成败原因。积极归因能增强学习动机和坚持性。易错：表扬要具体指向努力过程，不只夸聪明。"],
+  ["自我效能感的培养途径","自我效能感是人对自己能否完成任务的信心。培养途径：成功体验最有效，替代经验看榜样，言语劝说鼓励，调节情绪生理状态。教师要设置适切目标让学生体验成功，分层任务小步前进。易错：过高过低都不利，适度自信加努力才是最佳状态。"],
+  ["学习焦虑的调节","适度焦虑促进学习，过高焦虑损害注意记忆和发挥。调节方法：正确认识考试、合理目标、充分准备、放松训练、积极暗示、规律作息运动。教师要营造宽松氛围，减少排名压力。易错：焦虑与学习效率是倒U形关系，不是越放松越好，也不是越紧张越好。"],
+  ["挫折教育与抗挫力","挫折是目标受阻的情绪体验。抗挫力培养：正确认识挫折是成长必经，设置适度困难让学生体验克服，教应对方法如调整目标寻求帮助，树立榜样。避免过度保护包办，也避免故意制造过大挫折。教师要及时疏导情绪，引导把挫折转化为学习动力。"],
+  ["嫉妒心理的疏导","嫉妒是看到别人优于自己产生的不快甚至怨恨情绪，学生中常见于成绩荣誉竞争。疏导：引导正确看待差距，化嫉妒为学习动力，发现自身长处，营造合作氛围，弱化单一排名。教师要公平对待学生，不偏爱不公开比较。严重嫉妒伴攻击行为要个别辅导。"],
+  ["自卑心理的矫正","自卑是自我评价过低、缺乏自信的消极体验，源于屡次失败、负面评价、家庭环境。矫正：发现闪光点及时肯定，设置可达成目标体验成功，教积极自我暗示，改善人际交往。教师忌讽刺挖苦公开揭短。易错：自卑与自尊心强可并存，表面不在乎内心很敏感。"],
+  ["逆反心理的应对","逆反是学生对教育要求产生抵触对抗的心理，青春期尤为明显，源于独立意识增强、教育方法不当。应对：尊重理解、平等沟通、给选择空间、避免命令压制和当众冲突，规则讲清理由。教师要控制情绪，不硬碰硬。易错：逆反不等于品德坏，要看到背后的合理需求。"],
+  ["依赖心理的克服","依赖是缺乏独立性、事事靠他人的心理，源于家长包办、教师过度指导。克服：放手让学生自己完成任务，培养自理自学能力，鼓励独立思考尝试，成功后肯定。家庭学校要一致，不过度保护。易错：依赖与求助不同，合理求助是能力，事事依赖才是问题。"],
+  ["说谎行为的教育","学生说谎多为逃避惩罚、博取关注、虚荣攀比或模仿。教育要查清原因对症处理，营造诚实氛围，犯错能坦承就减轻处理，表扬诚实行为。教师以身作则不说谎。忌简单定性品德败坏、严厉惩罚逼得更会说谎。易错：幼儿想象性说谎与故意欺骗要区分。"]
+ ]}
+
+];
+const main = document.getElementById('main');
+const statusEl = document.getElementById('status');
+const flat = [];
+const BATCH=25, TOTAL_BATCHES=25;
+const NEXT_URL='/kb/b1/';
+let userStarted=false;
+DATA.forEach(group=>{
+  const h=document.createElement('h2'); h.className='sec-title'; h.textContent=group.sec; main.appendChild(h);
+  group.items.forEach(([t,b])=>{
+    const idx=flat.length;
+    const d=document.createElement('div'); d.className='item'; d.id='item'+idx;
+    d.innerHTML='<div class="t"><span class="n">第'+(idx+1)+'条</span>'+t+'</div><div class="b">'+b+'</div>';
+    d.onclick=()=>{ userStarted=true; closeSidebar(); playFrom(idx); };
+    main.appendChild(d);
+    flat.push({t,b,el:d,sec:group.sec});
+  });
+});
+let cur=-1, playing=false, paused=false, spokenOk=false, errRetry=0, phTimer=null;
+function clearMarks(){ flat.forEach(f=>f.el.classList.remove('active')); }
+function showItem(f){
+  document.getElementById('dispTitle').textContent=f.t;
+  document.getElementById('dispSubtitle').textContent=f.sec+' · 第'+(cur+1)+' / '+flat.length+' 条';
+  let phrases;
+  try{ const seg=new Intl.Segmenter('zh',{granularity:'word'}); phrases=[...seg.segment(f.b)].map(x=>x.segment);
+    phrases=phrases.reduce((a,w)=>{ if(/^[，。；：、！？]$/.test(w)&&a.length) a[a.length-1]+=w; else a.push(w); return a; },[]);
+  }catch(e){ phrases=f.b.match(/.{1,4}/g)||[f.b]; }
+  let acc=0; const parts=phrases.map(p=>{ const o={t:p,s:acc}; acc+=p.length; return o; });
+  document.getElementById('readingBody').innerHTML=parts.map(o=>'<span class="ph" data-start="'+o.s+'" data-end="'+(o.s+o.t.length)+'">'+o.t+'</span>').join('');
+  parts.totalChars=acc;
+  const fill=document.getElementById('progFill'); if(fill.style) fill.style.width=((cur+1)/flat.length*100)+'%';
+  return parts;
+}
+let hlPos=-1, hlLen=1, boundarySeen=false;
+function hlApply(){
+  const spans=document.querySelectorAll ? document.querySelectorAll('#readingBody span[data-start]') : [];
+  spans.forEach(sp=>{ const s=parseInt(sp.getAttribute('data-start')), e=parseInt(sp.getAttribute('data-end'));
+    const now = hlPos>=s && hlPos<e;
+    sp.className = 'ph' + (e<=hlPos ? ' ph-read' : (now ? ' ph-now' : ''));
+    if(now && sp.scrollIntoView) sp.scrollIntoView({block:'nearest'}); });
+}
+function highlightPhrases(parts,rate){
+  clearInterval(phTimer); hlPos=-1; hlLen=1; boundarySeen=false; hlApply();
+  const total=parts.totalChars||parts.length||1; const perChar=235/rate; let start=Date.now();
+  phTimer=setInterval(()=>{ if(boundarySeen || !playing || paused) return; const pos=Math.floor((Date.now()-start)/perChar); if(pos!==hlPos && pos<total){ hlPos=pos; hlLen=2; hlApply(); } if(pos>=total) clearInterval(phTimer); },90);
+}
+function speakCurrent(){
+  if(cur<0){ return; }
+  if(cur>=flat.length){ statusEl.textContent='本批播完，自动跳到下一批…'; setTimeout(()=>{ if(playing) location.href=NEXT_URL; },800); return; }
+  const f=flat[cur];
+  clearMarks(); f.el.classList.add('active');
+  f.el.scrollIntoView({behavior:'smooth', block:'center'});
+  statusEl.textContent='正在读：第'+(cur+1)+' / '+flat.length+' 条 · '+f.t;
+  const parts=showItem(f);
+  const rate=parseFloat(document.getElementById('rate').value);
+  highlightPhrases(parts,rate);
+  const txt='第'+(cur+1)+'条。'+f.t+'。'+f.b; const u=new SpeechSynthesisUtterance(txt);
+  u.lang='zh-CN';
+  u.rate=rate;
+  const prefixLen=('第'+(cur+1)+'条。'+f.t+'。').length;
+  u.onboundary=e=>{ if(e.charIndex!==undefined){ boundarySeen=true; hlPos=Math.max(0,e.charIndex-prefixLen); hlLen=e.charLength||2; hlApply(); } };
+  let wd=null; const myCur=cur; u.onstart=()=>{ spokenOk=true; }; u.onend=()=>{ clearTimeout(wd); clearInterval(phTimer); spokenOk=true; errRetry=0; if(playing && !paused){ f.el.classList.add('done'); cur++; speakCurrent(); } };
+  u.onerror=()=>{ clearTimeout(wd); if(!playing || paused) return; if(!spokenOk && !userStarted){ playing=false; statusEl.textContent='点任意一条或播放按钮开始播报'; return; } errRetry++; if(errRetry<=3){ statusEl.textContent='朗读中断，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },1500); } else { errRetry=0; cur++; speakCurrent(); } };
+  speechSynthesis.speak(u);
+  wd=setTimeout(()=>{ if(playing && !paused && cur===myCur){ speechSynthesis.cancel(); errRetry++; if(errRetry<=2){ statusEl.textContent='朗读卡住，自动重试第'+(cur+1)+'条…'; setTimeout(()=>{ if(playing && !paused) speakCurrent(); },800); } else { errRetry=0; cur++; speakCurrent(); } } }, Math.max(35000, txt.length*450));
+}
+function playFrom(i){
+  speechSynthesis.cancel();
+  cur=i; playing=true; paused=false;
+  flat.forEach((f,j)=>f.el.classList.toggle('done', j<i));
+  setTimeout(speakCurrent, 80);
+}
+function stopAll(){
+  playing=false; paused=false; cur=-1;
+  speechSynthesis.cancel(); clearMarks(); clearInterval(phTimer);
+  statusEl.textContent='已停止，点任意一条就能听';
+}
+function closeSidebar(){ const s=document.getElementById('sidebar'); if(s.classList) s.classList.remove('open'); const o=document.getElementById('sidebarOverlay'); if(o.classList) o.classList.remove('show'); const t=document.getElementById('sidebarToggle'); if(t.classList) t.classList.remove('active'); }
+document.getElementById('sidebarToggle').onclick=()=>{ const s=document.getElementById('sidebar'); if(s.classList) s.classList.toggle('open'); const o=document.getElementById('sidebarOverlay'); if(o.classList) o.classList.toggle('show'); const t=document.getElementById('sidebarToggle'); if(t.classList) t.classList.toggle('active'); };
+document.getElementById('sidebarClose').onclick=closeSidebar;
+document.getElementById('sidebarOverlay').onclick=closeSidebar;
+document.getElementById('btnPlay').onclick=()=>{ userStarted=true; closeSidebar(); playFrom(0); };
+document.getElementById('btnStop').onclick=stopAll;
+document.getElementById('btnPause').onclick=function(){
+  if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); paused=true; statusEl.textContent='已暂停'; }
+  else if(speechSynthesis.paused){ speechSynthesis.resume(); paused=false; }
+};
+document.getElementById('rate').onchange=()=>{ if(playing){ const c=cur; playFrom(c); } };
+document.addEventListener('pointerdown',e=>{
+  if(userStarted) return;
+  userStarted=true;
+  if(!playing && !(e.target.closest && e.target.closest('button,select'))) playFrom(cur<0?0:cur);
+});
+setInterval(()=>{ if(playing && !paused && speechSynthesis.speaking) speechSynthesis.resume(); },10000);
+async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ keepAwake(); if(playing && !paused && !speechSynthesis.speaking) speakCurrent(); } });
+window.addEventListener('load',()=>{ keepAwake(); const st=parseInt(new URLSearchParams(location.search||'').get('start')); playFrom(st>0?st-1:0); });
+</script>
+</body>
+</html>
