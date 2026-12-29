@@ -64,6 +64,7 @@
   .links a{display:inline-block;background:#2d2d30;border:1px solid #3c3c3c;color:#9cdcfe;border-radius:10px;padding:9px 14px;margin:4px;text-decoration:none;font-size:15px}
   .links a:hover{border-color:#4fc1ff}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e1e1e"><link rel="icon" href="icon-192.png"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </head>
 <body>
 <h1>// 默认导航页</h1>
@@ -84,14 +85,14 @@
    var cur=m>=s&&m<e;
    return '<div style="padding:8px 10px;border-radius:10px;background:#252526;color:#d4d4d4;font-size:15px;'+(cur?'border:3px solid #f85149;font-weight:700':'border:1px solid #3c3c3c')+'">'+x[0]+' '+x[2]+(cur?'<br>👉 现在：'+x[3]:'')+'</div>'}).join('')}
  document.addEventListener('DOMContentLoaded',function(){renderStrip();setInterval(renderStrip,30000)});
- </script><div class="links"><a href="#" onclick="switchClass('1');return false">二1班</a><a href="#" onclick="switchClass('4');return false">二4班</a><a href="#" onclick="switchClass('both');return false">两班</a></div>
+ </script><div class="links" id="classSwitch" style="display:flex;gap:12px;margin:12px 0"><a href="#" id="swCls1" onclick="switchClass('1');return false" style="flex:1;text-align:center;padding:16px;font-size:24px;font-weight:bold;border-radius:14px;background:#21262d;color:#e6edf3;text-decoration:none">二1班</a><a href="#" id="swCls4" onclick="switchClass('4');return false" style="flex:1;text-align:center;padding:16px;font-size:24px;font-weight:bold;border-radius:14px;background:#21262d;color:#e6edf3;text-decoration:none">二4班</a></div>
  <script>function switchClass(c){localStorage.setItem('moren_class_lock',c);location.reload()}</script>
  <div id="moduleRow" class="links" style="margin:10px 0">
  <a href="#" onclick="goClass('points');return false">⭐ 学生积分</a>
  <a href="#" onclick="goClass('shitu');return false">🤝 师徒结对</a>
  <a href="#" onclick="goClass('zuoye');return false">📚 作业提交</a></div>
  <script>function goClass(kind){var c=localStorage.getItem('moren_class_lock');
-  if(!c||c==='both'){c='1'}
+  if(c!=='4'){c='1'}
   location.href='https://s0.v100.vip:10989/tools/'+kind+'/er'+c+'.html'}</script><div class="grid3">
   <div class="panel"><h3>🧮 数学小问题</h3>
     <div class="bigq" id="dailyQ">—</div>
@@ -169,7 +170,7 @@ document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel
   <button class="btn gray" id="bcastHistoryClear">清空历史</button>
 </details>
 <div class="bcast" id="pointsPanel" style="border-left-color:#4ec9b0">
-  <div class="bt" style="color:#4ec9b0">🏆 学生积分（点学生加分）</div>
+  <div class="bt" style="color:#4ec9b0">🏆 <a id="classlogLink" href="https://s0.v100.vip:10989/tools/classlog/index.html?cls=1" style="display:block;padding:16px;margin:12px 0;background:#7c3aed;color:#fff;border-radius:14px;font-size:22px;font-weight:bold;text-align:center;text-decoration:none">🎙️ 班级事务记录</a>学生积分（点学生加分）</div>
   <div style="margin-top:8px">
     <button class="btn" id="ptCls1">二1班</button>
     <button class="btn gray" id="ptCls4">二4班</button>
@@ -177,16 +178,20 @@ document.getElementById('lineSay').onclick=function(){try{speechSynthesis.cancel
     <button class="btn gray" id="ptEdit">改名字</button>
     <span id="ptRank" style="color:#dcdcaa;margin-left:8px"></span>
   </div>
-  <div id="pointsGrid"></div>
-  <div class="note" style="margin-top:8px">积分和名字只存在这台设备的浏览器里。点学生加分，模式可切 -1；改名字后点学生改名。</div>
+  <iframe id="pointsFrame" src="https://s0.v100.vip:10989/tools/points/er1.html" style="width:100%;min-height:1400px;border:0;border-radius:12px"></iframe><div id="pointsGrid" style="display:none"></div>
+  <div class="note" style="margin-top:8px">每次加分立刻保存到平板服务器。点学生加分，模式可切 -1；改名字后点学生改名。</div>
 </div>
 <script>
 (function(){
 var cls='1',mode=1,editing=false;
 function load(){try{return JSON.parse(localStorage.getItem('moren_points_'+cls)||'null')}catch(e){return null}}
-function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d))}
-function data(){var d=load();var n=cls==='1'?46:45;
-  if(!d||d.length!==n){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0});save(d)}return d}
+function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d));
+ try{var b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  fetch('https://s0.v100.vip:10989/api/term',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({cmd:'echo '+b+' | base64 -d > ~/Desktop/www/tools/points_data_er'+cls+'.json.tmp && mv ~/Desktop/www/tools/points_data_er'+cls+'.json.tmp ~/Desktop/www/tools/points_data_er'+cls+'.json'})}).catch(function(){})}catch(e){}}
+function data(){var d=load();var n=46;
+  if(!d||!d.length){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0})}
+  while(d.length<n)d.push({name:(d.length+1)+'号',pt:0});return d.slice(0,n)}
 function render(){
   var d=data(),max=Math.max.apply(null,d.map(function(x){return x.pt}));
   document.getElementById('pointsGrid').innerHTML=d.map(function(x,i){
@@ -202,8 +207,8 @@ function render(){
   document.getElementById('ptCls1').className='btn'+(cls==='1'?'':' gray');
   document.getElementById('ptCls4').className='btn'+(cls==='4'?'':' gray');
 }
-document.getElementById('ptCls1').onclick=function(){cls='1';render()};
-document.getElementById('ptCls4').onclick=function(){cls='4';render()};
+document.getElementById('ptCls1').onclick=function(){switchClass('1')};
+document.getElementById('ptCls4').onclick=function(){switchClass('4')};
 document.getElementById('ptMode').onclick=function(){mode=mode===1?-1:1;this.textContent='模式：'+(mode===1?'+1':'-1')};
 document.getElementById('ptEdit').onclick=function(){editing=!editing;this.textContent=editing?'改完点我':'改名字'};
 render();
@@ -816,7 +821,7 @@ d.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var x=pr
     <a href="https://hlh66.github.io/2s/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">二年级数学乐园</a>
     <a href="https://hlh66.github.io/kebiao/" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">现在上什么课</a><a href="https://s0.v100.vip:10989/tools/shitu/er1.html" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">二1班师徒结对</a><a href="https://s0.v100.vip:10989/tools/shitu/er4.html" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">二4班师徒结对</a><a href="https://s0.v100.vip:10989/tools/seat.html" target="_blank" style="background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:10px;padding:10px 14px;text-decoration:none">学生座位表</a>
   </div>
-  <div style="color:#808080;font-size:13px;margin-top:8px">座位表就是上面的学生积分座位格：二1班46人、二4班45人，点格子加减分，名字和分数只存这台设备，不公开。</div>
+  <div style="color:#808080;font-size:13px;margin-top:8px">座位表就是上面的学生积分座位格：二1班46人、二4班46人，点格子加减分，每次加分立刻保存到平板服务器，不公开。</div>
 </div>
 <script>
 (function(){var p=document.getElementById('pointsPanel'),t=document.getElementById('teachFolder');
@@ -828,9 +833,17 @@ if(p)p.style.display='block';})();
 (function(){
 var panel=document.getElementById('pointsPanel');if(!panel||document.getElementById('ptV2'))return;
 var cls='1',sel={};
-function data(){var n=cls==='1'?46:45,d=null;try{d=JSON.parse(localStorage.getItem('moren_points_'+cls)||'null')}catch(e){}
- if(!d||d.length!==n){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0})}return d}
-function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d))}
+function data(){var n=46,d=null;try{d=JSON.parse(localStorage.getItem('moren_points_'+cls)||'null')}catch(e){}
+ if(!d||!d.length){d=[];for(var i=1;i<=n;i++)d.push({name:i+'号',pt:0})}
+ while(d.length<n)d.push({name:(d.length+1)+'号',pt:0});return d.slice(0,n)}
+function save(d){localStorage.setItem('moren_points_'+cls,JSON.stringify(d));
+ try{var b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  fetch('https://s0.v100.vip:10989/api/term',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({cmd:'echo '+b+' | base64 -d > ~/Desktop/www/tools/points_data_er'+cls+'.json.tmp && mv ~/Desktop/www/tools/points_data_er'+cls+'.json.tmp ~/Desktop/www/tools/points_data_er'+cls+'.json'})})
+  .then(function(r){return r.json()}).then(function(j){
+   var m=document.getElementById('pvMsg');
+   if(m)m.textContent=(j.ok===false||(j.code!==undefined&&j.code!==0))?'⚠️ 保存失败，分数暂存本机':'✅ 已实时保存到平板 '+new Date().toLocaleTimeString()})
+  .catch(function(){var m=document.getElementById('pvMsg');if(m)m.textContent='⚠️ 离线暂存本机，联网后在积分页打开会自动同步'})}catch(e){}}
 var bar=document.createElement('div');bar.id='ptV2';bar.style.marginTop='10px';
 bar.innerHTML='<b style="color:#ffd33d">多选加分：点座位选中（可全选再取消某个人）</b><br>'+
 '<button class="btn" id="pvCls1">二1班</button> <button class="btn gray" id="pvCls4">二4班</button> '+
@@ -867,6 +880,17 @@ bar.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){
  document.querySelectorAll('#pointsGrid .stu.sel').forEach(function(el){el.classList.add('pop')});
 }});
 render();
+['1','4'].forEach(function(c){
+ fetch('https://s0.v100.vip:10989/tools/points_data_er'+c+'.json?t='+Date.now()).then(function(r){return r.json()}).then(function(srv){
+  if(!srv||!srv.length)return;
+  var old=null;try{old=JSON.parse(localStorage.getItem('moren_points_'+c)||'null')}catch(e){}
+  var pts={};if(old)old.forEach(function(x){pts[x.name]=x.pt});
+  var merged=srv.map(function(x){return {name:x.name,pt:Math.max(x.pt,pts[x.name]||0)}});
+  (old||[]).forEach(function(x){if(!merged.find(function(y){return y.name===x.name}))merged.push(x)});
+  localStorage.setItem('moren_points_'+c,JSON.stringify(merged));
+  if(c===cls)render();
+ }).catch(function(){});
+});
 })();
 </script>
 <div class="bcast" id="seatSection" style="border-left-color:#569cd6">
@@ -1034,9 +1058,33 @@ window.__ptBeep=function(v){try{window.__ptAC=window.__ptAC||new(window.AudioCon
   for(var c in MOREN_PW)if(h===MOREN_PW[c]){localStorage.setItem('moren_class_lock',c);applyMorenLock();return}
   document.getElementById('morenPwMsg').textContent='密码不对'}
  function applyMorenLock(){var c=localStorage.getItem('moren_class_lock');
-  if(!c){c='both';localStorage.setItem('moren_class_lock','both')}
-  document.getElementById('morenLock').style.display='none';document.body.classList.add('lock'+c);
-  if(c!=='both'){var other=c==='1'?'二4':'二1';document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf(other)>=0)a.style.display='none'})}
+  if(c!=='4'){c='1';localStorage.setItem('moren_class_lock','1')}
+  var lock=document.getElementById('morenLock');if(lock)lock.style.display='none';
+  document.body.classList.remove('lock1','lock4','lockboth');document.body.classList.add('lock'+c);
+  var other=c==='1'?'二4':'二1',mine=c==='1'?'二1':'二4';
+  // switch buttons highlight
+  ['1','4'].forEach(function(k){var b=document.getElementById('swCls'+k);
+   if(b){b.style.background=(k===c?'#1f6feb':'#21262d');b.style.color='#fff';b.textContent='二'+k+'班'+(k===c?' ✅':'')}});
+  // hide other-class links, show mine
+  document.querySelectorAll('a').forEach(function(a){
+   if(a.id==='swCls1'||a.id==='swCls4')return;
+   if(a.textContent.indexOf(other)>=0)a.style.display='none';
+   else if(a.textContent.indexOf(mine)>=0)a.style.display='';});
+  // homework only current class
+  [['1','hw1'],['4','hw4']].forEach(function(pair){
+   var ta=document.getElementById(pair[1]);
+   if(ta){var show=pair[0]===c;ta.style.display=show?'':'none';
+    if(ta.previousElementSibling)ta.previousElementSibling.style.display=show?'':'none';}});
+  // points iframe + classlog follow class
+  var fr=document.getElementById('pointsFrame');
+  if(fr&&fr.src.indexOf('/points/er'+c+'.html')<0)fr.src='https://s0.v100.vip:10989/tools/points/er'+c+'.html';
+  var cl=document.getElementById('classlogLink');
+  if(cl)cl.href='https://s0.v100.vip:10989/tools/classlog/index.html?cls='+c;
+  // points panel buttons sync
+  var b1=document.getElementById('ptCls1'),b4=document.getElementById('ptCls4');
+  if(b1)b1.className='btn'+(c==='1'?'':' gray');
+  if(b4)b4.className='btn'+(c==='4'?'':' gray');
+  document.title='默认导航页 · 二'+c+'班';
  }
  document.addEventListener('DOMContentLoaded',applyMorenLock);
  </script>
